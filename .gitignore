@@ -161,3 +161,4 @@ docs/BUILD_GUIDE.md
 
 # Vercel
 .vercel
+.env*
