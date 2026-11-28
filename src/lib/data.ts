@@ -1,7 +1,7 @@
 // Written with Claude Code
-// Data access for the Hello world page. Reads the local mock today; in Step 2
-// this becomes a Supabase query (`supabase.from('schools').select().limit(1)`).
-import { promptsForSchool, studentSchools } from './mock';
+// Data access for the Hello world page: one live row from Supabase (requirement 1).
+// `schools` is a seed table that anyone, even signed out, may read (RLS).
+import { supabase } from './supabase';
 
 export interface HelloRow {
   id: string;
@@ -13,14 +13,20 @@ export interface HelloRow {
 }
 
 export async function fetchHelloRow(): Promise<HelloRow> {
-  const school = studentSchools()[0];
-  if (!school) throw new Error('No schools in the mock data');
+  const { data, error } = await supabase
+    .from('schools')
+    .select('id, name, city, state, deadline_at, school_prompts(count)')
+    .eq('short_name', 'Penn')
+    .limit(1)
+    .single();
+  if (error) throw new Error(`Supabase: ${error.message}`);
+  const counts = data.school_prompts as unknown as { count: number }[];
   return {
-    id: school.id,
-    name: school.name,
-    city: school.city,
-    state: school.state,
-    promptCount: promptsForSchool(school.id).length,
-    deadlineAt: school.deadlineAt,
+    id: data.id,
+    name: data.name,
+    city: data.city ?? '',
+    state: data.state ?? '',
+    promptCount: counts[0]?.count ?? 0,
+    deadlineAt: data.deadline_at,
   };
 }

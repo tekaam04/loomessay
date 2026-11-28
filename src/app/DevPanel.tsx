@@ -1,15 +1,13 @@
 // Written with Claude Code
-// Dev-only panel to flip the mock user's state. Not rendered in production builds.
+// Dev-only panel to flip the signed-in user's onboarding and setup state (saved
+// to Supabase so reloads keep it). Not rendered in production builds.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import type { SetupStepNumber } from '@/lib/types';
-import { useUserStore } from './userStore';
+import { useUserStore, type GuardState } from './userStore';
 
-const presets: {
-  label: string;
-  state: Parameters<ReturnType<typeof useUserStore.getState>['set']>[0];
-}[] = [
+const presets: { label: string; state: Partial<GuardState> }[] = [
   {
     label: 'Signed out',
     state: { signedIn: false, onboardingDone: false, setupStep: 1, setupDone: false },
@@ -32,13 +30,20 @@ export function DevPanel() {
   const [open, setOpen] = useState(false);
   const user = useUserStore();
   const navigate = useNavigate();
+  /** Signing in or out goes through Supabase; the other fields are saved rows. */
+  const apply = (patch: Partial<GuardState>) => {
+    const { signedIn, ...rest } = patch;
+    if (signedIn === false) return void user.signOut().then(() => navigate('/sign-in'));
+    if (signedIn === true && !user.signedIn) return navigate('/sign-in');
+    if (user.signedIn) user.set(rest);
+  };
 
   const check = (key: 'signedIn' | 'onboardingDone' | 'setupDone', label: string) => (
     <label className="flex min-h-9 items-center gap-2">
       <input
         type="checkbox"
         checked={user[key]}
-        onChange={(e) => user.set({ [key]: e.target.checked })}
+        onChange={(e) => apply({ [key]: e.target.checked })}
         className="size-4 accent-teal"
       />
       {label}
@@ -64,14 +69,14 @@ export function DevPanel() {
           role="region"
           aria-label="Dev panel"
         >
-          <p className="mb-2 font-semibold">Mock user (dev only)</p>
+          <p className="mb-2 font-semibold">Your account (dev only)</p>
           {check('signedIn', 'Signed in')}
           {check('onboardingDone', 'Onboarding done')}
           <label className="flex min-h-9 items-center gap-2">
             Setup step
             <select
               value={user.setupStep}
-              onChange={(e) => user.set({ setupStep: Number(e.target.value) as SetupStepNumber })}
+              onChange={(e) => apply({ setupStep: Number(e.target.value) as SetupStepNumber })}
               className="rounded-md border border-border px-2 py-1"
             >
               {[1, 2, 3, 4].map((n) => (
@@ -89,8 +94,8 @@ export function DevPanel() {
                 key={p.label}
                 type="button"
                 onClick={() => {
-                  user.set(p.state);
-                  navigate('/');
+                  apply(p.state);
+                  if (p.state.signedIn) navigate('/');
                 }}
                 className="rounded-md border border-border px-2 py-1 hover:bg-subtle"
               >

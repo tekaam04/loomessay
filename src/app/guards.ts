@@ -2,11 +2,13 @@
 // Route guard logic (BUILD_GUIDE section 6) as a pure function so it can be
 // unit-tested. <RouteGuard> calls it on every navigation and state change.
 import type { SetupStepNumber } from '@/lib/types';
-import type { MockUserState } from './userStore';
+import type { GuardState } from './userStore';
 import { setupPath } from './routes';
 
 /** Pages anyone can open (requirements 1 and 2). */
 const PUBLIC = [/^\/styles\/?$/, /^\/hello\/?$/];
+
+export const isPublicPath = (pathname: string) => PUBLIC.some((re) => re.test(pathname));
 
 /**
  * Setup routes and the step each belongs to. "Finding your prompts" is
@@ -29,7 +31,7 @@ const DAILY = [
 ];
 
 /** Where a user lands from `/` or after signing in. */
-export function startPath(user: MockUserState): string {
+export function startPath(user: GuardState): string {
   if (!user.signedIn) return '/sign-in';
   if (!user.onboardingDone) return '/welcome/about/1';
   if (user.setupDone) return '/home';
@@ -42,12 +44,8 @@ export function startPath(user: MockUserState): string {
  * `search` (for example "?view=school" or "?view=penn") is kept when /setup/*
  * maps to Edit setup.
  */
-export function resolveRedirect(
-  pathname: string,
-  search: string,
-  user: MockUserState,
-): string | null {
-  if (PUBLIC.some((re) => re.test(pathname))) return null;
+export function resolveRedirect(pathname: string, search: string, user: GuardState): string | null {
+  if (isPublicPath(pathname)) return null;
   if (pathname === '/' || pathname === '') return startPath(user);
 
   if (pathname.startsWith('/sign-in')) {

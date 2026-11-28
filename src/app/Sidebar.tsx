@@ -17,7 +17,7 @@ import {
   type SetupStepState,
 } from '@/components';
 import { cn } from '@/lib/cn';
-import { demoProfile, studentSchools } from '@/lib/mock';
+import { studentSchools } from '@/lib/mock';
 import { useUserStore } from './userStore';
 import { SETUP_STEPS, editSetupPath, setupPath, sidebarModeFor, type SetupSlug } from './routes';
 
@@ -101,6 +101,7 @@ function SetupSteps({ mode }: { mode: 'setup' | 'edit' }) {
 /** Figma "Profile button": 36 px avatar, name, school count, chevron. */
 function ProfileButton() {
   const signedIn = useUserStore((s) => s.signedIn);
+  const profile = useUserStore((s) => s.profile);
   if (!signedIn) {
     return (
       <Link
@@ -112,6 +113,8 @@ function ProfileButton() {
     );
   }
   const schoolCount = studentSchools().length;
+  const first = profile?.firstName || profile?.email || 'You';
+  const name = profile ? `${profile.firstName} ${profile.lastName}`.trim() || first : '';
   return (
     <NavLink
       to="/profile"
@@ -123,12 +126,10 @@ function ProfileButton() {
       }
     >
       <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-marigold-tint text-14 font-semibold text-ink">
-        {demoProfile.firstName[0]}
+        {first[0]?.toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-14 font-semibold text-ink">
-          {demoProfile.firstName} {demoProfile.lastName}
-        </span>
+        <span className="block truncate text-14 font-semibold text-ink">{name}</span>
         <span className="block text-12 text-muted">{schoolCount} schools</span>
       </span>
       <IconChevronRight size={16} className="text-muted-strong" />

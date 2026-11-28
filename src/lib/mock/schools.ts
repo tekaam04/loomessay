@@ -5,6 +5,7 @@
 // supplements; verify wording, limits and dates against the 2026–27 cycle
 // before the seed goes live (BUILD_GUIDE section 10 needs 40+ real schools).
 import type { School, SchoolPrompt } from '@/lib/types';
+import { morePrompts, moreSchools } from './moreSchools';
 
 /** 11:59 pm US Eastern (EST, UTC-5) on the given date, stored as UTC. */
 const eastern1159pm = (isoDate: string): string => {
@@ -193,6 +194,7 @@ export const schools: School[] = [
     application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
+  ...moreSchools,
 ];
 
 type P = Omit<SchoolPrompt, 'id'>;
@@ -417,6 +419,7 @@ const raw: P[] = [
     'community',
     'Tell us about a community you belong to and what you contribute to it.',
   ),
+  ...morePrompts,
 ];
 
 const countBySchool = new Map<string, number>();

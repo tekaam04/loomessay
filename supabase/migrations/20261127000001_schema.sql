@@ -1,6 +1,5 @@
 -- Written with Claude Code
--- Loom schema (BUILD_GUIDE section 7). Not applied yet: run with
--- `supabase db push` (or paste into the SQL editor) in Step 2.
+-- Loom schema (BUILD_GUIDE section 7). Applied with `supabase db push`.
 
 -- Profile filled from Google and/or the pre-setup questions
 create table public.profiles (

@@ -16,7 +16,9 @@ import {
   notReadingMainEssay,
   schoolById,
   schoolPrompts,
+  schools,
   storyById,
+  studentPrompts,
   studentSchools,
 } from '.';
 import { versionTabs } from '@/lib/essays';
@@ -25,7 +27,12 @@ import { commonAppPrompts } from '@/lib/commonApp';
 describe('demo mock data', () => {
   it('has 18 schools and 37 prompts', () => {
     expect(studentSchools()).toHaveLength(18);
-    expect(schoolPrompts).toHaveLength(37);
+    expect(studentPrompts()).toHaveLength(37);
+  });
+
+  it('seeds at least 40 schools with unique ids', () => {
+    expect(schools.length).toBeGreaterThanOrEqual(40);
+    expect(new Set(schools.map((s) => s.id)).size).toBe(schools.length);
   });
 
   it('has 5 stories: the radio main essay, one other full essay and three ideas', () => {
