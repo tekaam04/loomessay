@@ -1,13 +1,20 @@
 // Written with Claude Code
-// The four drawn story pictures, from the Figma component "Story picture"
+// The five drawn story pictures, from the Figma component "Story picture"
 // (v5 additions). Two styles: Tile (32 px, tinted, 7 px radius) and Glyph
-// (20 px, no tile, used repeated inside grid cells). Figma names them
-// water / shop / teach / pagume; the app keys are water / notebook /
-// chalkboard / calendar (BUILD_GUIDE section 4). An uploaded picture
-// (pictureUrl) replaces the drawing.
+// (20 px, no tile, used repeated inside grid cells). Keys match Figma and
+// stories.picture_key: water, shop, teach, pagume, radio. Water and radio
+// are Figma's own SVG files; the others are drawn from Figma's shapes.
+// An uploaded picture (pictureUrl) replaces the drawing.
 import type { PictureKey } from '@/styles/tokens';
 import waterTile from '@/assets/stories/water-tile.svg';
 import waterGlyph from '@/assets/stories/water-glyph.svg';
+import radioTile from '@/assets/stories/radio-tile.svg';
+import radioGlyph from '@/assets/stories/radio-glyph.svg';
+
+const svgFiles: Partial<Record<PictureKey, { tile: string; glyph: string }>> = {
+  water: { tile: waterTile, glyph: waterGlyph },
+  radio: { tile: radioTile, glyph: radioGlyph },
+};
 
 export type PictureStyle = 'tile' | 'glyph';
 
@@ -15,11 +22,11 @@ const tint = (k: PictureKey) => `var(--color-story-${k}-tint)`;
 const glyph = (k: PictureKey) => `var(--color-story-${k}-glyph)`;
 
 /** Shapes in the 32 × 32 tile frame; the glyph frame is the same shapes moved up-left by 6. */
-function Shapes({ k }: { k: Exclude<PictureKey, 'water'> }) {
+function Shapes({ k }: { k: 'shop' | 'teach' | 'pagume' }) {
   const g = { fill: glyph(k) };
   const white = { fill: 'var(--color-white)' };
   switch (k) {
-    case 'notebook':
+    case 'shop':
       return (
         <>
           <rect x="10" y="7" width="13" height="17" rx="2" style={g} />
@@ -29,7 +36,7 @@ function Shapes({ k }: { k: Exclude<PictureKey, 'water'> }) {
           <rect x="14" y="19" width="7" height="1.5" style={white} />
         </>
       );
-    case 'chalkboard':
+    case 'teach':
       return (
         <>
           <rect x="7" y="8" width="18" height="12" rx="2" style={g} />
@@ -39,7 +46,7 @@ function Shapes({ k }: { k: Exclude<PictureKey, 'water'> }) {
           <rect x="20" y="20" width="1.5" height="5" style={g} />
         </>
       );
-    case 'calendar':
+    case 'pagume':
       return (
         <>
           {/* 16 × 16 box with a 1.5 px inside border, as in Figma */}
@@ -99,11 +106,12 @@ export function StoryPicture({
     );
   }
 
-  const k: PictureKey = pictureKey ?? 'notebook';
-  if (k === 'water') {
+  const k: PictureKey = pictureKey ?? 'shop';
+  const file = svgFiles[k];
+  if (file) {
     return (
       <img
-        src={variant === 'tile' ? waterTile : waterGlyph}
+        src={file[variant]}
         alt={label ?? ''}
         width={size}
         height={size}
@@ -119,7 +127,7 @@ export function StoryPicture({
     <svg viewBox={viewBox} width={size} height={size} className="shrink-0" {...a11y}>
       {label && <title>{label}</title>}
       {variant === 'tile' && <rect width="32" height="32" rx="7" style={{ fill: tint(k) }} />}
-      <Shapes k={k} />
+      <Shapes k={k as 'shop' | 'teach' | 'pagume'} />
     </svg>
   );
 }

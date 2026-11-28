@@ -24,7 +24,7 @@ export default function FindingPromptsPage() {
       const t = window.setTimeout(() => setDone((d) => d + 1), FINDING_STEP_MS);
       return () => window.clearTimeout(t);
     }
-    reachSetupStep(2);
+    reachSetupStep(3);
     navigate('/setup/prompt-map', { replace: true });
   }, [done, lines.length, navigate, reachSetupStep]);
 
@@ -40,7 +40,7 @@ export default function FindingPromptsPage() {
               }
             >
               <span className="inline-flex size-5 items-center justify-center">
-                {i < done ? <Check size={16} className="text-green" aria-hidden="true" /> : '·'}
+                {i < done ? <Check size={16} className="text-green" aria-hidden="true" /> : null}
               </span>
               {line}
             </li>

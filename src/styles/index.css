@@ -49,12 +49,14 @@
   /* Story pictures: tint / glyph */
   --color-story-water-tint: #dce6f2;
   --color-story-water-glyph: #3f6ea5;
-  --color-story-notebook-tint: #d5ece8;
-  --color-story-notebook-glyph: #0f766e;
-  --color-story-chalkboard-tint: #f6e3c7;
-  --color-story-chalkboard-glyph: #a8701a;
-  --color-story-calendar-tint: #f0dde9;
-  --color-story-calendar-glyph: #9c5b85;
+  --color-story-shop-tint: #d5ece8;
+  --color-story-shop-glyph: #0f766e;
+  --color-story-teach-tint: #f6e3c7;
+  --color-story-teach-glyph: #a8701a;
+  --color-story-pagume-tint: #f0dde9;
+  --color-story-pagume-glyph: #9c5b85;
+  --color-story-radio-tint: #fae0e0;
+  --color-story-radio-glyph: #b33845;
 
   /* Type */
   --font-*: initial;

@@ -27,7 +27,7 @@ export default function SchoolPage() {
       }
     >
       <p className="mb-6 text-muted-strong">
-        {school.city}, {school.state} · Closes{' '}
+        {school.city}, {school.state}. Closes{' '}
         {formatDeadlineTime(school.deadlineAt, demoProfile.timeZone)}, your time
       </p>
       <ul className="flex flex-col gap-3">

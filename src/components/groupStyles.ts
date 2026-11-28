@@ -38,7 +38,8 @@ export const groupClasses: Record<GroupColorKey, { box: string; dot: string; chi
 /** Light story tints for filled grid cells. */
 export const storyTintClass: Record<PictureKey, string> = {
   water: 'bg-story-water-tint',
-  notebook: 'bg-story-notebook-tint',
-  chalkboard: 'bg-story-chalkboard-tint',
-  calendar: 'bg-story-calendar-tint',
+  shop: 'bg-story-shop-tint',
+  teach: 'bg-story-teach-tint',
+  pagume: 'bg-story-pagume-tint',
+  radio: 'bg-story-radio-tint',
 };

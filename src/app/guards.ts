@@ -8,11 +8,16 @@ import { setupPath } from './routes';
 /** Pages anyone can open (requirements 1 and 2). */
 const PUBLIC = [/^\/styles\/?$/, /^\/hello\/?$/];
 
-const SETUP_ROUTE_STEP: [RegExp, SetupStepNumber, string][] = [
-  [/^\/setup\/schools(\/finding)?\/?$/, 1, 'schools'],
-  [/^\/setup\/prompt-map\/?$/, 2, 'prompt-map'],
-  [/^\/setup\/stories-by-school\/?$/, 3, 'stories-by-school'],
-  [/^\/setup\/school-view(\/[^/]+)?\/?$/, 4, 'school-view'],
+/**
+ * Setup routes and the step each belongs to. "Finding your prompts" is
+ * reached from the Main essay step, so it counts as step 2.
+ */
+const SETUP_ROUTE_STEP: [RegExp, SetupStepNumber][] = [
+  [/^\/setup\/schools\/?$/, 1],
+  [/^\/setup\/main-essay\/?$/, 2],
+  [/^\/setup\/schools\/finding\/?$/, 2],
+  [/^\/setup\/prompt-map\/?$/, 3],
+  [/^\/setup\/stories-by-school\/?$/, 4],
 ];
 
 const DAILY = [
@@ -23,35 +28,30 @@ const DAILY = [
   /^\/settings\/setup(\/.*)?$/,
 ];
 
-export interface GuardContext {
-  /** School that step 4 opens on when no school is in the URL. */
-  defaultSchoolId: string;
-}
-
-/** Where a signed-in or signed-out user lands from `/` or after signing in. */
-export function startPath(user: MockUserState, ctx: GuardContext): string {
+/** Where a user lands from `/` or after signing in. */
+export function startPath(user: MockUserState): string {
   if (!user.signedIn) return '/sign-in';
   if (!user.onboardingDone) return '/welcome/about/1';
   if (user.setupDone) return '/home';
   if (user.setupStep === 1) return '/welcome';
-  return setupPath(user.setupStep, ctx.defaultSchoolId);
+  return setupPath(user.setupStep);
 }
 
 /**
  * Returns the path to redirect to, or null when the user may open `pathname`.
- * `search` (for example "?view=school") is kept when /setup/* maps to Edit setup.
+ * `search` (for example "?view=school" or "?view=penn") is kept when /setup/*
+ * maps to Edit setup.
  */
 export function resolveRedirect(
   pathname: string,
   search: string,
   user: MockUserState,
-  ctx: GuardContext,
 ): string | null {
   if (PUBLIC.some((re) => re.test(pathname))) return null;
-  if (pathname === '/' || pathname === '') return startPath(user, ctx);
+  if (pathname === '/' || pathname === '') return startPath(user);
 
   if (pathname.startsWith('/sign-in')) {
-    return user.signedIn ? startPath(user, ctx) : null;
+    return user.signedIn ? startPath(user) : null;
   }
   if (!user.signedIn) return '/sign-in';
 
@@ -60,7 +60,7 @@ export function resolveRedirect(
 
   // Pre-setup questions: only until onboarding is finished.
   if (pathname.startsWith('/welcome/about')) {
-    return user.onboardingDone ? startPath(user, ctx) : null;
+    return user.onboardingDone ? startPath(user) : null;
   }
   if (!user.onboardingDone) return '/welcome/about/1';
 
@@ -70,18 +70,21 @@ export function resolveRedirect(
   if (setupMatch) {
     const [, step] = setupMatch;
     if (user.setupDone) {
-      // /setup/<rest> -> /settings/setup/<rest>; "finding" has no edit version.
-      const rest = pathname.replace(/^\/setup\//, '').replace(/^schools\/finding\/?$/, 'schools');
-      return `/settings/setup/${rest}${search}`;
+      // /setup/<step> -> /settings/setup/<step>; "finding" has no edit version.
+      const slug = pathname
+        .replace(/^\/setup\//, '')
+        .replace(/\/$/, '')
+        .replace(/^schools\/finding$/, 'main-essay');
+      return `/settings/setup/${slug}${search}`;
     }
-    if (step > user.setupStep) return setupPath(user.setupStep, ctx.defaultSchoolId);
+    if (step > user.setupStep) return setupPath(user.setupStep);
     return null;
   }
 
   if (DAILY.some((re) => re.test(pathname))) {
-    return user.setupDone ? null : setupPath(user.setupStep, ctx.defaultSchoolId);
+    return user.setupDone ? null : setupPath(user.setupStep);
   }
 
-  // Unknown paths fall through to the Not found page.
+  // Unknown paths (including the old /setup/school-view/*) fall through to Not found.
   return null;
 }

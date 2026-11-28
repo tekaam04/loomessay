@@ -1,28 +1,55 @@
 // Written with Claude Code
 import { describe, expect, it } from 'vitest';
 import {
+  MAIN_GROUP_ID,
+  commonAppSchools,
   defaultSchoolViewId,
+  demoDrafts,
   demoGroups,
+  demoMainEssay,
   demoOverrides,
   demoStories,
   effectiveStoryId,
-  groupsForSchool,
+  essaysForSchool,
+  mainEssaySchools,
+  mainEssayStatus,
+  notReadingMainEssay,
   schoolById,
   schoolPrompts,
+  storyById,
   studentSchools,
 } from '.';
 import { versionTabs } from '@/lib/essays';
+import { commonAppPrompts } from '@/lib/commonApp';
 
 describe('demo mock data', () => {
-  it('has 18 schools, 37 prompts and 4 stories (one full essay, three ideas)', () => {
+  it('has 18 schools and 37 prompts', () => {
     expect(studentSchools()).toHaveLength(18);
     expect(schoolPrompts).toHaveLength(37);
-    expect(demoStories).toHaveLength(4);
-    expect(demoStories.filter((s) => s.kind === 'essay')).toHaveLength(1);
   });
 
-  it('every prompt belongs to a known school and has a unique id', () => {
-    for (const p of schoolPrompts) expect(schoolById(p.schoolId), p.id).toBeDefined();
+  it('has 5 stories: the radio main essay, one other full essay and three ideas', () => {
+    expect(demoStories).toHaveLength(5);
+    expect(demoStories.filter((s) => s.kind === 'essay')).toHaveLength(2);
+    expect(demoStories.filter((s) => s.kind === 'idea')).toHaveLength(3);
+    const radio = storyById(demoMainEssay.storyId)!;
+    expect(radio).toMatchObject({
+      title: 'Learning English from the radio',
+      kind: 'essay',
+      pictureKey: 'radio',
+      tags: ['Curiosity', 'Resilience'],
+    });
+  });
+
+  it('every story has at least one tag (the stories check)', () => {
+    for (const s of demoStories) expect(s.tags.length, s.title).toBeGreaterThan(0);
+  });
+
+  it('every prompt belongs to a known school, is a seed prompt and has a unique id', () => {
+    for (const p of schoolPrompts) {
+      expect(schoolById(p.schoolId), p.id).toBeDefined();
+      expect(p.addedBy).toBeNull();
+    }
     expect(new Set(schoolPrompts.map((p) => p.id)).size).toBe(schoolPrompts.length);
   });
 
@@ -34,7 +61,48 @@ describe('demo mock data', () => {
     const dates = studentSchools().map((s) => s.deadlineAt);
     expect([...dates].sort()).toEqual(dates);
   });
+});
 
+describe('main essay', () => {
+  it('uses Common App prompt 5 with 650 words', () => {
+    expect(demoMainEssay.commonAppPrompt).toBe(5);
+    expect(demoMainEssay.wordLimit).toBe(650);
+    expect(commonAppPrompts).toHaveLength(7);
+  });
+
+  it('MIT has its own application and Bates is taken out', () => {
+    expect(schoolById('mit')!.application).toBe('own');
+    expect(mainEssayStatus('mit')).toBe('own');
+    expect(mainEssayStatus('bates')).toBe('taken-out');
+    expect(mainEssayStatus('penn')).toBe('reads');
+    // An own-application school never gets the main essay, whatever in_main_essay says.
+    expect(mainEssayStatus('mit', () => true)).toBe('own');
+  });
+
+  it('counts 16 of 17 Common App schools', () => {
+    expect(commonAppSchools()).toHaveLength(17);
+    expect(mainEssaySchools()).toHaveLength(16);
+    expect(notReadingMainEssay().map((x) => `${x.school.shortName} (${x.reason})`)).toEqual([
+      'Bates (taken out)',
+      'MIT (own application)',
+    ]);
+  });
+
+  it('is the first essay for main essay schools only', () => {
+    expect(essaysForSchool('penn')[0]!.id).toBe(MAIN_GROUP_ID);
+    expect(essaysForSchool('mit').map((g) => g.id)).not.toContain(MAIN_GROUP_ID);
+    expect(essaysForSchool('bates')).toHaveLength(0);
+    expect(effectiveStoryId('penn', MAIN_GROUP_ID)).toBe('s-radio');
+  });
+
+  it('has a main essay draft with no group', () => {
+    const main = demoDrafts.filter((d) => d.groupId === null);
+    expect(main).toHaveLength(1);
+    expect(main[0]!.versionKey).toBe('main');
+  });
+});
+
+describe('demo grid', () => {
   it('starts with the six groups and one school using its own story', () => {
     expect(demoGroups.map((g) => g.name)).toEqual([
       'Why us?',
@@ -49,9 +117,9 @@ describe('demo mock data', () => {
     expect(effectiveStoryId('brown', 'g-community')).toBe('s-water');
   });
 
-  it('no school hears the same story twice in the demo', () => {
+  it('no school hears the same story twice, counting the main essay', () => {
     for (const s of studentSchools()) {
-      const used = groupsForSchool(s.id)
+      const used = essaysForSchool(s.id)
         .filter((g) => g.needsStory)
         .map((g) => effectiveStoryId(s.id, g.id))
         .filter(Boolean);
@@ -59,12 +127,15 @@ describe('demo mock data', () => {
     }
   });
 
+  it('opens School view on the school that reads the most essays', () => {
+    // Rice reads 4 (main essay + 3 groups); MIT and Brown also read 4, but Rice is due first.
+    expect(defaultSchoolViewId()).toBe('rice');
+  });
+
   it('builds version tabs: base, one per limit, and own-story drafts', () => {
     const keys = versionTabs('g-community').map((t) => t.key);
     expect(keys[0]).toBe('base');
     expect(keys).toContain('limit:200');
     expect(keys).toContain('school:penn');
-    // Rice and Brown read 3 essays each; Rice's deadline is sooner.
-    expect(defaultSchoolViewId()).toBe('rice');
   });
 });

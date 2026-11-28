@@ -9,7 +9,7 @@ import { useDocumentTitle } from './useDocumentTitle';
 /** Sticks to the bottom of the window inside the scrolling page area. */
 export function BottomBar({ children, status }: { children?: ReactNode; status?: ReactNode }) {
   return (
-    <div className="sticky bottom-0 z-20 mt-auto border-t border-border bg-white">
+    <div className="sticky bottom-0 z-20 mt-auto border-t border-border bg-white shadow-[0_-4px_16px_rgb(43_36_31/0.08)]">
       <div className="flex min-h-20 items-center justify-end gap-4 px-10 py-4">
         {status && <div className="text-16 text-muted-strong">{status}</div>}
         {children}

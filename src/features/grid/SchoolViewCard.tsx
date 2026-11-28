@@ -1,14 +1,26 @@
 // Written with Claude Code
 // "{School} reads N essays": the sides of the student that school sees
 // (BUILD_GUIDE section 14). Tag rows with one dot per essay the school reads.
+// N includes the main essay for main essay schools; its story is named
+// "main essay" in the list ("Shop ledger, main essay").
 import { Card, StatusChip } from '@/components';
 import { cn } from '@/lib/cn';
 import type { School } from '@/lib/types';
-import { demoStories, effectiveStoryId, groupsForSchool, storyById } from '@/lib/mock';
+import {
+  MAIN_GROUP_ID,
+  demoStories,
+  effectiveStoryId,
+  essaysForSchool,
+  storyById,
+} from '@/lib/mock';
 
 export function SchoolViewCard({ school }: { school: School }) {
-  const essays = groupsForSchool(school.id).filter((g) => g.needsStory);
-  const heard = essays.map((g) => storyById(effectiveStoryId(school.id, g.id)));
+  const essays = essaysForSchool(school.id).filter((g) => g.needsStory);
+  const heard = essays.map((g) => ({
+    story: storyById(effectiveStoryId(school.id, g.id)),
+    isMain: g.id === MAIN_GROUP_ID,
+  }));
+  const heardStories = heard.map((h) => h.story);
   const tags = [...new Set(demoStories.flatMap((s) => s.tags))];
 
   return (
@@ -18,9 +30,11 @@ export function SchoolViewCard({ school }: { school: School }) {
       </h2>
       <ul className="flex flex-col gap-2">
         {tags.map((tag) => {
-          const shown = heard.map((s) => !!s?.tags.includes(tag));
-          const names = heard.filter((s, i) => s && shown[i]).map((s) => s!.title);
-          const hint = demoStories.find((s) => s.tags.includes(tag) && !heard.includes(s));
+          const shown = heard.map((h) => !!h.story?.tags.includes(tag));
+          const names = heard
+            .filter((_, i) => shown[i])
+            .map((h) => (h.isMain ? 'main essay' : h.story!.title));
+          const hint = demoStories.find((s) => s.tags.includes(tag) && !heardStories.includes(s));
           return (
             <li key={tag} className="flex items-center gap-3 text-13">
               <span className="w-24 font-semibold">{tag}</span>

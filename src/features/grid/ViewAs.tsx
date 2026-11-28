@@ -2,17 +2,12 @@
 import { useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/cn';
 import { studentSchools } from '@/lib/mock';
-import { schoolViewHref, type GridMode } from './paths';
+import { gridPath, schoolViewHref, type GridMode } from './paths';
 
 /** View as chips: All, then each school. */
 export function ViewAs({ mode, current }: { mode: GridMode; current?: string }) {
   const navigate = useNavigate();
-  const allHref =
-    mode === 'setup'
-      ? '/setup/stories-by-school'
-      : mode === 'edit'
-        ? '/settings/setup/stories-by-school'
-        : '/stories-by-school';
+  const allHref = gridPath(mode);
   const chip = (active: boolean) =>
     cn(
       'h-8 shrink-0 rounded-full border px-3 text-13 font-semibold',

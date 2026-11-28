@@ -1,7 +1,6 @@
 // Written with Claude Code
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { defaultSchoolViewId } from '@/lib/mock';
 import { resolveRedirect } from './guards';
 import { selectUserState, useUserStore } from './userStore';
 
@@ -9,7 +8,7 @@ import { selectUserState, useUserStore } from './userStore';
 export function RouteGuard() {
   const { pathname, search } = useLocation();
   const user = useUserStore(useShallow(selectUserState));
-  const to = resolveRedirect(pathname, search, user, { defaultSchoolId: defaultSchoolViewId() });
+  const to = resolveRedirect(pathname, search, user);
   if (to && to !== pathname + search) return <Navigate to={to} replace />;
   return <Outlet />;
 }

@@ -5,11 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { Button, Card, IconCheck, Page, StatusChip } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
+import { useUserStore } from '@/app/userStore';
 import { demoProfile, promptsForSchool, studentPrompts, studentSchools } from '@/lib/mock';
 import { formatDeadlineDate } from '@/lib/timezone';
 
 export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
   const navigate = useNavigate();
+  const reachSetupStep = useUserStore((s) => s.reachSetupStep);
   const list = studentSchools();
   const promptCount = studentPrompts().length;
   return (
@@ -21,8 +23,11 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
           mode={mode}
           status={`${list.length} schools, ${promptCount} prompts`}
           action={{
-            label: 'Find my prompts',
-            onClick: () => navigate('/setup/schools/finding'),
+            label: 'Continue to main essay',
+            onClick: () => {
+              reachSetupStep(2);
+              navigate('/setup/main-essay');
+            },
             disabled: list.length === 0,
           }}
         />
@@ -46,7 +51,7 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
       </div>
       <Card padded={false}>
         <p className="border-b border-border px-5 py-3 text-13 font-semibold text-muted-strong">
-          {list.length} schools · {promptCount} prompts found · sorted by deadline
+          {list.length} schools, {promptCount} prompts found, sorted by deadline
         </p>
         <ul className="divide-y divide-border">
           {list.map((s) => (

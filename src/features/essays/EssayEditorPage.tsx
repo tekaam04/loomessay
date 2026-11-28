@@ -53,7 +53,7 @@ export default function EssayEditorPage() {
       heading={group.name}
       actions={<TextLink to="/essays">← All essays</TextLink>}
       bottomBar={
-        <BottomBar status={`${count} words · Saved just now`}>
+        <BottomBar status={`${count} words. Saved just now`}>
           <Button disabled={anyCut || !draft?.body}>Mark complete</Button>
         </BottomBar>
       }
@@ -80,7 +80,7 @@ export default function EssayEditorPage() {
               {promptsInGroup(group.id).map((p) => (
                 <li key={p.id}>
                   <span className="font-semibold">
-                    {schoolById(p.schoolId)?.shortName} · {p.wordLimit}
+                    {schoolById(p.schoolId)?.shortName}, {p.wordLimit} words
                   </span>
                   <p className="text-muted-strong">{p.text}</p>
                 </li>

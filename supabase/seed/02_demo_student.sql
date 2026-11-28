@@ -26,25 +26,25 @@ begin
 
   insert into public.setup_state (user_id, step, done) values (uid, 4, true);
 
-  insert into public.student_schools (user_id, school_id) values
-    (uid, md5('loom:school:penn')::uuid),
-    (uid, md5('loom:school:duke')::uuid),
-    (uid, md5('loom:school:brown')::uuid),
-    (uid, md5('loom:school:rice')::uuid),
-    (uid, md5('loom:school:northwestern')::uuid),
-    (uid, md5('loom:school:columbia')::uuid),
-    (uid, md5('loom:school:cornell')::uuid),
-    (uid, md5('loom:school:yale')::uuid),
-    (uid, md5('loom:school:stanford')::uuid),
-    (uid, md5('loom:school:dartmouth')::uuid),
-    (uid, md5('loom:school:vanderbilt')::uuid),
-    (uid, md5('loom:school:jhu')::uuid),
-    (uid, md5('loom:school:georgetown')::uuid),
-    (uid, md5('loom:school:tufts')::uuid),
-    (uid, md5('loom:school:uchicago')::uuid),
-    (uid, md5('loom:school:emory')::uuid),
-    (uid, md5('loom:school:cmu')::uuid),
-    (uid, md5('loom:school:notre-dame')::uuid);
+  insert into public.student_schools (user_id, school_id, in_main_essay) values
+    (uid, md5('loom:school:penn')::uuid, true),
+    (uid, md5('loom:school:duke')::uuid, true),
+    (uid, md5('loom:school:brown')::uuid, true),
+    (uid, md5('loom:school:rice')::uuid, true),
+    (uid, md5('loom:school:northwestern')::uuid, true),
+    (uid, md5('loom:school:columbia')::uuid, true),
+    (uid, md5('loom:school:cornell')::uuid, true),
+    (uid, md5('loom:school:yale')::uuid, true),
+    (uid, md5('loom:school:stanford')::uuid, true),
+    (uid, md5('loom:school:dartmouth')::uuid, true),
+    (uid, md5('loom:school:vanderbilt')::uuid, true),
+    (uid, md5('loom:school:jhu')::uuid, true),
+    (uid, md5('loom:school:mit')::uuid, true),
+    (uid, md5('loom:school:tufts')::uuid, true),
+    (uid, md5('loom:school:uchicago')::uuid, true),
+    (uid, md5('loom:school:emory')::uuid, true),
+    (uid, md5('loom:school:bates')::uuid, false),
+    (uid, md5('loom:school:notre-dame')::uuid, true);
 
   insert into public.essay_groups (id, user_id, name, color_key, needs_story, position) values
     (md5(uid::text || ':group:g-why')::uuid, uid, 'Why us?', 'why', true, 0),
@@ -81,19 +81,26 @@ begin
     (uid, md5('loom:prompt:dartmouth-2')::uuid, md5(uid::text || ':group:g-challenge')::uuid, null),
     (uid, md5('loom:prompt:vanderbilt-1')::uuid, md5(uid::text || ':group:g-community')::uuid, null),
     (uid, md5('loom:prompt:jhu-1')::uuid, md5(uid::text || ':group:g-identity')::uuid, null),
-    (uid, md5('loom:prompt:georgetown-1')::uuid, md5(uid::text || ':group:g-community')::uuid, null),
-    (uid, md5('loom:prompt:georgetown-2')::uuid, md5(uid::text || ':group:g-identity')::uuid, null),
     (uid, md5('loom:prompt:tufts-1')::uuid, md5(uid::text || ':group:g-why')::uuid, null),
     (uid, md5('loom:prompt:tufts-2')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
     (uid, md5('loom:prompt:uchicago-1')::uuid, md5(uid::text || ':group:g-why')::uuid, null),
     (uid, md5('loom:prompt:uchicago-2')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
     (uid, md5('loom:prompt:emory-1')::uuid, md5(uid::text || ':group:g-why')::uuid, null),
-    (uid, md5('loom:prompt:cmu-1')::uuid, md5(uid::text || ':group:g-why')::uuid, null),
-    (uid, md5('loom:prompt:cmu-2')::uuid, md5(uid::text || ':group:g-identity')::uuid, null),
+    (uid, md5('loom:prompt:mit-1')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
+    (uid, md5('loom:prompt:mit-2')::uuid, md5(uid::text || ':group:g-identity')::uuid, null),
+    (uid, md5('loom:prompt:mit-3')::uuid, md5(uid::text || ':group:g-community')::uuid, null),
+    (uid, md5('loom:prompt:mit-4')::uuid, md5(uid::text || ':group:g-challenge')::uuid, null),
     (uid, md5('loom:prompt:notre-dame-1')::uuid, md5(uid::text || ':group:g-short')::uuid, null),
     (uid, md5('loom:prompt:notre-dame-2')::uuid, md5(uid::text || ':group:g-community')::uuid, null);
 
   insert into public.stories (id, user_id, title, kind, body, tags, picture_key, picture_url) values
+    (md5(uid::text || ':story:s-radio')::uuid, uid, 'Learning English from the radio', 'essay', 'At 6:00 every evening my grandfather turned the dial to the BBC, and I sat on the floor with a notebook, writing down every word I did not know. By ninth grade the notebook had 1,400 words in it, and I was the one explaining the news to him.
+
+The radio was older than my father. When the signal faded we moved it from the table to the window, and from the window to the roof. I learned that the announcers spoke faster when the news was bad, and that "nevertheless" was the most useful word in the language.
+
+When our school lost its English teacher, I offered to read the news aloud to my class every morning. Some days I mispronounced half the words. Nobody laughed, because by then everyone was listening for the same thing I was: what was happening outside Mekelle, and what it meant for us.
+
+I still keep the notebook. The first page has the word "forecast" written in pencil, misspelled twice. The last page has a list of questions I want to study in university. The radio taught me that understanding is something you can build one word at a time, if you are willing to sit on the floor every evening and listen.', array['Curiosity', 'Resilience']::text[], 'radio', null),
     (md5(uid::text || ':story:s-water')::uuid, uid, 'Carrying water', 'essay', 'Every morning before school I walked to the well at the edge of our neighborhood with two yellow jerrycans. The walk took twenty minutes each way, and for most of my childhood I counted it as lost time.
 
 When I was fourteen my grandmother started walking with me. She was slower than I was, and at first I was impatient. But she used the walk to tell me how Mekelle had changed since she was a girl: which streets had been fields, which families had moved away, which neighbors had once shared water when the well ran low.
@@ -101,9 +108,12 @@ When I was fourteen my grandmother started walking with me. She was slower than 
 I began writing her stories down in the evenings. By the time she stopped making the walk, I had filled two notebooks. I learned that the walk had never been lost time. It was the one part of the day when someone older than me had time to teach me who we were.
 
 Now I carry the water alone, but I carry the stories too. I want to study history and public health so that the next generation in my city has both: clean water close to home, and someone who remembers how hard it once was to reach.', array['Family', 'Resilience']::text[], 'water', null),
-    (md5(uid::text || ':story:s-notebook')::uuid, uid, 'The notebook of questions', 'idea', 'I keep a notebook of questions I cannot answer yet, and I cross one out each time I find the answer in a library book or online lecture.', array['Curiosity']::text[], 'notebook', null),
-    (md5(uid::text || ':story:s-chalkboard')::uuid, uid, 'Teaching my sister''s class', 'idea', 'When my sister''s teacher was out for a month, I taught her class of 40 students math every afternoon, on a chalkboard we painted ourselves.', array['Leadership', 'Family']::text[], 'chalkboard', null),
-    (md5(uid::text || ':story:s-pagume')::uuid, uid, 'Pagume, the thirteenth month', 'idea', 'The Ethiopian calendar has a thirteenth month of five or six days. I wrote a short play about what my family does with that extra time.', array['Culture', 'Creativity']::text[], 'calendar', null);
+    (md5(uid::text || ':story:s-notebook')::uuid, uid, 'The notebook of questions', 'idea', 'I keep a notebook of questions I cannot answer yet, and I cross one out each time I find the answer in a library book or online lecture.', array['Curiosity']::text[], 'shop', null),
+    (md5(uid::text || ':story:s-chalkboard')::uuid, uid, 'Teaching my sister''s class', 'idea', 'When my sister''s teacher was out for a month, I taught her class of 40 students math every afternoon, on a chalkboard we painted ourselves.', array['Leadership', 'Family']::text[], 'teach', null),
+    (md5(uid::text || ':story:s-pagume')::uuid, uid, 'Pagume, the thirteenth month', 'idea', 'The Ethiopian calendar has a thirteenth month of five or six days. I wrote a short play about what my family does with that extra time.', array['Culture', 'Creativity']::text[], 'pagume', null);
+
+  insert into public.main_essay (user_id, common_app_prompt, word_limit, story_id) values
+    (uid, 5, 650, md5(uid::text || ':story:s-radio')::uuid);
 
   insert into public.group_story (group_id, story_id) values
     (md5(uid::text || ':group:g-why')::uuid, null),
@@ -117,6 +127,13 @@ Now I carry the water alone, but I carry the stories too. I want to study histor
     (uid, md5(uid::text || ':group:g-community')::uuid, md5('loom:school:penn')::uuid, md5(uid::text || ':story:s-chalkboard')::uuid);
 
   insert into public.essay_drafts (id, user_id, group_id, version_key, body, google_doc_url, complete) values
+    (md5(uid::text || ':draft:d-main')::uuid, uid, null, 'main', 'At 6:00 every evening my grandfather turned the dial to the BBC, and I sat on the floor with a notebook, writing down every word I did not know. By ninth grade the notebook had 1,400 words in it, and I was the one explaining the news to him.
+
+The radio was older than my father. When the signal faded we moved it from the table to the window, and from the window to the roof. I learned that the announcers spoke faster when the news was bad, and that "nevertheless" was the most useful word in the language.
+
+When our school lost its English teacher, I offered to read the news aloud to my class every morning. Some days I mispronounced half the words. Nobody laughed, because by then everyone was listening for the same thing I was: what was happening outside Mekelle, and what it meant for us.
+
+I still keep the notebook. The first page has the word "forecast" written in pencil, misspelled twice. The last page has a list of questions I want to study in university. The radio taught me that understanding is something you can build one word at a time, if you are willing to sit on the floor every evening and listen.', null, false),
     (md5(uid::text || ':draft:d-community-base')::uuid, uid, md5(uid::text || ':group:g-community')::uuid, 'base', 'Every morning before school I walked to the well at the edge of our neighborhood with two yellow jerrycans. The walk took twenty minutes each way, and for most of my childhood I counted it as lost time.
 
 When I was fourteen my grandmother started walking with me. She was slower than I was, and at first I was impatient. But she used the walk to tell me how Mekelle had changed since she was a girl: which streets had been fields, which families had moved away, which neighbors had once shared water when the well ran low.

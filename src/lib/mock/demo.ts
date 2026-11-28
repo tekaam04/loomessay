@@ -2,6 +2,8 @@
 // The demo student (BUILD_GUIDE section 17): Hiwot Berhe, her stories, her
 // prompt map, her Stories by school grid and her essays in different states.
 import type {
+  MainEssay,
+  StudentSchool,
   EssayDraft,
   EssayGroup,
   Profile,
@@ -43,7 +45,34 @@ export const demoGroups: EssayGroup[] = groupColorOrder.map((key, position) => (
 
 export const demoSchoolIds = schools.map((s) => s.id);
 
+/** student_schools: all 18 schools; Bates is taken out of the main essay. */
+export const demoStudentSchools: StudentSchool[] = demoSchoolIds.map((schoolId) => ({
+  schoolId,
+  inMainEssay: schoolId !== 'bates',
+}));
+
+/** main_essay: Common App prompt 5, told with the radio story. */
+export const demoMainEssay: MainEssay = {
+  commonAppPrompt: 5,
+  wordLimit: 650,
+  storyId: 's-radio',
+};
+
 export const demoStories: Story[] = [
+  {
+    id: 's-radio',
+    title: 'Learning English from the radio',
+    kind: 'essay',
+    pictureKey: 'radio',
+    pictureUrl: null,
+    tags: ['Curiosity', 'Resilience'],
+    body: [
+      'At 6:00 every evening my grandfather turned the dial to the BBC, and I sat on the floor with a notebook, writing down every word I did not know. By ninth grade the notebook had 1,400 words in it, and I was the one explaining the news to him.',
+      'The radio was older than my father. When the signal faded we moved it from the table to the window, and from the window to the roof. I learned that the announcers spoke faster when the news was bad, and that "nevertheless" was the most useful word in the language.',
+      'When our school lost its English teacher, I offered to read the news aloud to my class every morning. Some days I mispronounced half the words. Nobody laughed, because by then everyone was listening for the same thing I was: what was happening outside Mekelle, and what it meant for us.',
+      'I still keep the notebook. The first page has the word "forecast" written in pencil, misspelled twice. The last page has a list of questions I want to study in university. The radio taught me that understanding is something you can build one word at a time, if you are willing to sit on the floor every evening and listen.',
+    ].join('\n\n'),
+  },
   {
     id: 's-water',
     title: 'Carrying water',
@@ -62,7 +91,7 @@ export const demoStories: Story[] = [
     id: 's-notebook',
     title: 'The notebook of questions',
     kind: 'idea',
-    pictureKey: 'notebook',
+    pictureKey: 'shop',
     pictureUrl: null,
     tags: ['Curiosity'],
     body: 'I keep a notebook of questions I cannot answer yet, and I cross one out each time I find the answer in a library book or online lecture.',
@@ -71,7 +100,7 @@ export const demoStories: Story[] = [
     id: 's-chalkboard',
     title: "Teaching my sister's class",
     kind: 'idea',
-    pictureKey: 'chalkboard',
+    pictureKey: 'teach',
     pictureUrl: null,
     tags: ['Leadership', 'Family'],
     body: "When my sister's teacher was out for a month, I taught her class of 40 students math every afternoon, on a chalkboard we painted ourselves.",
@@ -80,7 +109,7 @@ export const demoStories: Story[] = [
     id: 's-pagume',
     title: 'Pagume, the thirteenth month',
     kind: 'idea',
-    pictureKey: 'calendar',
+    pictureKey: 'pagume',
     pictureUrl: null,
     tags: ['Culture', 'Creativity'],
     body: 'The Ethiopian calendar has a thirteenth month of five or six days. I wrote a short play about what my family does with that extra time.',
@@ -112,10 +141,18 @@ export const demoOverrides: SchoolStoryOverride[] = [
 /** Essays in different states: complete, drafting with versions, not started. */
 export const demoDrafts: EssayDraft[] = [
   {
+    id: 'd-main',
+    groupId: null,
+    versionKey: 'main',
+    body: demoStories[0]!.body,
+    googleDocUrl: null,
+    complete: false,
+  },
+  {
     id: 'd-community-base',
     groupId: 'g-community',
     versionKey: 'base',
-    body: demoStories[0]!.body,
+    body: demoStories[1]!.body,
     googleDocUrl: null,
     complete: true,
   },
@@ -123,7 +160,7 @@ export const demoDrafts: EssayDraft[] = [
     id: 'd-community-200',
     groupId: 'g-community',
     versionKey: 'limit:200',
-    body: demoStories[0]!.body.split('\n\n').slice(0, 3).join('\n\n'),
+    body: demoStories[1]!.body.split('\n\n').slice(0, 3).join('\n\n'),
     googleDocUrl: null,
     complete: true,
   },

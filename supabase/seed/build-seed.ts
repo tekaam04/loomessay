@@ -13,11 +13,12 @@ import {
   demoDrafts,
   demoGroupStory,
   demoGroups,
+  demoMainEssay,
   demoOverrides,
   demoPlacements,
   demoProfile,
-  demoSchoolIds,
   demoStories,
+  demoStudentSchools,
 } from '../../src/lib/mock/demo';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,19 +38,23 @@ const header = (what: string) =>
 // ---------- 01_schools.sql ----------
 let schoolsSql = header('Seed tables: schools and school_prompts. Safe to run more than once.');
 schoolsSql +=
-  'insert into public.schools (id, name, short_name, aliases, city, state, deadline_at) values\n';
+  'insert into public.schools (id, name, short_name, aliases, city, state, application, deadline_at) values\n';
 schoolsSql += schools
   .map(
     (s) =>
-      `  (${sid(s.id)}, ${q(s.name)}, ${q(s.shortName)}, ${arr(s.aliases)}, ${q(s.city)}, ${q(s.state)}, ${q(s.deadlineAt)})`,
+      `  (${sid(s.id)}, ${q(s.name)}, ${q(s.shortName)}, ${arr(s.aliases)}, ${q(s.city)}, ${q(s.state)}, ${q(s.application)}, ${q(s.deadlineAt)})`,
   )
   .join(',\n');
 schoolsSql +=
   '\non conflict (id) do update set name = excluded.name, short_name = excluded.short_name, aliases = excluded.aliases,\n' +
-  '  city = excluded.city, state = excluded.state, deadline_at = excluded.deadline_at;\n\n';
-schoolsSql += 'insert into public.school_prompts (id, school_id, text, word_limit) values\n';
+  '  city = excluded.city, state = excluded.state, application = excluded.application,\n' +
+  '  deadline_at = excluded.deadline_at;\n\n';
+// Seed prompts only (added_by is null); prompts students add are never seeded.
+schoolsSql +=
+  'insert into public.school_prompts (id, school_id, text, word_limit, added_by) values\n';
 schoolsSql += schoolPrompts
-  .map((p) => `  (${pid(p.id)}, ${sid(p.schoolId)}, ${q(p.text)}, ${p.wordLimit})`)
+  .filter((p) => p.addedBy === null)
+  .map((p) => `  (${pid(p.id)}, ${sid(p.schoolId)}, ${q(p.text)}, ${p.wordLimit}, null)`)
   .join(',\n');
 schoolsSql +=
   '\non conflict (id) do update set school_id = excluded.school_id, text = excluded.text, word_limit = excluded.word_limit;\n';
@@ -68,8 +73,10 @@ lines.push(
 );
 lines.push(`  insert into public.setup_state (user_id, step, done) values (uid, 4, true);`);
 lines.push(
-  `  insert into public.student_schools (user_id, school_id) values\n` +
-    demoSchoolIds.map((id) => `    (uid, ${sid(id)})`).join(',\n') +
+  `  insert into public.student_schools (user_id, school_id, in_main_essay) values\n` +
+    demoStudentSchools
+      .map((ss) => `    (uid, ${sid(ss.schoolId)}, ${b(ss.inMainEssay)})`)
+      .join(',\n') +
     ';',
 );
 lines.push(
@@ -105,6 +112,12 @@ lines.push(
     ';',
 );
 lines.push(
+  `  insert into public.main_essay (user_id, common_app_prompt, word_limit, story_id) values\n` +
+    `    (uid, ${demoMainEssay.commonAppPrompt ?? 'null'}, ${demoMainEssay.wordLimit}, ${
+      demoMainEssay.storyId ? uidKey('story', demoMainEssay.storyId) : 'null'
+    });`,
+);
+lines.push(
   `  insert into public.group_story (group_id, story_id) values\n` +
     Object.entries(demoGroupStory)
       .map(([g, s]) => `    (${uidKey('group', g)}, ${s ? uidKey('story', s) : 'null'})`)
@@ -129,7 +142,9 @@ lines.push(
         const key = d.versionKey.startsWith('school:')
           ? `'school:' || ${sid(d.versionKey.slice('school:'.length))}::text`
           : q(d.versionKey);
-        return `    (${uidKey('draft', d.id)}, uid, ${uidKey('group', d.groupId)}, ${key}, ${q(d.body)}, ${q(d.googleDocUrl)}, ${b(d.complete)})`;
+        // The main essay draft has no group (group_id null, version_key 'main').
+        const group = d.groupId ? uidKey('group', d.groupId) : 'null';
+        return `    (${uidKey('draft', d.id)}, uid, ${group}, ${key}, ${q(d.body)}, ${q(d.googleDocUrl)}, ${b(d.complete)})`;
       })
       .join(',\n') +
     ';',

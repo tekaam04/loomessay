@@ -1,6 +1,7 @@
 // Written with Claude Code
 // Local mock of the `schools` and `school_prompts` seed tables for the demo
-// student's 18 schools. Prompts are modeled on each school's recent
+// student's 18 schools (MIT uses its own application; Bates has no
+// supplements of its own). Prompts are modeled on each school's recent
 // supplements; verify wording, limits and dates against the 2026–27 cycle
 // before the seed goes live (BUILD_GUIDE section 10 needs 40+ real schools).
 import type { School, SchoolPrompt } from '@/lib/types';
@@ -19,6 +20,7 @@ export const schools: School[] = [
     aliases: ['UPenn', 'Pennsylvania'],
     city: 'Philadelphia',
     state: 'PA',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-05'),
   },
   {
@@ -28,6 +30,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Durham',
     state: 'NC',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -37,6 +40,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Providence',
     state: 'RI',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-05'),
   },
   {
@@ -46,6 +50,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Houston',
     state: 'TX',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-04'),
   },
   {
@@ -55,6 +60,7 @@ export const schools: School[] = [
     aliases: ['NU'],
     city: 'Evanston',
     state: 'IL',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -64,6 +70,7 @@ export const schools: School[] = [
     aliases: ['Columbia College'],
     city: 'New York',
     state: 'NY',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-01'),
   },
   {
@@ -73,6 +80,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Ithaca',
     state: 'NY',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -82,6 +90,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'New Haven',
     state: 'CT',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -91,6 +100,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Stanford',
     state: 'CA',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-05'),
   },
   {
@@ -100,6 +110,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Hanover',
     state: 'NH',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -109,6 +120,7 @@ export const schools: School[] = [
     aliases: ['Vandy'],
     city: 'Nashville',
     state: 'TN',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-01'),
   },
   {
@@ -118,16 +130,18 @@ export const schools: School[] = [
     aliases: ['JHU', 'Hopkins'],
     city: 'Baltimore',
     state: 'MD',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
-    id: 'georgetown',
-    name: 'Georgetown University',
-    shortName: 'Georgetown',
-    aliases: [],
-    city: 'Washington',
-    state: 'DC',
-    deadlineAt: eastern1159pm('2027-01-10'),
+    id: 'mit',
+    name: 'Massachusetts Institute of Technology',
+    shortName: 'MIT',
+    aliases: ['Massachusetts Institute of Technology'],
+    city: 'Cambridge',
+    state: 'MA',
+    application: 'own',
+    deadlineAt: eastern1159pm('2027-01-05'),
   },
   {
     id: 'tufts',
@@ -136,6 +150,7 @@ export const schools: School[] = [
     aliases: [],
     city: 'Medford',
     state: 'MA',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-01'),
   },
   {
@@ -145,6 +160,7 @@ export const schools: School[] = [
     aliases: ['Chicago', 'U of C'],
     city: 'Chicago',
     state: 'IL',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
   {
@@ -154,16 +170,18 @@ export const schools: School[] = [
     aliases: [],
     city: 'Atlanta',
     state: 'GA',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-01'),
   },
   {
-    id: 'cmu',
-    name: 'Carnegie Mellon University',
-    shortName: 'Carnegie Mellon',
-    aliases: ['CMU'],
-    city: 'Pittsburgh',
-    state: 'PA',
-    deadlineAt: eastern1159pm('2027-01-03'),
+    id: 'bates',
+    name: 'Bates College',
+    shortName: 'Bates',
+    aliases: [],
+    city: 'Lewiston',
+    state: 'ME',
+    application: 'common_app',
+    deadlineAt: eastern1159pm('2027-01-01'),
   },
   {
     id: 'notre-dame',
@@ -172,6 +190,7 @@ export const schools: School[] = [
     aliases: ['ND'],
     city: 'Notre Dame',
     state: 'IN',
+    application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-02'),
   },
 ];
@@ -183,6 +202,7 @@ const p = (
   expectedGroup: P['expectedGroup'],
   text: string,
 ): P => ({
+  addedBy: null,
   schoolId,
   wordLimit,
   expectedGroup,
@@ -332,18 +352,6 @@ const raw: P[] = [
     'How have your background and experiences shaped your perspective, and how will they help you contribute to the Hopkins community?',
   ),
   p(
-    'georgetown',
-    250,
-    'community',
-    'Briefly discuss the significance to you of the school or summer activity in which you have been most involved.',
-  ),
-  p(
-    'georgetown',
-    400,
-    'identity',
-    'Please submit a brief essay, personal or creative, that you feel best describes you, your background and your perspective.',
-  ),
-  p(
     'tufts',
     150,
     'why',
@@ -374,16 +382,28 @@ const raw: P[] = [
     'What academic areas are you interested in exploring at Emory University and why?',
   ),
   p(
-    'cmu',
-    300,
-    'why',
-    'As you think ahead to your college years, how will you define a successful college experience, and what draws you to Carnegie Mellon?',
+    'mit',
+    200,
+    'intellectual',
+    'What field of study appeals to you the most right now? Tell us more about why this field of study appeals to you.',
   ),
   p(
-    'cmu',
-    300,
+    'mit',
+    200,
     'identity',
-    'Consider your application as a whole. What do you personally want to emphasize about your background or perspective for the admission committee?',
+    'Describe the world you come from (for example, your family, school, community, city or town). How has that world shaped your dreams and aspirations?',
+  ),
+  p(
+    'mit',
+    200,
+    'community',
+    'Describe one way you have collaborated with people who are different from you to contribute to your community.',
+  ),
+  p(
+    'mit',
+    200,
+    'challenge',
+    "Tell us about a significant challenge you've faced or something that didn't go according to plan. How did you manage the situation?",
   ),
   p(
     'notre-dame',

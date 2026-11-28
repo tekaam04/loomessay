@@ -32,6 +32,8 @@ export interface School {
   aliases: string[];
   city: string;
   state: string;
+  /** 'common_app' schools read the main essay; 'own' = the school's own application (MIT). */
+  application: 'common_app' | 'own';
   /** ISO timestamp in UTC. 11:59 pm Eastern is stored as 04:59 UTC the next day. */
   deadlineAt: string;
 }
@@ -41,8 +43,25 @@ export interface SchoolPrompt {
   schoolId: string;
   text: string;
   wordLimit: number;
+  /** null = seed prompt; a user id = a student added it ("+ Add essay"). */
+  addedBy: string | null;
   /** Hand label for testing the pre-sort rule. Not part of the database. */
   expectedGroup: GroupColorKey;
+}
+
+/** student_schools: the student's list. */
+export interface StudentSchool {
+  schoolId: string;
+  /** false = the student took this school out of the main essay. */
+  inMainEssay: boolean;
+}
+
+/** main_essay: the Common App personal statement, one per student. */
+export interface MainEssay {
+  /** 1–7, or null if not chosen yet. */
+  commonAppPrompt: number | null;
+  wordLimit: number;
+  storyId: string | null;
 }
 
 export interface EssayGroup {
@@ -77,8 +96,9 @@ export interface SchoolStoryOverride {
 
 export interface EssayDraft {
   id: string;
-  groupId: string;
-  /** 'base', 'limit:150', or 'school:<schoolId>' */
+  /** null = the main essay */
+  groupId: string | null;
+  /** 'base', 'limit:150', 'school:<schoolId>', or 'main' */
   versionKey: string;
   body: string;
   googleDocUrl: string | null;

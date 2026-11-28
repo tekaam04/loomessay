@@ -75,11 +75,17 @@ export const groupColorOrder: GroupColorKey[] = [
 export const colorKeyForIndex = (i: number): GroupColorKey =>
   groupColorOrder[i % groupColorOrder.length]!;
 
+/**
+ * Story pictures (tint / glyph). Keys match the Figma component names and
+ * stories.picture_key: water, shop (notebook), teach (chalkboard),
+ * pagume (calendar "13") and radio. Radio's colors come from Figma.
+ */
 export const storyColors = {
   water: { name: 'Water drop', tint: '#DCE6F2', glyph: '#3F6EA5' },
-  notebook: { name: 'Notebook', tint: '#D5ECE8', glyph: '#0F766E' },
-  chalkboard: { name: 'Chalkboard', tint: '#F6E3C7', glyph: '#A8701A' },
-  calendar: { name: 'Calendar "13"', tint: '#F0DDE9', glyph: '#9C5B85' },
+  shop: { name: 'Notebook (shop)', tint: '#D5ECE8', glyph: '#0F766E' },
+  teach: { name: 'Chalkboard (teach)', tint: '#F6E3C7', glyph: '#A8701A' },
+  pagume: { name: 'Calendar "13" (pagume)', tint: '#F0DDE9', glyph: '#9C5B85' },
+  radio: { name: 'Radio', tint: '#FAE0E0', glyph: '#B33845' },
 } as const;
 
 export type PictureKey = keyof typeof storyColors;

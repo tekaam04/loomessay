@@ -12,11 +12,11 @@ import AboutStepPage from '@/features/onboarding/AboutStepPage';
 import SignInPage from '@/features/onboarding/SignInPage';
 import WelcomePage from '@/features/onboarding/WelcomePage';
 import AddSchoolsPage from '@/features/schools/AddSchoolsPage';
+import MainEssayPage from '@/features/mainEssay/MainEssayPage';
 import FindingPromptsPage from '@/features/schools/FindingPromptsPage';
 import SchoolPage from '@/features/schools/SchoolPage';
 import SchoolsPage from '@/features/schools/SchoolsPage';
 import PromptMapPage from '@/features/promptMap/PromptMapPage';
-import SchoolViewPage from '@/features/grid/SchoolViewPage';
 import StoriesBySchoolPage from '@/features/grid/StoriesBySchoolPage';
 import EssayEditorPage from '@/features/essays/EssayEditorPage';
 import EssaysPage from '@/features/essays/EssaysPage';
@@ -36,11 +36,11 @@ export function AppRoutes() {
           <Route path="/welcome" element={<WelcomePage />} />
 
           <Route path="/setup/schools" element={<AddSchoolsPage mode="setup" />} />
+          <Route path="/setup/main-essay" element={<MainEssayPage mode="setup" />} />
           <Route path="/setup/schools/finding" element={<FindingPromptsPage />} />
           <Route path="/setup/prompt-map" element={<PromptMapPage mode="setup" />} />
+          {/* School view is ?view=<schoolId> on this page (BUILD_GUIDE section 14). */}
           <Route path="/setup/stories-by-school" element={<StoriesBySchoolPage mode="setup" />} />
-          <Route path="/setup/school-view" element={<SchoolViewPage mode="setup" />} />
-          <Route path="/setup/school-view/:schoolId" element={<SchoolViewPage mode="setup" />} />
 
           <Route path="/home" element={<HomePage />} />
           <Route path="/essays" element={<EssaysPage />} />
@@ -49,11 +49,8 @@ export function AppRoutes() {
           <Route path="/schools" element={<SchoolsPage />} />
           <Route path="/schools/:schoolId" element={<SchoolPage />} />
           <Route path="/stories-by-school" element={<StoriesBySchoolPage mode="daily" />} />
+          {/* :step is schools, main-essay, prompt-map or stories-by-school. */}
           <Route path="/settings/setup/:step" element={<EditSetupPage />} />
-          <Route
-            path="/settings/setup/school-view/:schoolId"
-            element={<SchoolViewPage mode="edit" />}
-          />
 
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/styles" element={<StylesPage />} />

@@ -29,59 +29,43 @@ beforeEach(() => {
 });
 
 describe('every route renders with its <title>', () => {
+  const at = (n: 1 | 2 | 3 | 4): MockUserState => ({ ...done, setupDone: false, setupStep: n });
+  const fresh = { ...done, onboardingDone: false, setupDone: false, setupStep: 1 } as const;
   const cases: [string, MockUserState, string][] = [
-    [
-      '/sign-in',
-      { ...done, signedIn: false, onboardingDone: false, setupDone: false, setupStep: 1 },
-      'Sign in · Loom',
-    ],
-    [
-      '/welcome/about/1',
-      { ...done, onboardingDone: false, setupDone: false, setupStep: 1 },
-      'Your name · Loom',
-    ],
-    [
-      '/welcome/about/5',
-      { ...done, onboardingDone: false, setupDone: false, setupStep: 1 },
-      'Reminders · Loom',
-    ],
-    ['/welcome', { ...done, setupDone: false, setupStep: 1 }, 'Welcome · Loom'],
-    ['/setup/schools', { ...done, setupDone: false, setupStep: 1 }, 'Add schools · Loom'],
-    [
-      '/setup/schools/finding',
-      { ...done, setupDone: false, setupStep: 1 },
-      'Finding your prompts · Loom',
-    ],
-    ['/setup/prompt-map', { ...done, setupDone: false, setupStep: 2 }, 'Prompt map · Loom'],
-    [
-      '/setup/stories-by-school',
-      { ...done, setupDone: false, setupStep: 3 },
-      'Stories by school · Loom',
-    ],
-    [
-      '/setup/school-view/rice',
-      { ...done, setupDone: false, setupStep: 4 },
-      'Rice · School view · Loom',
-    ],
-    ['/home', done, 'Home · Loom'],
-    ['/essays', done, 'Essays · Loom'],
-    ['/essays?view=school', done, 'Essays · Loom'],
-    ['/essays/g-community', done, 'Community · Loom'],
-    ['/essays/g-community/limit:200', done, 'Community · Loom'],
-    ['/essays/g-community/school:penn', done, 'Community · Loom'],
-    ['/schools', done, 'Schools · Loom'],
-    ['/schools/penn', done, 'Penn · Loom'],
-    ['/stories-by-school', done, 'Stories by school · Loom'],
-    ['/settings/setup/schools', done, 'Edit setup: Schools · Loom'],
-    ['/settings/setup/prompt-map', done, 'Edit setup: Prompt map · Loom'],
-    ['/settings/setup/stories-by-school', done, 'Edit setup: Stories by school · Loom'],
-    ['/settings/setup/school-view/rice', done, 'Edit setup: School view · Loom'],
-    ['/profile', done, 'Profile · Loom'],
-    ['/styles', done, 'Hello styles · Loom'],
-    ['/hello', done, 'Hello world · Loom'],
-    ['/no-such-page', done, 'Page not found · Loom'],
-    ['/schools/nowhere', done, 'School not found · Loom'],
-    ['/essays/g-nope', done, 'Essay not found · Loom'],
+    ['/sign-in', { ...fresh, signedIn: false }, 'Sign in | Loom'],
+    ['/welcome/about/1', fresh, 'Your name | Loom'],
+    ['/welcome/about/5', fresh, 'Reminders | Loom'],
+    ['/welcome', at(1), 'Welcome | Loom'],
+    ['/setup/schools', at(1), 'Add schools | Loom'],
+    ['/setup/main-essay', at(2), 'Main essay | Loom'],
+    ['/setup/schools/finding', at(2), 'Finding your prompts | Loom'],
+    ['/setup/prompt-map', at(3), 'Prompt map | Loom'],
+    ['/setup/prompt-map?view=school', at(3), 'Prompt map | Loom'],
+    ['/setup/stories-by-school', at(4), 'Stories by school | Loom'],
+    ['/setup/stories-by-school?view=rice', at(4), 'School view: Rice | Loom'],
+    ['/home', done, 'Home | Loom'],
+    ['/essays', done, 'Essays | Loom'],
+    ['/essays?view=school', done, 'Essays | Loom'],
+    ['/essays/g-community', done, 'Community | Loom'],
+    ['/essays/g-community/limit:200', done, 'Community | Loom'],
+    ['/essays/g-community/school:penn', done, 'Community | Loom'],
+    ['/schools', done, 'Schools | Loom'],
+    ['/schools/penn', done, 'Penn | Loom'],
+    ['/schools/mit', done, 'MIT | Loom'],
+    ['/stories-by-school', done, 'Stories by school | Loom'],
+    ['/stories-by-school?view=penn', done, 'School view: Penn | Loom'],
+    ['/settings/setup/schools', done, 'Edit setup: Schools | Loom'],
+    ['/settings/setup/main-essay', done, 'Edit setup: Main essay | Loom'],
+    ['/settings/setup/prompt-map', done, 'Edit setup: Prompt map | Loom'],
+    ['/settings/setup/stories-by-school', done, 'Edit setup: Stories by school | Loom'],
+    ['/settings/setup/stories-by-school?view=rice', done, 'Edit setup: School view: Rice | Loom'],
+    ['/profile', done, 'Profile | Loom'],
+    ['/styles', done, 'Hello styles | Loom'],
+    ['/hello', done, 'Hello world | Loom'],
+    ['/no-such-page', done, 'Page not found | Loom'],
+    ['/setup/school-view/rice', at(4), 'Page not found | Loom'],
+    ['/schools/nowhere', done, 'School not found | Loom'],
+    ['/essays/g-nope', done, 'Essay not found | Loom'],
   ];
 
   it.each(cases)('%s', async (path, user, title) => {
@@ -89,36 +73,57 @@ describe('every route renders with its <title>', () => {
     await waitFor(() => expect(document.title).toBe(title));
     expect(currentPath()).toBe(path);
   });
+
+  it('never shows a middle dot in page titles or on the page', async () => {
+    for (const [path, user] of cases) {
+      const view = renderAt(path, user);
+      await waitFor(() => expect(document.title).toMatch(/\| Loom$/));
+      expect(document.title).not.toContain('·');
+      expect(document.body.textContent).not.toContain('·');
+      view.unmount();
+    }
+  });
 });
 
 describe('guards in the app', () => {
   it('redirects a daily route to the current setup step', async () => {
     renderAt('/home', { ...done, setupDone: false, setupStep: 2 });
-    await waitFor(() => expect(currentPath()).toBe('/setup/prompt-map'));
+    await waitFor(() => expect(currentPath()).toBe('/setup/main-essay'));
   });
 
-  it('redirects /setup/* to Edit setup after setup', async () => {
-    renderAt('/setup/prompt-map?view=school', done);
-    await waitFor(() => expect(currentPath()).toBe('/settings/setup/prompt-map?view=school'));
+  it('redirects /setup/* to Edit setup after setup, keeping School view', async () => {
+    renderAt('/setup/stories-by-school?view=penn', done);
+    await waitFor(() => expect(currentPath()).toBe('/settings/setup/stories-by-school?view=penn'));
   });
 });
 
+const STEP_LABELS = ['Schools', 'Main essay', 'Prompt map', 'Stories by school'];
+
 describe('sidebar modes', () => {
-  it('setup mode: 4 numbered steps and the note', async () => {
-    renderAt('/setup/prompt-map', { ...done, setupDone: false, setupStep: 2 });
+  it('setup mode: the 4 numbered steps and the note', async () => {
+    renderAt('/setup/main-essay', { ...done, setupDone: false, setupStep: 2 });
     const nav = await screen.findByRole('navigation', { name: 'Setup' });
     expect(within(nav).getByText('SET UP LOOM')).toBeInTheDocument();
-    for (const label of ['Schools', 'Prompt map', 'Stories by school', 'School view']) {
-      expect(within(nav).getByText(label)).toBeInTheDocument();
-    }
+    const steps = within(nav).getAllByRole('listitem');
+    expect(steps).toHaveLength(4);
+    steps.forEach((li, i) => expect(li).toHaveTextContent(STEP_LABELS[i]!));
+    expect(within(nav).queryByText('School view')).not.toBeInTheDocument();
     expect(within(nav).getByText('More opens after setup.')).toBeInTheDocument();
     expect(within(nav).getByRole('link', { name: /Schools, done/ })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: /Prompt map, current step/ })).toHaveAttribute(
+    expect(within(nav).getByRole('link', { name: /Main essay, current step/ })).toHaveAttribute(
       'aria-current',
       'step',
     );
-    expect(within(nav).queryByRole('link', { name: /Stories by school/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: /Prompt map/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument();
+  });
+
+  it('School view keeps Stories by school as the current step', async () => {
+    renderAt('/setup/stories-by-school?view=rice', { ...done, setupDone: false, setupStep: 4 });
+    const nav = await screen.findByRole('navigation', { name: 'Setup' });
+    expect(
+      within(nav).getByRole('link', { name: /Stories by school, current step/ }),
+    ).toHaveAttribute('aria-current', 'step');
   });
 
   it('daily mode: main tabs and Edit setup', async () => {
@@ -132,13 +137,14 @@ describe('sidebar modes', () => {
   });
 
   it('edit setup mode: other steps checked, the open one numbered, Back to Home', async () => {
-    renderAt('/settings/setup/stories-by-school', done);
+    renderAt('/settings/setup/main-essay', done);
     const nav = await screen.findByRole('navigation', { name: 'Setup' });
     expect(within(nav).getByText('EDIT SETUP')).toBeInTheDocument();
     expect(within(nav).getAllByRole('link', { name: /, done/ })).toHaveLength(3);
-    expect(
-      within(nav).getByRole('link', { name: /Stories by school, current step/ }),
-    ).toHaveAttribute('aria-current', 'step');
+    expect(within(nav).getByRole('link', { name: /Main essay, current step/ })).toHaveAttribute(
+      'aria-current',
+      'step',
+    );
     expect(within(nav).getByRole('link', { name: /Back to Home/ })).toHaveAttribute(
       'href',
       '/home',
@@ -147,20 +153,25 @@ describe('sidebar modes', () => {
 });
 
 describe('setup flow', () => {
-  it('walks Welcome -> step 4 -> Home with the mock store', async () => {
+  it('walks Welcome -> Schools -> Main essay -> Prompt map -> Stories by school -> Home', async () => {
     const user = userEvent.setup();
     const first = renderAt('/welcome', { ...done, setupDone: false, setupStep: 1 });
     await user.click(await screen.findByRole('button', { name: 'Start with my schools' }));
     expect(currentPath()).toBe('/setup/schools');
+    await user.click(screen.getByRole('button', { name: 'Continue to main essay' }));
+    await waitFor(() => expect(currentPath()).toBe('/setup/main-essay'));
+    await user.click(screen.getByRole('button', { name: 'Find my prompts' }));
+    await waitFor(() => expect(currentPath()).toBe('/setup/schools/finding'));
 
-    // Skip the finding animation: jump to step 2 the way the finding page does.
+    // Skip the finding animation: jump to step 3 the way the finding page does.
     first.unmount();
-    useUserStore.getState().reachSetupStep(2);
+    useUserStore.getState().reachSetupStep(3);
     renderAt('/setup/prompt-map', useUserStore.getState());
     await user.click(screen.getByRole('button', { name: 'Continue to stories' }));
     await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school'));
     await user.click(screen.getByRole('button', { name: 'See it as a school' }));
-    await waitFor(() => expect(currentPath()).toBe('/setup/school-view/rice'));
+    await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school?view=rice'));
+    expect(screen.getByRole('heading', { name: 'Rice reads 4 essays' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Finish setup' }));
     await waitFor(() => expect(currentPath()).toBe('/home'));
     expect(useUserStore.getState().setupDone).toBe(true);
@@ -181,11 +192,42 @@ describe('setup flow', () => {
   });
 });
 
+describe('Main essay step', () => {
+  it('counts schools, shows MIT as own application and toggles a school out', async () => {
+    const user = userEvent.setup();
+    renderAt('/setup/main-essay', { ...done, setupDone: false, setupStep: 2 });
+    expect(await screen.findByText('16 of 17 schools')).toBeInTheDocument();
+    expect(screen.getByText('Counts for 16 schools')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Bates' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByText('own application')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /MIT/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox')).toHaveDisplayValue(
+      'Prompt 5: An accomplishment or realization that sparked personal growth',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Penn' }));
+    expect(screen.getByText('15 of 17 schools')).toBeInTheDocument();
+    expect(screen.getByText('Counts for 15 schools')).toBeInTheDocument();
+  });
+
+  it('keeps Save story disabled until at least one tag is on', async () => {
+    const user = userEvent.setup();
+    renderAt('/setup/main-essay', { ...done, setupDone: false, setupStep: 2 });
+    const save = await screen.findByRole('button', { name: 'Save story' });
+    expect(save).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Curiosity' }));
+    await user.click(screen.getByRole('button', { name: 'Resilience' }));
+    expect(save).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Family' }));
+    expect(save).toBeEnabled();
+  });
+});
+
 describe('Hello world', () => {
   it('shows Hello World and one row from the mock', async () => {
     renderAt('/hello', done);
     expect(screen.getByRole('heading', { name: 'Hello World' })).toBeInTheDocument();
     const row = await screen.findByTestId('hello-row');
-    expect(within(row).getByText('Columbia University')).toBeInTheDocument();
+    expect(within(row).getByText('Bates College')).toBeInTheDocument();
   });
 });

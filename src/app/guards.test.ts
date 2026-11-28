@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { resolveRedirect, startPath } from './guards';
 import type { MockUserState } from './userStore';
 
-const ctx = { defaultSchoolId: 'penn' };
 const signedOut: MockUserState = {
   signedIn: false,
   onboardingDone: false,
@@ -18,17 +17,17 @@ const step = (n: 1 | 2 | 3 | 4): MockUserState => ({
   setupDone: false,
 });
 const done: MockUserState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
-const go = (path: string, user: MockUserState, search = '') =>
-  resolveRedirect(path, search, user, ctx);
+const go = (path: string, user: MockUserState, search = '') => resolveRedirect(path, search, user);
 
 describe('startPath', () => {
   it('sends each state to its first page', () => {
-    expect(startPath(signedOut, ctx)).toBe('/sign-in');
-    expect(startPath(newUser, ctx)).toBe('/welcome/about/1');
-    expect(startPath(step(1), ctx)).toBe('/welcome');
-    expect(startPath(step(3), ctx)).toBe('/setup/stories-by-school');
-    expect(startPath(step(4), ctx)).toBe('/setup/school-view/penn');
-    expect(startPath(done, ctx)).toBe('/home');
+    expect(startPath(signedOut)).toBe('/sign-in');
+    expect(startPath(newUser)).toBe('/welcome/about/1');
+    expect(startPath(step(1))).toBe('/welcome');
+    expect(startPath(step(2))).toBe('/setup/main-essay');
+    expect(startPath(step(3))).toBe('/setup/prompt-map');
+    expect(startPath(step(4))).toBe('/setup/stories-by-school');
+    expect(startPath(done)).toBe('/home');
   });
 });
 
@@ -56,29 +55,36 @@ describe('resolveRedirect', () => {
   });
 
   it('redirects daily routes to the current setup step before setup is done', () => {
-    expect(go('/home', step(2))).toBe('/setup/prompt-map');
-    expect(go('/essays/g-why/limit:150', step(3))).toBe('/setup/stories-by-school');
+    expect(go('/home', step(2))).toBe('/setup/main-essay');
+    expect(go('/essays/g-why/limit:150', step(3))).toBe('/setup/prompt-map');
     expect(go('/schools/penn', step(1))).toBe('/setup/schools');
-    expect(go('/stories-by-school', step(4))).toBe('/setup/school-view/penn');
-    expect(go('/settings/setup/prompt-map', step(2))).toBe('/setup/prompt-map');
+    expect(go('/stories-by-school', step(4))).toBe('/setup/stories-by-school');
+    expect(go('/settings/setup/main-essay', step(2))).toBe('/setup/main-essay');
   });
 
   it('allows done and current setup steps but not later ones', () => {
     expect(go('/setup/schools', step(3))).toBeNull();
-    expect(go('/setup/schools/finding', step(1))).toBeNull();
+    expect(go('/setup/main-essay', step(2))).toBeNull();
+    expect(go('/setup/main-essay', step(1))).toBe('/setup/schools');
+    // Finding your prompts is reached from the Main essay step.
+    expect(go('/setup/schools/finding', step(2))).toBeNull();
+    expect(go('/setup/schools/finding', step(1))).toBe('/setup/schools');
+    expect(go('/setup/prompt-map', step(2))).toBe('/setup/main-essay');
     expect(go('/setup/prompt-map', step(3))).toBeNull();
-    expect(go('/setup/stories-by-school', step(3))).toBeNull();
-    expect(go('/setup/school-view/rice', step(3))).toBe('/setup/stories-by-school');
-    expect(go('/setup/prompt-map', step(1))).toBe('/setup/schools');
+    expect(go('/setup/stories-by-school', step(3))).toBe('/setup/prompt-map');
+    expect(go('/setup/stories-by-school', step(4), '?view=rice')).toBeNull();
   });
 
   it('maps /setup/* to /settings/setup/* after setup, keeping the query', () => {
     expect(go('/setup/schools', done)).toBe('/settings/setup/schools');
-    expect(go('/setup/schools/finding', done)).toBe('/settings/setup/schools');
+    expect(go('/setup/main-essay', done)).toBe('/settings/setup/main-essay');
+    expect(go('/setup/schools/finding', done)).toBe('/settings/setup/main-essay');
     expect(go('/setup/prompt-map', done, '?view=school')).toBe(
       '/settings/setup/prompt-map?view=school',
     );
-    expect(go('/setup/school-view/rice', done)).toBe('/settings/setup/school-view/rice');
+    expect(go('/setup/stories-by-school', done, '?view=rice')).toBe(
+      '/settings/setup/stories-by-school?view=rice',
+    );
   });
 
   it('opens daily routes and Welcome after setup', () => {
@@ -89,15 +95,16 @@ describe('resolveRedirect', () => {
       '/schools',
       '/schools/penn',
       '/stories-by-school',
-      '/settings/setup/schools',
+      '/settings/setup/main-essay',
       '/welcome',
     ]) {
       expect(go(path, done)).toBeNull();
     }
   });
 
-  it('sends / to the start page and leaves unknown paths for Not found', () => {
-    expect(go('/', step(2))).toBe('/setup/prompt-map');
+  it('sends / to the start page and leaves unknown and removed paths for Not found', () => {
+    expect(go('/', step(3))).toBe('/setup/prompt-map');
     expect(go('/nope', done)).toBeNull();
+    expect(go('/setup/school-view/rice', step(4))).toBeNull();
   });
 });

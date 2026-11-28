@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Story picture">
+<rect width="32" height="32" rx="7" fill="#FAE0E0"/>
+<rect id="Rectangle" x="19" y="7" width="2" height="6" rx="1" fill="#B33845"/>
+<rect id="Rectangle_2" x="7" y="12" width="18" height="13" rx="3" fill="#B33845"/>
+<circle id="Ellipse" cx="13.5" cy="18.5" r="3.5" fill="white"/>
+<rect id="Rectangle_3" x="19" y="16" width="4" height="2" rx="1" fill="white"/>
+<rect id="Rectangle_4" x="19" y="20" width="4" height="2" rx="1" fill="white"/>
+</g>
+</svg>

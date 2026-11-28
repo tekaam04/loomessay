@@ -1,7 +1,14 @@
 // Written with Claude Code
-import { Plus } from 'lucide-react';
-import { StoryPicture } from '@/components';
-import { demoGroupStory, demoOverrides, demoStories } from '@/lib/mock';
+import { IconPlus, StoryPicture } from '@/components';
+import { demoGroupStory, demoMainEssay, demoOverrides, demoStories } from '@/lib/mock';
+import type { Story } from '@/lib/types';
+
+/** "Main essay: tags", "Full essay: tags", "Idea: tags" or "Not used yet" (no middle dots). */
+function storyLine(s: Story, used: boolean) {
+  if (s.id === demoMainEssay.storyId) return `Main essay: ${s.tags.join(', ')}`;
+  if (!used) return 'Not used yet';
+  return `${s.kind === 'essay' ? 'Full essay' : 'Idea'}: ${s.tags.join(', ')}`;
+}
 
 export function StoriesList() {
   const used = new Set([...Object.values(demoGroupStory), ...demoOverrides.map((o) => o.storyId)]);
@@ -17,11 +24,7 @@ export function StoriesList() {
           <StoryPicture pictureKey={s.pictureKey} pictureUrl={s.pictureUrl} />
           <div className="min-w-0">
             <p className="truncate font-semibold">{s.title}</p>
-            <p className="truncate text-12 text-muted">
-              {used.has(s.id)
-                ? `${s.kind === 'essay' ? 'Full essay' : 'Idea'} · ${s.tags.join(', ')}`
-                : 'Not used yet'}
-            </p>
+            <p className="truncate text-12 text-muted">{storyLine(s, used.has(s.id))}</p>
           </div>
         </div>
       ))}
@@ -29,7 +32,7 @@ export function StoriesList() {
         type="button"
         className="flex min-h-hit items-center gap-2 rounded-xl border border-dashed border-edge px-3 font-semibold text-teal hover:bg-white"
       >
-        <Plus size={16} aria-hidden="true" /> Add a story
+        <IconPlus size={16} /> Add a story
       </button>
     </section>
   );

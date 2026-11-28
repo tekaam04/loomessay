@@ -17,7 +17,7 @@ import {
   type SetupStepState,
 } from '@/components';
 import { cn } from '@/lib/cn';
-import { defaultSchoolViewId, demoProfile, studentSchools } from '@/lib/mock';
+import { demoProfile, studentSchools } from '@/lib/mock';
 import { useUserStore } from './userStore';
 import { SETUP_STEPS, editSetupPath, setupPath, sidebarModeFor, type SetupSlug } from './routes';
 
@@ -72,7 +72,6 @@ function SetupSteps({ mode }: { mode: 'setup' | 'edit' }) {
   const { pathname } = useLocation();
   const setupStep = useUserStore((s) => s.setupStep);
   const onSlug = slugInPath(pathname);
-  const schoolId = defaultSchoolViewId();
 
   return (
     <ol className="flex flex-col gap-1">
@@ -82,7 +81,7 @@ function SetupSteps({ mode }: { mode: 'setup' | 'edit' }) {
         // Edit setup: every step is done; the open one shows its number (Figma "Edit setup").
         if (mode === 'edit') state = highlighted ? 'current' : 'done';
         else state = step < setupStep ? 'done' : step === setupStep ? 'current' : 'upcoming';
-        const to = mode === 'edit' ? editSetupPath(slug, schoolId) : setupPath(step, schoolId);
+        const to = mode === 'edit' ? editSetupPath(slug) : setupPath(step);
         return (
           <li key={slug}>
             <SetupStepRow

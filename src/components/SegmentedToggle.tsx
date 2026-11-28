@@ -7,18 +7,24 @@ export interface SegmentedOption<T extends string> {
   label: string;
 }
 
-/** Two or more mutually exclusive views, for example By essay / By school. */
+/**
+ * Two or more mutually exclusive views, for example By essay / By school
+ * (Figma "Segmented control"). `fill` stretches it to full width, as in the
+ * story "Paste a full essay / Just an idea" switch (Figma "Story input").
+ */
 export function SegmentedToggle<T extends string>({
   options,
   value,
   onChange,
   label,
+  fill = false,
 }: {
   options: SegmentedOption<T>[];
   value: T;
   onChange: (value: T) => void;
   /** Accessible name for the group. */
   label: string;
+  fill?: boolean;
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -40,7 +46,10 @@ export function SegmentedToggle<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="inline-flex gap-0.5 rounded-lg bg-subtle p-[3px]"
+      className={cn(
+        'gap-0.5 bg-subtle p-[3px]',
+        fill ? 'flex w-full rounded-[10px]' : 'inline-flex rounded-lg',
+      )}
     >
       {options.map((opt, i) => {
         const checked = opt.value === value;
@@ -57,9 +66,12 @@ export function SegmentedToggle<T extends string>({
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cn(
-              'h-[38px] rounded-md px-3.5 text-14 transition-colors',
+              'text-14 transition-colors',
+              fill ? 'h-9 flex-1 rounded-lg' : 'h-[38px] rounded-md px-3.5',
               checked
-                ? 'bg-white font-semibold text-teal shadow-[0_1px_2px_rgb(43_36_32/0.08)]'
+                ? fill
+                  ? 'border border-border bg-white font-semibold text-teal-dark'
+                  : 'bg-white font-semibold text-teal shadow-[0_1px_2px_rgb(43_36_32/0.08)]'
                 : 'text-muted-strong hover:text-ink',
             )}
           >

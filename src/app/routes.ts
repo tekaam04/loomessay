@@ -2,9 +2,10 @@
 // Route paths and setup-step metadata shared by the router, guard and sidebar.
 import type { SetupStepNumber } from '@/lib/types';
 
+/** The four setup steps (BUILD_GUIDE section 9). School view is a mode of step 4. */
 export const SETUP_STEPS: {
   step: SetupStepNumber;
-  slug: 'schools' | 'prompt-map' | 'stories-by-school' | 'school-view';
+  slug: 'schools' | 'main-essay' | 'prompt-map' | 'stories-by-school';
   label: string;
   welcomeLabel: string;
   welcomeHint: string;
@@ -18,24 +19,24 @@ export const SETUP_STEPS: {
   },
   {
     step: 2,
+    slug: 'main-essay',
+    label: 'Main essay',
+    welcomeLabel: 'Set up your main essay',
+    welcomeHint: 'Most of your schools read it.',
+  },
+  {
+    step: 3,
     slug: 'prompt-map',
     label: 'Prompt map',
     welcomeLabel: 'Map your prompts',
     welcomeHint: 'Same question, one essay.',
   },
   {
-    step: 3,
+    step: 4,
     slug: 'stories-by-school',
     label: 'Stories by school',
-    welcomeLabel: 'Add your stories',
-    welcomeHint: 'Match stories to essays.',
-  },
-  {
-    step: 4,
-    slug: 'school-view',
-    label: 'School view',
-    welcomeLabel: 'See it as each school',
-    welcomeHint: 'Who hears what.',
+    welcomeLabel: 'Match stories to schools',
+    welcomeHint: 'See what each school reads.',
   },
 ];
 
@@ -43,26 +44,12 @@ export type SetupSlug = (typeof SETUP_STEPS)[number]['slug'];
 
 export const stepForSlug = (slug: string | undefined) => SETUP_STEPS.find((s) => s.slug === slug);
 
-/** URL of a setup step during setup. Step 4 needs a school id. */
-export function setupPath(step: SetupStepNumber, schoolId: string): string {
-  switch (step) {
-    case 1:
-      return '/setup/schools';
-    case 2:
-      return '/setup/prompt-map';
-    case 3:
-      return '/setup/stories-by-school';
-    case 4:
-      return `/setup/school-view/${schoolId}`;
-  }
-}
+/** URL of a setup step during setup. */
+export const setupPath = (step: SetupStepNumber): string =>
+  `/setup/${SETUP_STEPS.find((s) => s.step === step)!.slug}`;
 
 /** URL of the finished version of a step under Edit setup. */
-export function editSetupPath(slug: SetupSlug, schoolId?: string): string {
-  return slug === 'school-view' && schoolId
-    ? `/settings/setup/school-view/${schoolId}`
-    : `/settings/setup/${slug}`;
-}
+export const editSetupPath = (slug: SetupSlug): string => `/settings/setup/${slug}`;
 
 export const ABOUT_STEP_COUNT = 5;
 

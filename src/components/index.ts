@@ -15,3 +15,4 @@ export * from './GroupDot';
 export * from './linkClasses';
 export * from './useDocumentTitle';
 export * from './Icon';
+export * from './fields';

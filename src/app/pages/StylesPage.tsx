@@ -69,7 +69,7 @@ function Swatch({ hex, name, sub }: { hex: string; name: string; sub?: string })
         <p className="text-13 font-semibold">{name}</p>
         <p className="text-12 text-muted">
           {hex}
-          {sub && ` · ${sub}`}
+          {sub && ` (${sub})`}
         </p>
       </div>
     </div>
@@ -139,7 +139,7 @@ export default function StylesPage() {
                 key={`${s.name}-${w.value}`}
                 className={cn('font-sans', uiSizeClass[s.name], w.className)}
               >
-                Inter {s.size}/{s.lineHeight} {w.name}: Find my prompts · 37 prompts → 6 essays
+                Inter {s.size}/{s.lineHeight} {w.name}: Find my prompts, 37 prompts → 6 essays
               </p>
             )),
           )}
@@ -284,7 +284,7 @@ export default function StylesPage() {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <span className="w-32 text-13 text-muted">Status</span>
-            <StatusChip>37 prompts · 18 schools</StatusChip>
+            <StatusChip>37 prompts from 18 schools</StatusChip>
             <StatusChip tone="teal">Current</StatusChip>
             <StatusChip tone="marigold">In 2 groups</StatusChip>
             <StatusChip tone="terracotta">Same story twice</StatusChip>

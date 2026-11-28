@@ -1,6 +1,7 @@
 -- Written with Claude Code
 -- Row level security (BUILD_GUIDE section 7): a user can read and write only
--- their own rows. Seed tables are read-only for everyone. The service role
+-- their own rows. Seed tables are read-only for everyone, except that a
+-- student can add their own prompts (school_prompts.added_by). The service role
 -- (used only in api/ functions) bypasses RLS.
 
 alter table public.profiles              enable row level security;
@@ -11,6 +12,7 @@ alter table public.student_schools       enable row level security;
 alter table public.essay_groups          enable row level security;
 alter table public.prompt_placements     enable row level security;
 alter table public.stories               enable row level security;
+alter table public.main_essay            enable row level security;
 alter table public.group_story           enable row level security;
 alter table public.school_story_override enable row level security;
 alter table public.essay_drafts          enable row level security;
@@ -34,8 +36,25 @@ grant execute on function public.owns_group(uuid) to authenticated;
 -- Seed tables: anyone may read, nobody may write through the API.
 create policy "schools are readable" on public.schools
   for select to anon, authenticated using (true);
-create policy "school prompts are readable" on public.school_prompts
-  for select to anon, authenticated using (true);
+
+-- school_prompts: seed prompts (added_by is null) are readable by everyone;
+-- a prompt a student added ("+ Add essay") is readable and editable only by them.
+create policy "seed prompts are readable" on public.school_prompts
+  for select to anon, authenticated
+  using (added_by is null);
+create policy "read own added prompts" on public.school_prompts
+  for select to authenticated
+  using (added_by = (select auth.uid()));
+create policy "add own prompts" on public.school_prompts
+  for insert to authenticated
+  with check (added_by = (select auth.uid()));
+create policy "edit own added prompts" on public.school_prompts
+  for update to authenticated
+  using (added_by = (select auth.uid()))
+  with check (added_by = (select auth.uid()));
+create policy "delete own added prompts" on public.school_prompts
+  for delete to authenticated
+  using (added_by = (select auth.uid()));
 
 -- profiles: keyed by id
 create policy "own profile" on public.profiles
@@ -73,6 +92,17 @@ create policy "own stories" on public.stories
   using (user_id = (select auth.uid()))
   with check (user_id = (select auth.uid()));
 
+-- main_essay: one row per student; its story must be theirs.
+create policy "own main essay" on public.main_essay
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (
+    user_id = (select auth.uid())
+    and (story_id is null or exists (
+      select 1 from public.stories s where s.id = story_id and s.user_id = (select auth.uid())
+    ))
+  );
+
 -- group_story has no user_id: ownership comes from the group (and the story).
 create policy "own group story" on public.group_story
   for all to authenticated
@@ -93,6 +123,7 @@ create policy "own overrides" on public.school_story_override
     and exists (select 1 from public.stories s where s.id = story_id and s.user_id = (select auth.uid()))
   );
 
+-- Drafts: owns_group(null) is true, which covers the main essay draft.
 create policy "own drafts" on public.essay_drafts
   for all to authenticated
   using (user_id = (select auth.uid()))
