@@ -1,12 +1,12 @@
 // Written with Claude Code
 // Pre-setup profile questions, one per screen (BUILD_GUIDE section 8).
-// Placeholder fields for now; saving to `profiles` comes in Step 2.
+// Screen 1 saves first and last name to `profiles` (prefilled from Google);
+// the other screens are placeholders until their fields are built.
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Button, Placeholder, TagToggle, TextLink, useDocumentTitle } from '@/components';
 import { ABOUT_STEP_COUNT } from '@/app/routes';
 import { useUserStore } from '@/app/userStore';
-import { demoProfile } from '@/lib/mock';
 
 const QUESTIONS = [
   'Your name',
@@ -24,9 +24,12 @@ export default function AboutStepPage() {
   const step = Number(params.step);
   const navigate = useNavigate();
   const finishOnboarding = useUserStore((s) => s.finishOnboarding);
-  // Prefilled as if read from Google; an email user would type both.
-  const [first, setFirst] = useState(demoProfile.firstName);
-  const [last, setLast] = useState(demoProfile.lastName);
+  const saveProfile = useUserStore((s) => s.saveProfile);
+  const profile = useUserStore((s) => s.profile);
+  // Prefilled from Google (profiles row made on first sign-in); email users type both.
+  const [first, setFirst] = useState(profile?.firstName ?? '');
+  const [last, setLast] = useState(profile?.lastName ?? '');
+  const [saving, setSaving] = useState(false);
   const [about, setAbout] = useState<Record<string, boolean>>({});
   const title = QUESTIONS[step - 1] ?? 'About you';
   useDocumentTitle(title);
@@ -39,8 +42,17 @@ export default function AboutStepPage() {
     finishOnboarding();
     navigate('/welcome');
   };
-  const next = () =>
+  const advance = () =>
     step === ABOUT_STEP_COUNT ? finish() : navigate(`/welcome/about/${step + 1}`);
+  const next = async () => {
+    if (step === 1) {
+      setSaving(true);
+      const ok = await saveProfile({ first_name: first.trim(), last_name: last.trim() });
+      setSaving(false);
+      if (!ok) return;
+    }
+    advance();
+  };
   const canContinue = step !== 1 || (first.trim() !== '' && last.trim() !== '');
 
   return (
@@ -98,11 +110,15 @@ export default function AboutStepPage() {
       )}
 
       <div className="mt-8 flex items-center gap-4">
-        <Button onClick={next} disabled={!canContinue}>
+        <Button onClick={() => void next()} disabled={!canContinue || saving}>
           Continue
         </Button>
         {step > 1 && (
-          <button type="button" onClick={next} className="font-semibold text-teal hover:underline">
+          <button
+            type="button"
+            onClick={advance}
+            className="font-semibold text-teal hover:underline"
+          >
             Skip for now
           </button>
         )}

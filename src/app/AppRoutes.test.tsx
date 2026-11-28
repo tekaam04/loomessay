@@ -2,11 +2,12 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { demoProfile } from '@/lib/mock';
 import { AppRoutes } from './AppRoutes';
-import { useUserStore, type MockUserState } from './userStore';
+import { useUserStore, type GuardState } from './userStore';
 
-const done: MockUserState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
+const done: GuardState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
 
 function PathSpy() {
   const loc = useLocation();
@@ -14,8 +15,26 @@ function PathSpy() {
 }
 const currentPath = () => screen.getByTestId('path').textContent;
 
-function renderAt(path: string, user: MockUserState) {
-  useUserStore.setState(user);
+// /hello reads Supabase; tests use a fixed row instead of the network.
+vi.mock('@/lib/data', () => ({
+  fetchHelloRow: async () => ({
+    id: 'penn-uuid',
+    name: 'University of Pennsylvania',
+    city: 'Philadelphia',
+    state: 'PA',
+    promptCount: 3,
+    deadlineAt: '2027-01-06T04:59:00.000Z',
+  }),
+}));
+
+function renderAt(path: string, user: GuardState) {
+  // Signed-in tests act as the demo student (profile row from Google).
+  useUserStore.setState({
+    ...user,
+    authReady: true,
+    userId: user.signedIn ? demoProfile.id : null,
+    profile: user.signedIn ? demoProfile : null,
+  });
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
@@ -29,9 +48,9 @@ beforeEach(() => {
 });
 
 describe('every route renders with its <title>', () => {
-  const at = (n: 1 | 2 | 3 | 4): MockUserState => ({ ...done, setupDone: false, setupStep: n });
+  const at = (n: 1 | 2 | 3 | 4): GuardState => ({ ...done, setupDone: false, setupStep: n });
   const fresh = { ...done, onboardingDone: false, setupDone: false, setupStep: 1 } as const;
-  const cases: [string, MockUserState, string][] = [
+  const cases: [string, GuardState, string][] = [
     ['/sign-in', { ...fresh, signedIn: false }, 'Sign in | Loom'],
     ['/welcome/about/1', fresh, 'Your name | Loom'],
     ['/welcome/about/5', fresh, 'Reminders | Loom'],
@@ -224,10 +243,10 @@ describe('Main essay step', () => {
 });
 
 describe('Hello world', () => {
-  it('shows Hello World and one row from the mock', async () => {
+  it('shows Hello World and one row from Supabase', async () => {
     renderAt('/hello', done);
     expect(screen.getByRole('heading', { name: 'Hello World' })).toBeInTheDocument();
     const row = await screen.findByTestId('hello-row');
-    expect(within(row).getByText('Bates College')).toBeInTheDocument();
+    expect(within(row).getByText('University of Pennsylvania')).toBeInTheDocument();
   });
 });

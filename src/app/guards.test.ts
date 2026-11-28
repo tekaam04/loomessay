@@ -1,23 +1,23 @@
 // Written with Claude Code
 import { describe, expect, it } from 'vitest';
 import { resolveRedirect, startPath } from './guards';
-import type { MockUserState } from './userStore';
+import type { GuardState } from './userStore';
 
-const signedOut: MockUserState = {
+const signedOut: GuardState = {
   signedIn: false,
   onboardingDone: false,
   setupStep: 1,
   setupDone: false,
 };
-const newUser: MockUserState = { ...signedOut, signedIn: true };
-const step = (n: 1 | 2 | 3 | 4): MockUserState => ({
+const newUser: GuardState = { ...signedOut, signedIn: true };
+const step = (n: 1 | 2 | 3 | 4): GuardState => ({
   signedIn: true,
   onboardingDone: true,
   setupStep: n,
   setupDone: false,
 });
-const done: MockUserState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
-const go = (path: string, user: MockUserState, search = '') => resolveRedirect(path, search, user);
+const done: GuardState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
+const go = (path: string, user: GuardState, search = '') => resolveRedirect(path, search, user);
 
 describe('startPath', () => {
   it('sends each state to its first page', () => {

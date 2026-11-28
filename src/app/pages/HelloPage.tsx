@@ -1,6 +1,6 @@
 // Written with Claude Code
 // Requirement 1, "Hello world": inside the app layout, plus one row read from
-// the data layer (local mock now, Supabase in Step 2).
+// the data layer (read live from Supabase).
 import { useEffect, useState } from 'react';
 import { Card, Page } from '@/components';
 import { fetchHelloRow, type HelloRow } from '@/lib/data';
@@ -24,7 +24,9 @@ export default function HelloPage() {
   return (
     <Page title="Hello world" heading="Hello World">
       <Card className="max-w-xl">
-        <p className="mb-3 text-12 font-semibold text-muted">ONE ROW FROM SCHOOLS (LOCAL MOCK)</p>
+        <p className="mb-3 text-12 font-semibold text-muted">
+          ONE ROW FROM SUPABASE (PUBLIC.SCHOOLS)
+        </p>
         {error && <p className="text-terracotta">{error}</p>}
         {!row && !error && <p className="text-muted">Loading…</p>}
         {row && (

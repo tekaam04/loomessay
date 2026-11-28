@@ -1,0 +1,14 @@
+{
+  // Written with Claude Code
+  // Used by Vercel when it compiles api/ functions (and the emails/ they import).
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": ["node"]
+  }
+}

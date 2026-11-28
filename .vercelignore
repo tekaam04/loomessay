@@ -1,0 +1,7 @@
+# Written with Claude Code
+# Not needed on Vercel (and kept private).
+.env*
+docs/
+scripts/
+supabase/
+dist/

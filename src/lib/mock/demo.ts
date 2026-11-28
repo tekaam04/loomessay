@@ -13,6 +13,7 @@ import type {
 } from '@/lib/types';
 import { groupColorOrder, groupColors } from '@/styles/tokens';
 import { schoolPrompts, schools } from './schools';
+import { moreSchools } from './moreSchools';
 
 export const demoProfile: Profile = {
   id: 'demo-hiwot',
@@ -43,7 +44,9 @@ export const demoGroups: EssayGroup[] = groupColorOrder.map((key, position) => (
   position,
 }));
 
-export const demoSchoolIds = schools.map((s) => s.id);
+/** The demo student's 18 schools (the other seed schools are only for search). */
+const otherSeedSchools = new Set(moreSchools.map((s) => s.id));
+export const demoSchoolIds = schools.map((s) => s.id).filter((id) => !otherSeedSchools.has(id));
 
 /** student_schools: all 18 schools; Bates is taken out of the main essay. */
 export const demoStudentSchools: StudentSchool[] = demoSchoolIds.map((schoolId) => ({
