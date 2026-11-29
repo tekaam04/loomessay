@@ -5,8 +5,6 @@ import {
   buildGrid,
   columnsForSchool,
   fixedMessage,
-  gridStatus,
-  schoolReadingMost,
   type GridInput,
 } from './repeats';
 import type { EssayGroup } from './types';
@@ -88,9 +86,6 @@ describe('buildGrid: columns and cells', () => {
   it('shows an empty cell when the group has no story yet', () => {
     const g = buildGrid(demo({ groupStory: {} }));
     expect(g.cells.duke!.why).toMatchObject({ kind: 'story', storyId: null });
-    expect(gridStatus(buildGrid(demo({ groupStory: {}, mainEssay: null })))).toBe(
-      'Drag a story onto an essay',
-    );
   });
 
   it('counts a prompt in 2 groups for both groups', () => {
@@ -106,7 +101,6 @@ describe('same story twice', () => {
   it('none in the demo', () => {
     const grid = buildGrid(demo());
     expect(grid.repeats).toEqual([]);
-    expect(gridStatus(grid)).toBeNull();
   });
 
   it('marks Penn when the shop ledger is on Community and Intellectual interest', () => {
@@ -118,7 +112,7 @@ describe('same story twice', () => {
     ]);
     expect(grid.cells.penn!.community).toMatchObject({ repeat: true });
     expect(grid.cells.duke!.community).toMatchObject({ repeat: false });
-    expect(gridStatus(grid)).toBe('1 school hears a story twice');
+    expect(grid.repeatSchoolIds).toEqual(new Set(['penn']));
   });
 
   it('counts the main essay', () => {
@@ -169,7 +163,7 @@ describe('same story twice', () => {
   });
 });
 
-describe('columnsForSchool and schoolReadingMost', () => {
+describe('columnsForSchool', () => {
   const grid = buildGrid(demo());
   it('lists the essays a school reads, main essay included', () => {
     expect(columnsForSchool(grid, 'penn').map((c) => c.id)).toEqual([
@@ -182,9 +176,5 @@ describe('columnsForSchool and schoolReadingMost', () => {
       'intellectual',
       'short',
     ]);
-  });
-  it('picks the school with the most essays that need a story', () => {
-    expect(schoolReadingMost(grid, ['duke', 'penn', 'mit', 'bates'])).toBe('duke');
-    expect(schoolReadingMost(grid, [])).toBeNull();
   });
 });
