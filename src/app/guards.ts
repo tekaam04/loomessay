@@ -4,6 +4,7 @@
 import type { SetupStepNumber } from '@/lib/types';
 import type { GuardState } from './userStore';
 import { setupPath } from './routes';
+import { aboutPath, allowedAboutStep, clampAboutStep } from '@/lib/profileQuestions';
 
 /** Pages anyone can open (requirements 1 and 2). */
 const PUBLIC = [/^\/styles\/?$/, /^\/hello\/?$/];
@@ -33,7 +34,7 @@ const DAILY = [
 /** Where a user lands from `/` or after signing in. */
 export function startPath(user: GuardState): string {
   if (!user.signedIn) return '/sign-in';
-  if (!user.onboardingDone) return '/welcome/about/1';
+  if (!user.onboardingDone) return aboutPath(clampAboutStep(user.aboutStep));
   if (user.setupDone) return '/home';
   if (user.setupStep === 1) return '/welcome';
   return setupPath(user.setupStep);
@@ -57,10 +58,15 @@ export function resolveRedirect(pathname: string, search: string, user: GuardSta
   if (/^\/profile\/?$/.test(pathname)) return null;
 
   // Pre-setup questions: only until onboarding is finished.
-  if (pathname.startsWith('/welcome/about')) {
-    return user.onboardingDone ? startPath(user) : null;
+  // Earlier questions are open (Back); later ones resume at the furthest reached.
+  const about = /^\/welcome\/about\/([^/]+)\/?$/.exec(pathname);
+  if (about || pathname.startsWith('/welcome/about')) {
+    if (user.onboardingDone) return startPath(user);
+    const requested = Number(about?.[1]);
+    const allowed = allowedAboutStep(requested, clampAboutStep(user.aboutStep));
+    return allowed === requested ? null : aboutPath(allowed);
   }
-  if (!user.onboardingDone) return '/welcome/about/1';
+  if (!user.onboardingDone) return startPath(user);
 
   if (/^\/welcome\/?$/.test(pathname)) return null;
 

@@ -46,10 +46,21 @@ describe('resolveRedirect', () => {
     expect(go('/sign-in', done)).toBe('/home');
   });
 
+  it('resumes the profile questions at the furthest one reached', () => {
+    const at3 = { ...newUser, aboutStep: 3 };
+    expect(startPath(at3)).toBe('/welcome/about/3');
+    expect(go('/', at3)).toBe('/welcome/about/3');
+    expect(go('/welcome', at3)).toBe('/welcome/about/3');
+    expect(go('/welcome/about/2', at3)).toBeNull(); // Back is open
+    expect(go('/welcome/about/5', at3)).toBe('/welcome/about/3'); // can't skip ahead by URL
+    expect(go('/welcome/about/x', at3)).toBe('/welcome/about/1');
+  });
+
   it('keeps users in the profile questions until onboarding is done', () => {
     expect(go('/welcome', newUser)).toBe('/welcome/about/1');
     expect(go('/setup/schools', newUser)).toBe('/welcome/about/1');
-    expect(go('/welcome/about/3', newUser)).toBeNull();
+    expect(go('/welcome/about/3', newUser)).toBe('/welcome/about/1');
+    expect(go('/welcome/about/3', { ...newUser, aboutStep: 3 })).toBeNull();
     expect(go('/welcome/about/3', step(1))).toBe('/welcome');
     expect(go('/profile', newUser)).toBeNull();
   });

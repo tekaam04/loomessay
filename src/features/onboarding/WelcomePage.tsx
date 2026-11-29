@@ -1,19 +1,20 @@
 // Written with Claude Code
-// Welcome to Loom (Figma "Welcome (setup)").
+// Welcome to Loom (BUILD_GUIDE section 9, Figma "Welcome (setup)"): the signed-in
+// student's first name and the four setup steps.
 import { useNavigate } from 'react-router-dom';
 import { Button, Card, CardLabel, Page } from '@/components';
 import { cn } from '@/lib/cn';
 import { SETUP_STEPS } from '@/app/routes';
 import { useUserStore } from '@/app/userStore';
-import { demoProfile } from '@/lib/mock';
 
 export default function WelcomePage() {
   const navigate = useNavigate();
   const setupStep = useUserStore((s) => s.setupStep);
+  const firstName = useUserStore((s) => s.profile?.firstName.trim());
   return (
     <Page
       title="Welcome"
-      heading={`Welcome to Loom, ${demoProfile.firstName}`}
+      heading={firstName ? `Welcome to Loom, ${firstName}` : 'Welcome to Loom'}
       subtitle="A few strong essays instead of dozens. About 15 minutes."
     >
       <Card>

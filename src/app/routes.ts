@@ -51,8 +51,6 @@ export const setupPath = (step: SetupStepNumber): string =>
 /** URL of the finished version of a step under Edit setup. */
 export const editSetupPath = (slug: SetupSlug): string => `/settings/setup/${slug}`;
 
-export const ABOUT_STEP_COUNT = 5;
-
 export type SidebarMode = 'setup' | 'daily' | 'edit';
 
 /** Edit setup pages use edit mode; otherwise setup until setup is done, then daily. */

@@ -53,7 +53,7 @@ describe('every route renders with its <title>', () => {
   const cases: [string, GuardState, string][] = [
     ['/sign-in', { ...fresh, signedIn: false }, 'Sign in | Loom'],
     ['/welcome/about/1', fresh, 'Your name | Loom'],
-    ['/welcome/about/5', fresh, 'Reminders | Loom'],
+    ['/welcome/about/5', { ...fresh, aboutStep: 5 }, 'Reminders | Loom'],
     ['/welcome', at(1), 'Welcome | Loom'],
     ['/setup/schools', at(1), 'Add schools | Loom'],
     ['/setup/main-essay', at(2), 'Main essay | Loom'],
