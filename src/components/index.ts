@@ -16,3 +16,4 @@ export * from './linkClasses';
 export * from './useDocumentTitle';
 export * from './Icon';
 export * from './fields';
+export * from './Switch';

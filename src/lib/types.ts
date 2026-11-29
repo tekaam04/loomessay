@@ -36,6 +36,10 @@ export interface School {
   application: 'common_app' | 'own';
   /** ISO timestamp in UTC. 11:59 pm Eastern is stored as 04:59 UTC the next day. */
   deadlineAt: string;
+  /** null = seed school; a user id = a student added it ("Can't find your school?"). */
+  addedBy?: string | null;
+  /** Loom couldn't verify this school's prompts: none are seeded, each student adds their own. */
+  needsStudentPrompts?: boolean;
 }
 
 export interface SchoolPrompt {
@@ -45,6 +49,10 @@ export interface SchoolPrompt {
   wordLimit: number;
   /** null = seed prompt; a user id = a student added it ("+ Add essay"). */
   addedBy: string | null;
+  /** The official page the seed prompt was checked against; null for student-added prompts. */
+  sourceUrl: string | null;
+  /** Date (YYYY-MM-DD) the text and word limit were confirmed on sourceUrl; null = couldn't verify. */
+  verifiedOn: string | null;
   /** Hand label for testing the pre-sort rule. Not part of the database. */
   expectedGroup: GroupColorKey;
 }
@@ -54,6 +62,8 @@ export interface StudentSchool {
   schoolId: string;
   /** false = the student took this school out of the main essay. */
   inMainEssay: boolean;
+  /** The student said this school has no supplement (it stops asking for prompts). */
+  noSupplement?: boolean;
 }
 
 /** main_essay: the Common App personal statement, one per student. */

@@ -5,7 +5,7 @@ import type { SetupStepNumber } from '@/lib/types';
 /** The four setup steps (BUILD_GUIDE section 9). School view is a mode of step 4. */
 export const SETUP_STEPS: {
   step: SetupStepNumber;
-  slug: 'schools' | 'main-essay' | 'prompt-map' | 'stories-by-school';
+  slug: 'schools' | 'main-essay' | 'prompt-groups' | 'stories-by-school';
   label: string;
   welcomeLabel: string;
   welcomeHint: string;
@@ -26,9 +26,9 @@ export const SETUP_STEPS: {
   },
   {
     step: 3,
-    slug: 'prompt-map',
-    label: 'Prompt map',
-    welcomeLabel: 'Map your prompts',
+    slug: 'prompt-groups',
+    label: 'Prompt groups',
+    welcomeLabel: 'Group your prompts',
     welcomeHint: 'Same question, one essay.',
   },
   {
@@ -50,8 +50,6 @@ export const setupPath = (step: SetupStepNumber): string =>
 
 /** URL of the finished version of a step under Edit setup. */
 export const editSetupPath = (slug: SetupSlug): string => `/settings/setup/${slug}`;
-
-export const ABOUT_STEP_COUNT = 5;
 
 export type SidebarMode = 'setup' | 'daily' | 'edit';
 

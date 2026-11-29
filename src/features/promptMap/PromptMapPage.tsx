@@ -1,7 +1,9 @@
 // Written with Claude Code
-// Step 3: Prompt map (BUILD_GUIDE section 11). Shows the Not grouped tray, the
+// Step 3: Prompt groups (BUILD_GUIDE section 11, was "Prompt map"). Shows the Not grouped tray, the
 // fixed Main essay box under it, the six group boxes and the By essay / By
-// school toggle with mock data. Dragging and "+ Add essay" come in Step 4.
+// school toggle. By essay still shows mock data; By school and the count read the
+// student's Supabase rows (their own added schools and prompts included).
+// Dragging and the "+ Add essay" panel come in Step 4.
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Card,
@@ -13,22 +15,18 @@ import {
   groupClasses,
 } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
+import { listSchools, useStudentStore } from '@/app/studentStore';
+import { BySchoolView } from './BySchoolView';
 import { useUserStore } from '@/app/userStore';
 import { cn } from '@/lib/cn';
 import {
   demoGroups,
   demoMainEssay,
-  demoPlacements,
-  groupById,
   mainEssaySchools,
-  mainEssayStatus,
   notReadingMainEssay,
-  promptsForSchool,
   promptsInGroup,
   schoolById,
   storyById,
-  studentPrompts,
-  studentSchools,
 } from '@/lib/mock';
 
 type View = 'essay' | 'school';
@@ -81,17 +79,20 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
   const reachSetupStep = useUserStore((s) => s.reachSetupStep);
   const [params, setParams] = useSearchParams();
   const view: View = params.get('view') === 'school' ? 'school' : 'essay';
-  const prompts = studentPrompts();
-  const schools = studentSchools();
+  const catalog = useStudentStore((s) => s.catalog);
+  const list = useStudentStore((s) => s.list);
+  const allPrompts = useStudentStore((s) => s.prompts);
+  const schools = listSchools({ catalog, list });
+  const onList = new Set(schools.map((s) => s.id));
+  const prompts = allPrompts.filter((p) => onList.has(p.schoolId));
   const essays = demoGroups.filter((g) => promptsInGroup(g.id).length > 0).length;
-  const mainStory = storyById(demoMainEssay.storyId);
 
   return (
     <Page
-      title={mode === 'edit' ? 'Edit setup: Prompt map' : 'Prompt map'}
+      title={mode === 'edit' ? 'Edit setup: Prompt groups' : 'Prompt groups'}
       heading={
         <span className="flex items-center gap-3">
-          Prompt map
+          Prompt groups
           <StatusChip className="border border-border bg-white">
             {prompts.length} prompts from {schools.length} schools
           </StatusChip>
@@ -162,59 +163,7 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-          {schools.map((s) => {
-            const main = mainEssayStatus(s.id);
-            return (
-              <Card key={s.id} padded={false} className="p-4">
-                <p className="font-semibold">{s.shortName}</p>
-                {main !== 'reads' && (
-                  <p className="text-12 text-muted">
-                    {main === 'own' ? 'own application' : 'taken out of the main essay'}
-                  </p>
-                )}
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {main === 'reads' ? (
-                    <li className="inline-flex items-center gap-1.5 rounded-xl border border-ink bg-white px-2 py-1 text-12 font-semibold">
-                      <StoryPicture
-                        pictureKey={mainStory?.pictureKey ?? null}
-                        variant="glyph"
-                        size={14}
-                      />
-                      Main essay, {demoMainEssay.wordLimit} words
-                    </li>
-                  ) : (
-                    <li className="w-full">
-                      <button
-                        type="button"
-                        className="min-h-9 w-full rounded-xl border border-dashed border-edge px-3 text-left text-12 font-semibold text-teal hover:bg-paper"
-                      >
-                        + Add {s.shortName}&apos;s own essay
-                      </button>
-                    </li>
-                  )}
-                  {promptsForSchool(s.id).map((p) => {
-                    const g = groupById(
-                      demoPlacements.find((pl) => pl.promptId === p.id)?.groupId ?? undefined,
-                    );
-                    return (
-                      <li
-                        key={p.id}
-                        className={cn(
-                          'inline-flex items-center gap-1.5 rounded-xl px-2 py-1 text-12 font-semibold text-ink',
-                          g ? groupClasses[g.colorKey].chip : 'bg-subtle',
-                        )}
-                      >
-                        {g && <GroupDot colorKey={g.colorKey} />}
-                        {g ? g.name : 'Not grouped'}, {p.wordLimit}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Card>
-            );
-          })}
-        </div>
+        <BySchoolView />
       )}
     </Page>
   );

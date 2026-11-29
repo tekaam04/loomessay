@@ -17,7 +17,7 @@ import {
   type SetupStepState,
 } from '@/components';
 import { cn } from '@/lib/cn';
-import { studentSchools } from '@/lib/mock';
+import { useStudentStore } from './studentStore';
 import { useUserStore } from './userStore';
 import { SETUP_STEPS, editSetupPath, setupPath, sidebarModeFor, type SetupSlug } from './routes';
 
@@ -102,6 +102,7 @@ function SetupSteps({ mode }: { mode: 'setup' | 'edit' }) {
 function ProfileButton() {
   const signedIn = useUserStore((s) => s.signedIn);
   const profile = useUserStore((s) => s.profile);
+  const schoolCount = useStudentStore((s) => s.list.length);
   if (!signedIn) {
     return (
       <Link
@@ -112,7 +113,6 @@ function ProfileButton() {
       </Link>
     );
   }
-  const schoolCount = studentSchools().length;
   const first = profile?.firstName || profile?.email || 'You';
   const name = profile ? `${profile.firstName} ${profile.lastName}`.trim() || first : '';
   return (
@@ -130,7 +130,9 @@ function ProfileButton() {
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-14 font-semibold text-ink">{name}</span>
-        <span className="block text-12 text-muted">{schoolCount} schools</span>
+        <span className="block text-12 text-muted">
+          {schoolCount} {schoolCount === 1 ? 'school' : 'schools'}
+        </span>
       </span>
       <IconChevronRight size={16} className="text-muted-strong" />
     </NavLink>

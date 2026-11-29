@@ -7,6 +7,7 @@ import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
 import { toast } from '@/components/toastStore';
 import { namesFromMetadata } from '@/lib/names';
+import { reachedAfter } from '@/lib/profileQuestions';
 import { supabase } from '@/lib/supabase';
 import type { Profile, SetupStepNumber } from '@/lib/types';
 
@@ -14,7 +15,9 @@ import type { Profile, SetupStepNumber } from '@/lib/types';
 export interface GuardState {
   signedIn: boolean;
   onboardingDone: boolean;
-  /** setup_state.step: 1 Schools, 2 Main essay, 3 Prompt map, 4 Stories by school */
+  /** profiles.about_step: the furthest pre-setup question reached (1-5). */
+  aboutStep?: number;
+  /** setup_state.step: 1 Schools, 2 Main essay, 3 Prompt groups, 4 Stories by school */
   setupStep: SetupStepNumber;
   /** setup_state.done */
   setupDone: boolean;
@@ -42,6 +45,8 @@ type ProfilePatch = Partial<{
   remind_days_before: number;
   email_reminders: boolean;
   warn_on_repeat: boolean;
+  about_step: number;
+  onboarding_done: boolean;
 }>;
 
 interface UserActions {
@@ -51,6 +56,8 @@ interface UserActions {
   reachSetupStep: (step: SetupStepNumber) => void;
   finishSetup: () => void;
   saveProfile: (patch: ProfilePatch) => Promise<boolean>;
+  /** Saves a pre-setup question's answers (or a skip) and moves about_step forward. */
+  saveAbout: (step: number, patch: ProfilePatch) => Promise<boolean>;
   /** Dev panel and Reset demo: set guard fields directly (saved to Supabase). */
   set: (patch: Partial<GuardState>) => void;
 }
@@ -61,6 +68,7 @@ export const initialUserState: UserState = {
   profile: null,
   signedIn: false,
   onboardingDone: false,
+  aboutStep: 1,
   setupStep: 1,
   setupDone: false,
 };
@@ -68,7 +76,7 @@ export const initialUserState: UserState = {
 const signedOutState: UserState = { ...initialUserState, authReady: true };
 
 /** Saves in the background; on failure shows "Couldn't save" with Retry. */
-function persist(what: string, run: () => PromiseLike<{ error: unknown }>) {
+export function persist(what: string, run: () => PromiseLike<{ error: unknown }>) {
   void Promise.resolve(run()).then(({ error }) => {
     if (!error) return;
     console.error(`Saving ${what} failed`, error);
@@ -134,9 +142,15 @@ export const useUserStore = create<UserState & UserActions>()((set, get) => {
         });
         return false;
       }
-      set({ profile: { ...profile, ...toProfile(data) } });
+      set({
+        profile: { ...profile, ...toProfile(data) },
+        aboutStep: (data.about_step as number | undefined) ?? get().aboutStep,
+        onboardingDone: (data.onboarding_done as boolean | undefined) ?? get().onboardingDone,
+      });
       return true;
     },
+    saveAbout: (step, patch) =>
+      get().saveProfile({ ...patch, about_step: reachedAfter(step, get().aboutStep ?? 1) }),
     set: (patch) => {
       const before = get();
       set(patch);
@@ -156,6 +170,7 @@ export const useUserStore = create<UserState & UserActions>()((set, get) => {
 export const selectUserState = (s: GuardState): GuardState => ({
   signedIn: s.signedIn,
   onboardingDone: s.onboardingDone,
+  aboutStep: s.aboutStep,
   setupStep: s.setupStep,
   setupDone: s.setupDone,
 });
@@ -226,6 +241,7 @@ async function loadUser(session: Session): Promise<UserState> {
     profile,
     signedIn: true,
     onboardingDone: profile.onboardingDone,
+    aboutStep: (row!.about_step as number | undefined) ?? 1,
     setupStep: (setup?.step ?? 1) as SetupStepNumber,
     setupDone: setup?.done ?? false,
   };

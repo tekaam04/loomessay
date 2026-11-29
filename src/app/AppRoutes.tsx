@@ -1,6 +1,7 @@
 // Written with Claude Code
 // Every route from BUILD_GUIDE section 6, behind one guard.
 import { Route, Routes } from 'react-router-dom';
+import { RenameRedirect } from './RenameRedirect';
 import { AppLayout, BareLayout } from './layouts';
 import { RouteGuard } from './RouteGuard';
 import EditSetupPage from './pages/EditSetupPage';
@@ -38,7 +39,13 @@ export function AppRoutes() {
           <Route path="/setup/schools" element={<AddSchoolsPage mode="setup" />} />
           <Route path="/setup/main-essay" element={<MainEssayPage mode="setup" />} />
           <Route path="/setup/schools/finding" element={<FindingPromptsPage />} />
-          <Route path="/setup/prompt-map" element={<PromptMapPage mode="setup" />} />
+          <Route path="/setup/prompt-groups" element={<PromptMapPage mode="setup" />} />
+          {/* "Prompt map" was renamed "Prompt groups"; old links still land on the right page. */}
+          <Route path="/setup/prompt-map" element={<RenameRedirect to="/setup/prompt-groups" />} />
+          <Route
+            path="/settings/setup/prompt-map"
+            element={<RenameRedirect to="/settings/setup/prompt-groups" />}
+          />
           {/* School view is ?view=<schoolId> on this page (BUILD_GUIDE section 14). */}
           <Route path="/setup/stories-by-school" element={<StoriesBySchoolPage mode="setup" />} />
 
@@ -49,7 +56,7 @@ export function AppRoutes() {
           <Route path="/schools" element={<SchoolsPage />} />
           <Route path="/schools/:schoolId" element={<SchoolPage />} />
           <Route path="/stories-by-school" element={<StoriesBySchoolPage mode="daily" />} />
-          {/* :step is schools, main-essay, prompt-map or stories-by-school. */}
+          {/* :step is schools, main-essay, prompt-groups or stories-by-school. */}
           <Route path="/settings/setup/:step" element={<EditSetupPage />} />
 
           <Route path="/profile" element={<ProfilePage />} />

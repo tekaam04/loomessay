@@ -1,9 +1,12 @@
 // Written with Claude Code
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
+import { useStudentData } from './studentStore';
 
 /** Fixed sidebar + scrolling page area. Pages render their own sticky bottom bar. */
 export function AppLayout() {
+  // Load the signed-in student's schools, main essay and stories once for every page.
+  useStudentData();
   return (
     <div className="h-full">
       <a

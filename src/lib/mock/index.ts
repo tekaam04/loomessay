@@ -13,6 +13,13 @@ import {
   demoStudentSchools,
 } from './demo';
 import { schoolPrompts, schools } from './schools';
+import {
+  commonAppSchools as libCommonAppSchools,
+  mainEssaySchools as libMainEssaySchools,
+  mainEssayStatus as mainEssayStatusOf,
+  notReadingMainEssay as libNotReadingMainEssay,
+  type MainEssayStatus,
+} from '@/lib/mainEssay';
 
 export * from './demo';
 export { schoolPrompts, schools };
@@ -91,39 +98,31 @@ export const essayState = (groupId: string): 'complete' | 'drafting' | 'not-star
 /** The main essay acts like a fixed extra group with this id. */
 export const MAIN_GROUP_ID = 'main';
 
-export type MainEssayStatus = 'reads' | 'own' | 'taken-out';
+export type { MainEssayStatus } from '@/lib/mainEssay';
 
 /**
- * Whether a school reads the main essay. An own-application school never does;
- * otherwise it's student_schools.in_main_essay. Pass `inMain` to use unsaved
- * page state instead of the mock rows.
+ * Whether a school reads the main essay (rules in lib/mainEssay.ts). Pass
+ * `inMain` to use unsaved page state instead of the mock rows.
  */
 export const mainEssayStatus = (
   schoolId: string,
   inMain: (id: string) => boolean = (id) =>
     demoStudentSchools.find((s) => s.schoolId === id)?.inMainEssay ?? true,
 ): MainEssayStatus => {
-  if (schoolById(schoolId)?.application === 'own') return 'own';
-  return inMain(schoolId) ? 'reads' : 'taken-out';
+  const school = schoolById(schoolId);
+  if (!school) return 'reads';
+  return mainEssayStatusOf(school, [{ schoolId, inMainEssay: inMain(schoolId) }]);
 };
 
 /** Main essay schools: Common App schools still in the main essay. */
-export const mainEssaySchools = () =>
-  studentSchools().filter((s) => mainEssayStatus(s.id) === 'reads');
+export const mainEssaySchools = () => libMainEssaySchools(studentSchools(), demoStudentSchools);
 
 /** Common App schools on the list (the "of N" in "16 of 17 schools"). */
-export const commonAppSchools = () =>
-  studentSchools().filter((s) => s.application === 'common_app');
+export const commonAppSchools = () => libCommonAppSchools(studentSchools());
 
 /** Schools not reading the main essay, with the reason shown in the UI. */
 export const notReadingMainEssay = () =>
-  studentSchools()
-    .map((school) => ({ school, status: mainEssayStatus(school.id) }))
-    .filter((x) => x.status !== 'reads')
-    .map(({ school, status }) => ({
-      school,
-      reason: status === 'own' ? 'own application' : 'taken out',
-    }));
+  libNotReadingMainEssay(studentSchools(), demoStudentSchools);
 
 /** The fixed Main essay "group", shaped like an essay group for the grid. */
 export const mainEssayGroup = {

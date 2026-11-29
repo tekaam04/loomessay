@@ -23,11 +23,34 @@ import {
 } from '.';
 import { versionTabs } from '@/lib/essays';
 import { commonAppPrompts } from '@/lib/commonApp';
+import { VERIFIED_ON } from './promptSeed';
 
 describe('demo mock data', () => {
-  it('has 18 schools and 37 prompts', () => {
+  it('has 18 schools and 70 prompts', () => {
     expect(studentSchools()).toHaveLength(18);
-    expect(studentPrompts()).toHaveLength(37);
+    expect(studentPrompts()).toHaveLength(70);
+  });
+
+  it('a school whose prompts we could not verify gets no seed prompts', () => {
+    const needs = schools.filter((s) => s.needsStudentPrompts).map((s) => s.id);
+    expect(needs.sort()).toEqual(['bu', 'emory', 'lehigh', 'tulane', 'usc', 'uva']);
+    for (const id of needs) {
+      expect(
+        schoolPrompts.filter((p) => p.schoolId === id),
+        id,
+      ).toEqual([]);
+      // Still a real school: name, deadline and application type are kept.
+      expect(schoolById(id)).toMatchObject({ deadlineAt: expect.any(String) });
+    }
+    expect(schools.filter((s) => s.addedBy)).toEqual([]); // the seed has no student-added schools
+  });
+
+  it('every seed prompt names its official source and when it was checked', () => {
+    for (const p of schoolPrompts) {
+      expect(p.sourceUrl, p.id).toMatch(/^https:\/\//);
+      expect([VERIFIED_ON, null], p.id).toContain(p.verifiedOn);
+    }
+    expect(schoolPrompts.every((p) => p.verifiedOn === VERIFIED_ON)).toBe(true);
   });
 
   it('seeds at least 40 schools with unique ids', () => {
@@ -90,8 +113,8 @@ describe('main essay', () => {
     expect(commonAppSchools()).toHaveLength(17);
     expect(mainEssaySchools()).toHaveLength(16);
     expect(notReadingMainEssay().map((x) => `${x.school.shortName} (${x.reason})`)).toEqual([
-      'Bates (taken out)',
       'MIT (own application)',
+      'Bates (taken out)',
     ]);
   });
 
@@ -135,8 +158,8 @@ describe('demo grid', () => {
   });
 
   it('opens School view on the school that reads the most essays', () => {
-    // Rice reads 4 (main essay + 3 groups); MIT and Brown also read 4, but Rice is due first.
-    expect(defaultSchoolViewId()).toBe('rice');
+    // Columbia has 7 essays (main essay + 6 groups, one of them Short answers); no other school has more than 5.
+    expect(defaultSchoolViewId()).toBe('columbia');
   });
 
   it('builds version tabs: base, one per limit, and own-story drafts', () => {

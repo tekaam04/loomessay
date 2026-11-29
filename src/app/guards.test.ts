@@ -25,7 +25,7 @@ describe('startPath', () => {
     expect(startPath(newUser)).toBe('/welcome/about/1');
     expect(startPath(step(1))).toBe('/welcome');
     expect(startPath(step(2))).toBe('/setup/main-essay');
-    expect(startPath(step(3))).toBe('/setup/prompt-map');
+    expect(startPath(step(3))).toBe('/setup/prompt-groups');
     expect(startPath(step(4))).toBe('/setup/stories-by-school');
     expect(startPath(done)).toBe('/home');
   });
@@ -46,17 +46,28 @@ describe('resolveRedirect', () => {
     expect(go('/sign-in', done)).toBe('/home');
   });
 
+  it('resumes the profile questions at the furthest one reached', () => {
+    const at3 = { ...newUser, aboutStep: 3 };
+    expect(startPath(at3)).toBe('/welcome/about/3');
+    expect(go('/', at3)).toBe('/welcome/about/3');
+    expect(go('/welcome', at3)).toBe('/welcome/about/3');
+    expect(go('/welcome/about/2', at3)).toBeNull(); // Back is open
+    expect(go('/welcome/about/5', at3)).toBe('/welcome/about/3'); // can't skip ahead by URL
+    expect(go('/welcome/about/x', at3)).toBe('/welcome/about/1');
+  });
+
   it('keeps users in the profile questions until onboarding is done', () => {
     expect(go('/welcome', newUser)).toBe('/welcome/about/1');
     expect(go('/setup/schools', newUser)).toBe('/welcome/about/1');
-    expect(go('/welcome/about/3', newUser)).toBeNull();
+    expect(go('/welcome/about/3', newUser)).toBe('/welcome/about/1');
+    expect(go('/welcome/about/3', { ...newUser, aboutStep: 3 })).toBeNull();
     expect(go('/welcome/about/3', step(1))).toBe('/welcome');
     expect(go('/profile', newUser)).toBeNull();
   });
 
   it('redirects daily routes to the current setup step before setup is done', () => {
     expect(go('/home', step(2))).toBe('/setup/main-essay');
-    expect(go('/essays/g-why/limit:150', step(3))).toBe('/setup/prompt-map');
+    expect(go('/essays/g-why/limit:150', step(3))).toBe('/setup/prompt-groups');
     expect(go('/schools/penn', step(1))).toBe('/setup/schools');
     expect(go('/stories-by-school', step(4))).toBe('/setup/stories-by-school');
     expect(go('/settings/setup/main-essay', step(2))).toBe('/setup/main-essay');
@@ -69,9 +80,9 @@ describe('resolveRedirect', () => {
     // Finding your prompts is reached from the Main essay step.
     expect(go('/setup/schools/finding', step(2))).toBeNull();
     expect(go('/setup/schools/finding', step(1))).toBe('/setup/schools');
-    expect(go('/setup/prompt-map', step(2))).toBe('/setup/main-essay');
-    expect(go('/setup/prompt-map', step(3))).toBeNull();
-    expect(go('/setup/stories-by-school', step(3))).toBe('/setup/prompt-map');
+    expect(go('/setup/prompt-groups', step(2))).toBe('/setup/main-essay');
+    expect(go('/setup/prompt-groups', step(3))).toBeNull();
+    expect(go('/setup/stories-by-school', step(3))).toBe('/setup/prompt-groups');
     expect(go('/setup/stories-by-school', step(4), '?view=rice')).toBeNull();
   });
 
@@ -79,8 +90,8 @@ describe('resolveRedirect', () => {
     expect(go('/setup/schools', done)).toBe('/settings/setup/schools');
     expect(go('/setup/main-essay', done)).toBe('/settings/setup/main-essay');
     expect(go('/setup/schools/finding', done)).toBe('/settings/setup/main-essay');
-    expect(go('/setup/prompt-map', done, '?view=school')).toBe(
-      '/settings/setup/prompt-map?view=school',
+    expect(go('/setup/prompt-groups', done, '?view=school')).toBe(
+      '/settings/setup/prompt-groups?view=school',
     );
     expect(go('/setup/stories-by-school', done, '?view=rice')).toBe(
       '/settings/setup/stories-by-school?view=rice',
@@ -103,7 +114,7 @@ describe('resolveRedirect', () => {
   });
 
   it('sends / to the start page and leaves unknown and removed paths for Not found', () => {
-    expect(go('/', step(3))).toBe('/setup/prompt-map');
+    expect(go('/', step(3))).toBe('/setup/prompt-groups');
     expect(go('/nope', done)).toBeNull();
     expect(go('/setup/school-view/rice', step(4))).toBeNull();
   });

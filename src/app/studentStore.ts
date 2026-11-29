@@ -1,0 +1,614 @@
+// Written with Claude Code
+// The signed-in student's setup data from Supabase (BUILD_GUIDE section 7):
+// the schools they can see (seed schools plus the ones they added), every
+// prompt they can see (seed plus their own), their student_schools list,
+// placements, groups, main_essay row and stories. Row level security decides
+// what "can see" means, so nothing here filters by owner. Writes are
+// optimistic where they can be: the store changes at once and the row saves in
+// the background; a failed save shows a toast with Retry (persist). Stories by
+// school and Essays still read the mock data until their steps are built.
+import { useEffect } from 'react';
+import { create } from 'zustand';
+import { toast } from '@/components/toastStore';
+import { promptChanges, promptRows, schoolRow, type AddedSchoolDraft } from '@/lib/addedSchools';
+import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
+import { placementChanges, type PromptRef } from '@/lib/placements';
+import { sortByDeadline } from '@/lib/schoolSearch';
+import { supabase } from '@/lib/supabase';
+import type { EssayGroup, MainEssay, School, Story, StudentSchool } from '@/lib/types';
+import type { GroupColorKey, PictureKey } from '@/styles/tokens';
+import { persist, useUserStore } from './userStore';
+
+/** A school the student can see, with how many prompts they can see for it. */
+export interface CatalogSchool extends School {
+  promptCount: number;
+}
+
+/** A prompt the student can see: a seed prompt, or one they added (addedBy set). */
+export interface VisiblePrompt {
+  id: string;
+  schoolId: string;
+  text: string;
+  wordLimit: number;
+  addedBy: string | null;
+}
+
+export interface Placement {
+  promptId: string;
+  groupId: string | null;
+  secondGroupId: string | null;
+}
+
+export interface StudentData {
+  /** The user these rows belong to; null until loaded. */
+  loadedFor: string | null;
+  loadError: boolean;
+  catalog: CatalogSchool[];
+  list: StudentSchool[];
+  prompts: VisiblePrompt[];
+  placements: Placement[];
+  groups: EssayGroup[];
+  mainEssay: MainEssay | null;
+  stories: Story[];
+}
+
+export type StoryInput = Pick<Story, 'title' | 'kind' | 'body' | 'tags' | 'pictureKey'>;
+
+interface StudentActions {
+  load: (userId: string) => Promise<void>;
+  /** Adds schools not already on the list; returns how many were new. */
+  addSchools: (schoolIds: string[]) => number;
+  /** Removes a school from the list (and deletes it if the student added it), with Undo. */
+  removeSchool: (schoolId: string) => void;
+  /** "Can't find your school?": saves the school and its prompts and adds it to the list. Resolves its id. */
+  saveAddedSchool: (draft: AddedSchoolDraft) => Promise<string | null>;
+  /**
+   * Saves the dialog for a school already on the list: for a school the student
+   * added, its name, deadline, application and prompts; for a seed school
+   * (needs_student_prompts), only the student's own prompts or "No supplement".
+   */
+  saveSchoolPrompts: (schoolId: string, draft: AddedSchoolDraft) => Promise<boolean>;
+  setInMainEssay: (schoolId: string, on: boolean) => void;
+  setCommonAppPrompt: (prompt: number | null) => void;
+  /** Saves the main essay story (new row, or updates the current one). Resolves false on failure. */
+  saveMainStory: (input: StoryInput) => Promise<boolean>;
+  /** Copies the list's prompts into prompt_placements; returns the counts shown on Finding. */
+  findPrompts: () => Promise<{ schools: number; prompts: number }>;
+  clear: () => void;
+}
+
+const empty: StudentData = {
+  loadedFor: null,
+  loadError: false,
+  catalog: [],
+  list: [],
+  prompts: [],
+  placements: [],
+  groups: [],
+  mainEssay: null,
+  stories: [],
+};
+
+type Row = Record<string, unknown>;
+
+const toSchool = (r: Row): CatalogSchool => ({
+  id: r.id as string,
+  name: r.name as string,
+  shortName: r.short_name as string,
+  aliases: (r.aliases as string[]) ?? [],
+  city: (r.city as string) ?? '',
+  state: (r.state as string) ?? '',
+  application: r.application as School['application'],
+  deadlineAt: new Date(r.deadline_at as string).toISOString(),
+  addedBy: (r.added_by as string | null) ?? null,
+  needsStudentPrompts: (r.needs_student_prompts as boolean) ?? false,
+  promptCount: 0,
+});
+
+const toPrompt = (r: Row): VisiblePrompt => ({
+  id: r.id as string,
+  schoolId: r.school_id as string,
+  text: r.text as string,
+  wordLimit: r.word_limit as number,
+  addedBy: (r.added_by as string | null) ?? null,
+});
+
+const toStory = (r: Row): Story => ({
+  id: r.id as string,
+  title: r.title as string,
+  kind: r.kind as Story['kind'],
+  body: r.body as string,
+  tags: (r.tags as string[]) ?? [],
+  pictureKey: (r.picture_key as PictureKey | null) ?? null,
+  pictureUrl: (r.picture_url as string | null) ?? null,
+});
+
+/** Every school's promptCount from the prompts the student can see, soonest deadline first. */
+export const withCounts = (catalog: CatalogSchool[], prompts: VisiblePrompt[]): CatalogSchool[] => {
+  const n = new Map<string, number>();
+  for (const p of prompts) n.set(p.schoolId, (n.get(p.schoolId) ?? 0) + 1);
+  return sortByDeadline(catalog.map((s) => ({ ...s, promptCount: n.get(s.id) ?? 0 })));
+};
+
+/** Throws a Supabase error so one catch can toast it. */
+function must<T>(res: { data: T; error: unknown }): T {
+  if (res.error) throw res.error;
+  return res.data;
+}
+
+export const useStudentStore = create<StudentData & StudentActions>()((set, get) => {
+  const uid = () => get().loadedFor;
+
+  const saveMainEssay = (patch: Row) => {
+    const userId = uid();
+    if (!userId) return;
+    persist('main essay', () =>
+      supabase.from('main_essay').upsert({ user_id: userId, ...patch }, { onConflict: 'user_id' }),
+    );
+  };
+
+  /** After prompts change past Finding, keep prompt_placements in step (new prompts land in Not grouped). */
+  const syncPlacements = () => {
+    const { setupStep, setupDone } = useUserStore.getState();
+    if (setupStep < 3 && !setupDone) return;
+    get()
+      .findPrompts()
+      .catch((e: unknown) => {
+        console.error('Updating your prompts failed', e);
+        toast("Couldn't update Prompt groups.", {
+          action: { label: 'Retry', onClick: syncPlacements },
+        });
+      });
+  };
+
+  const setPrompts = (prompts: VisiblePrompt[]) =>
+    set({ prompts, catalog: withCounts(get().catalog, prompts) });
+
+  return {
+    ...empty,
+
+    load: async (userId) => {
+      const [schools, prompts, list, placements, groups, main, stories] = await Promise.all([
+        supabase
+          .from('schools')
+          .select(
+            'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
+          ),
+        supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
+        supabase
+          .from('student_schools')
+          .select('school_id, in_main_essay, no_supplement')
+          .eq('user_id', userId),
+        supabase
+          .from('prompt_placements')
+          .select('prompt_id, group_id, second_group_id')
+          .eq('user_id', userId),
+        supabase
+          .from('essay_groups')
+          .select('id, name, color_key, needs_story, position')
+          .eq('user_id', userId)
+          .order('position'),
+        supabase
+          .from('main_essay')
+          .select('common_app_prompt, word_limit, story_id')
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
+      ]);
+      const error =
+        schools.error ??
+        prompts.error ??
+        list.error ??
+        placements.error ??
+        groups.error ??
+        main.error ??
+        stories.error;
+      if (error) {
+        console.error('Loading your schools failed', error);
+        set({ loadError: true });
+        toast("Couldn't load your schools.", {
+          action: { label: 'Retry', onClick: () => void get().load(userId) },
+        });
+        return;
+      }
+      const visible = (prompts.data ?? []).map(toPrompt);
+      set({
+        loadedFor: userId,
+        loadError: false,
+        catalog: withCounts((schools.data ?? []).map(toSchool), visible),
+        prompts: visible,
+        list: (list.data ?? []).map((r) => ({
+          schoolId: r.school_id as string,
+          inMainEssay: r.in_main_essay as boolean,
+          noSupplement: (r.no_supplement as boolean) ?? false,
+        })),
+        placements: (placements.data ?? []).map((r) => ({
+          promptId: r.prompt_id as string,
+          groupId: (r.group_id as string | null) ?? null,
+          secondGroupId: (r.second_group_id as string | null) ?? null,
+        })),
+        groups: (groups.data ?? []).map((g) => ({
+          id: g.id as string,
+          name: g.name as string,
+          colorKey: g.color_key as GroupColorKey,
+          needsStory: (g.needs_story as boolean) ?? true,
+          position: g.position as number,
+        })),
+        mainEssay: main.data
+          ? {
+              commonAppPrompt: (main.data.common_app_prompt as number | null) ?? null,
+              wordLimit: (main.data.word_limit as number) ?? MAIN_ESSAY_WORD_LIMIT,
+              storyId: (main.data.story_id as string | null) ?? null,
+            }
+          : null,
+        stories: (stories.data ?? []).map(toStory),
+      });
+    },
+
+    addSchools: (schoolIds) => {
+      const userId = uid();
+      const have = new Set(get().list.map((s) => s.schoolId));
+      const fresh = [...new Set(schoolIds)].filter((id) => !have.has(id));
+      if (!userId || fresh.length === 0) return 0;
+      set({
+        list: [
+          ...get().list,
+          ...fresh.map((schoolId) => ({ schoolId, inMainEssay: true, noSupplement: false })),
+        ],
+      });
+      persist('schools', () =>
+        supabase.from('student_schools').upsert(
+          fresh.map((school_id) => ({ user_id: userId, school_id })),
+          { onConflict: 'user_id,school_id', ignoreDuplicates: true },
+        ),
+      );
+      return fresh.length;
+    },
+
+    removeSchool: (schoolId) => {
+      const userId = uid();
+      const removed = get().list.find((s) => s.schoolId === schoolId);
+      const school = get().catalog.find((s) => s.id === schoolId);
+      if (!userId || !removed || !school) return;
+      const own = school.addedBy === userId;
+      const ownPrompts = own ? get().prompts.filter((p) => p.schoolId === schoolId) : [];
+
+      set({ list: get().list.filter((s) => s.schoolId !== schoolId) });
+      if (own) {
+        // Deleting the school takes its prompts, list row and placements with it.
+        set({ catalog: get().catalog.filter((s) => s.id !== schoolId) });
+        setPrompts(get().prompts.filter((p) => p.schoolId !== schoolId));
+        persist('schools', () => supabase.from('schools').delete().eq('id', schoolId));
+      } else {
+        persist('schools', () =>
+          supabase.from('student_schools').delete().eq('user_id', userId).eq('school_id', schoolId),
+        );
+      }
+
+      toast(`${school.shortName} removed.`, {
+        action: {
+          label: 'Undo',
+          onClick: () => {
+            if (get().list.some((s) => s.schoolId === schoolId)) return;
+            set({ list: [...get().list, removed] });
+            const listRow = {
+              user_id: userId,
+              school_id: schoolId,
+              in_main_essay: removed.inMainEssay,
+              no_supplement: removed.noSupplement ?? false,
+            };
+            if (!own) {
+              persist('schools', () => supabase.from('student_schools').upsert(listRow));
+              return;
+            }
+            set({ catalog: withCounts([...get().catalog, school], get().prompts) });
+            setPrompts([...get().prompts, ...ownPrompts]);
+            persist('schools', async () => {
+              try {
+                must(
+                  await supabase.from('schools').insert({
+                    id: school.id,
+                    name: school.name,
+                    short_name: school.shortName,
+                    aliases: school.aliases,
+                    city: school.city || null,
+                    state: school.state || null,
+                    application: school.application,
+                    deadline_at: school.deadlineAt,
+                    added_by: userId,
+                  }),
+                );
+                if (ownPrompts.length)
+                  must(
+                    await supabase.from('school_prompts').insert(
+                      ownPrompts.map((p) => ({
+                        id: p.id,
+                        school_id: p.schoolId,
+                        text: p.text,
+                        word_limit: p.wordLimit,
+                        added_by: userId,
+                      })),
+                    ),
+                  );
+                must(await supabase.from('student_schools').insert(listRow));
+                syncPlacements();
+                return { error: null };
+              } catch (error) {
+                return { error };
+              }
+            });
+          },
+        },
+      });
+    },
+
+    saveAddedSchool: async (draft) => {
+      const userId = uid();
+      if (!userId) return null;
+      let schoolId: string | null = null;
+      try {
+        const row = must(
+          await supabase.from('schools').insert(schoolRow(draft, userId)).select().single(),
+        ) as Row;
+        schoolId = row.id as string;
+        const rows = promptRows(draft, schoolId, userId);
+        const saved = rows.length
+          ? ((must(await supabase.from('school_prompts').insert(rows).select()) as Row[]) ?? [])
+          : [];
+        must(
+          await supabase.from('student_schools').insert({
+            user_id: userId,
+            school_id: schoolId,
+            no_supplement: draft.noSupplement,
+          }),
+        );
+        set({
+          catalog: [...get().catalog, toSchool(row)],
+          list: [...get().list, { schoolId, inMainEssay: true, noSupplement: draft.noSupplement }],
+        });
+        setPrompts([...get().prompts, ...saved.map(toPrompt)]);
+        syncPlacements();
+        return schoolId;
+      } catch (e) {
+        console.error('Adding the school failed', e);
+        // Don't leave half a school behind.
+        if (schoolId) await supabase.from('schools').delete().eq('id', schoolId);
+        toast("Couldn't add the school.", {
+          action: { label: 'Retry', onClick: () => void get().saveAddedSchool(draft) },
+        });
+        return null;
+      }
+    },
+
+    saveSchoolPrompts: async (schoolId, draft) => {
+      const userId = uid();
+      const school = get().catalog.find((s) => s.id === schoolId);
+      if (!userId || !school) return false;
+      const own = school.addedBy === userId;
+      const mine = get().prompts.filter((p) => p.schoolId === schoolId && p.addedBy === userId);
+      const changes = promptChanges(mine, draft);
+      try {
+        let updatedSchool: CatalogSchool = school;
+        if (own) {
+          const { name, short_name, application, deadline_at } = schoolRow(draft, userId);
+          must(
+            await supabase
+              .from('schools')
+              .update({ name, short_name, application, deadline_at })
+              .eq('id', schoolId),
+          );
+          updatedSchool = {
+            ...school,
+            name,
+            shortName: short_name,
+            application: application as School['application'],
+            deadlineAt: deadline_at,
+          };
+        }
+        const inserted = changes.insert.length
+          ? ((must(
+              await supabase
+                .from('school_prompts')
+                .insert(
+                  changes.insert.map((p) => ({
+                    school_id: schoolId,
+                    text: p.text,
+                    word_limit: p.wordLimit,
+                    added_by: userId,
+                  })),
+                )
+                .select(),
+            ) as Row[]) ?? [])
+          : [];
+        for (const p of changes.update)
+          must(
+            await supabase
+              .from('school_prompts')
+              .update({ text: p.text, word_limit: p.wordLimit })
+              .eq('id', p.id),
+          );
+        if (changes.remove.length)
+          must(await supabase.from('school_prompts').delete().in('id', changes.remove));
+        must(
+          await supabase
+            .from('student_schools')
+            .update({ no_supplement: draft.noSupplement })
+            .eq('user_id', userId)
+            .eq('school_id', schoolId),
+        );
+
+        const removed = new Set(changes.remove);
+        const updated = new Map(changes.update.map((p) => [p.id, p]));
+        set({
+          catalog: get().catalog.map((s) => (s.id === schoolId ? updatedSchool : s)),
+          list: get().list.map((s) =>
+            s.schoolId === schoolId ? { ...s, noSupplement: draft.noSupplement } : s,
+          ),
+          placements: get().placements.filter((pl) => !removed.has(pl.promptId)),
+        });
+        setPrompts([
+          ...get()
+            .prompts.filter((p) => !removed.has(p.id))
+            .map((p) => {
+              const u = updated.get(p.id);
+              return u ? { ...p, text: u.text, wordLimit: u.wordLimit } : p;
+            }),
+          ...inserted.map(toPrompt),
+        ]);
+        syncPlacements();
+        return true;
+      } catch (e) {
+        console.error('Saving the school failed', e);
+        toast("Couldn't save the school.", {
+          action: { label: 'Retry', onClick: () => void get().saveSchoolPrompts(schoolId, draft) },
+        });
+        return false;
+      }
+    },
+
+    setInMainEssay: (schoolId, on) => {
+      const userId = uid();
+      if (!userId) return;
+      set({
+        list: get().list.map((s) => (s.schoolId === schoolId ? { ...s, inMainEssay: on } : s)),
+      });
+      persist('main essay schools', () =>
+        supabase
+          .from('student_schools')
+          .update({ in_main_essay: on })
+          .eq('user_id', userId)
+          .eq('school_id', schoolId),
+      );
+    },
+
+    setCommonAppPrompt: (prompt) => {
+      const current = get().mainEssay;
+      set({
+        mainEssay: {
+          commonAppPrompt: prompt,
+          wordLimit: current?.wordLimit ?? MAIN_ESSAY_WORD_LIMIT,
+          storyId: current?.storyId ?? null,
+        },
+      });
+      saveMainEssay({ common_app_prompt: prompt });
+    },
+
+    saveMainStory: async (input) => {
+      const userId = uid();
+      if (!userId) return false;
+      const row = {
+        user_id: userId,
+        title: input.title.trim(),
+        kind: input.kind,
+        body: input.body,
+        tags: input.tags,
+        picture_key: input.pictureKey,
+      };
+      const currentId = get().mainEssay?.storyId ?? null;
+      const { data, error } = currentId
+        ? await supabase.from('stories').update(row).eq('id', currentId).select().single()
+        : await supabase.from('stories').insert(row).select().single();
+      if (error || !data) {
+        console.error('Saving the story failed', error);
+        toast("Couldn't save your story.", {
+          action: { label: 'Retry', onClick: () => void get().saveMainStory(input) },
+        });
+        return false;
+      }
+      const story = toStory(data);
+      const others = get().stories.filter((s) => s.id !== story.id);
+      const current = get().mainEssay;
+      set({
+        stories: [...others, story],
+        mainEssay: {
+          commonAppPrompt: current?.commonAppPrompt ?? null,
+          wordLimit: current?.wordLimit ?? MAIN_ESSAY_WORD_LIMIT,
+          storyId: story.id,
+        },
+      });
+      if (currentId !== story.id) saveMainEssay({ story_id: story.id });
+      return true;
+    },
+
+    findPrompts: async () => {
+      const userId = uid();
+      const schoolIds = get().list.map((s) => s.schoolId);
+      if (!userId) throw new Error('Not loaded');
+      const [prompts, placed] = await Promise.all([
+        supabase.from('school_prompts').select('id, school_id').in('school_id', schoolIds),
+        supabase
+          .from('prompt_placements')
+          .select('prompt_id, school_prompts(school_id)')
+          .eq('user_id', userId),
+      ]);
+      if (prompts.error) throw prompts.error;
+      if (placed.error) throw placed.error;
+      const onList = new Set(schoolIds);
+      const promptRefs: PromptRef[] = (prompts.data ?? [])
+        .map((p) => ({ id: p.id as string, schoolId: p.school_id as string }))
+        .filter((p) => onList.has(p.schoolId));
+      const placedRefs: PromptRef[] = (placed.data ?? []).map((p) => ({
+        id: p.prompt_id as string,
+        schoolId: (p.school_prompts as unknown as { school_id: string } | null)?.school_id ?? '',
+      }));
+      const { add, remove } = placementChanges(schoolIds, promptRefs, placedRefs);
+      if (add.length) {
+        const { error } = await supabase.from('prompt_placements').upsert(
+          add.map((prompt_id) => ({ user_id: userId, prompt_id })),
+          { onConflict: 'user_id,prompt_id', ignoreDuplicates: true },
+        );
+        if (error) throw error;
+      }
+      if (remove.length) {
+        const { error } = await supabase
+          .from('prompt_placements')
+          .delete()
+          .eq('user_id', userId)
+          .in('prompt_id', remove);
+        if (error) throw error;
+      }
+      const gone = new Set(remove);
+      const have = new Set(get().placements.map((pl) => pl.promptId));
+      set({
+        placements: [
+          ...get().placements.filter((pl) => !gone.has(pl.promptId)),
+          ...add
+            .filter((id) => !have.has(id))
+            .map((promptId) => ({ promptId, groupId: null, secondGroupId: null })),
+        ],
+      });
+      return { schools: schoolIds.length, prompts: promptRefs.length };
+    },
+
+    clear: () => set(empty),
+  };
+});
+
+// ---------- Derived values ----------
+
+/** The student's schools with their catalog data, soonest deadline first. */
+export const listSchools = (s: Pick<StudentData, 'catalog' | 'list'>): CatalogSchool[] => {
+  const ids = new Set(s.list.map((x) => x.schoolId));
+  return s.catalog.filter((c) => ids.has(c.id));
+};
+
+/** The prompts the student can see for one school, seed prompts first. */
+export const promptsOf = (prompts: VisiblePrompt[], schoolId: string) =>
+  prompts
+    .filter((p) => p.schoolId === schoolId)
+    .sort((a, b) => Number(a.addedBy !== null) - Number(b.addedBy !== null));
+
+/** Loads the signed-in student's rows once (and again when the user changes). */
+export function useStudentData() {
+  const userId = useUserStore((s) => s.userId);
+  const loadedFor = useStudentStore((s) => s.loadedFor);
+  const loadError = useStudentStore((s) => s.loadError);
+  useEffect(() => {
+    if (!userId) {
+      if (useStudentStore.getState().loadedFor) useStudentStore.getState().clear();
+      return;
+    }
+    if (loadedFor !== userId && !loadError) void useStudentStore.getState().load(userId);
+  }, [userId, loadedFor, loadError]);
+  return { ready: !!userId && loadedFor === userId };
+}
