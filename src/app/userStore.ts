@@ -58,6 +58,8 @@ interface UserActions {
   saveProfile: (patch: ProfilePatch) => Promise<boolean>;
   /** Saves a pre-setup question's answers (or a skip) and moves about_step forward. */
   saveAbout: (step: number, patch: ProfilePatch) => Promise<boolean>;
+  /** "Got it" on a one-time tip: remembered on the profile (tips_dismissed). */
+  dismissTip: (key: string) => void;
   /** Dev panel and Reset demo: set guard fields directly (saved to Supabase). */
   set: (patch: Partial<GuardState>) => void;
 }
@@ -122,6 +124,15 @@ export const useUserStore = create<UserState & UserActions>()((set, get) => {
       if (next === get().setupStep) return;
       set({ setupStep: next });
       saveSetup();
+    },
+    dismissTip: (key) => {
+      const { userId, profile } = get();
+      if (!userId || !profile || profile.tipsDismissed.includes(key)) return;
+      const tipsDismissed = [...profile.tipsDismissed, key];
+      set({ profile: { ...profile, tipsDismissed } });
+      persist('profile', () =>
+        supabase.from('profiles').update({ tips_dismissed: tipsDismissed }).eq('id', userId),
+      );
     },
     finishSetup: () => {
       set({ setupStep: 4, setupDone: true });

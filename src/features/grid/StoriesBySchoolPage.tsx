@@ -1,29 +1,117 @@
 // Written with Claude Code
-// Stories by school: setup step 4, Edit setup, and the daily tab. School view
-// is a mode of this page, ?view=<schoolId> (BUILD_GUIDE sections 12 and 14);
-// the sidebar keeps "Stories by school" as the current step.
+// Stories by school: setup step 4, Edit setup, and the daily tab
+// (BUILD_GUIDE section 12). Drag a story card onto a column header or any of
+// its cells to set that column's story. School view is a mode of this page,
+// ?view=<schoolId> (section 14); the sidebar keeps "Stories by school" current.
+import {
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  pointerWithin,
+  rectIntersection,
+  useDraggable,
+  useSensor,
+  useSensors,
+  type CollisionDetection,
+  type DragEndEvent,
+  type DragOverEvent,
+} from '@dnd-kit/core';
+import { useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BottomBar, Page, TextLink } from '@/components';
+import { BottomBar, Page, StoryPicture, TextLink } from '@/components';
 import { StepBar } from '@/app/StepBar';
+import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
-import { defaultSchoolViewId, schoolById } from '@/lib/mock';
+import { cn } from '@/lib/cn';
+import { gridStatus, schoolReadingMost } from '@/lib/repeats';
+import { buildSchoolView } from '@/lib/schoolView';
+import type { Story } from '@/lib/types';
 import { StoriesGrid } from './StoriesGrid';
-import { StoriesList } from './StoriesList';
 import { SchoolViewCard } from './SchoolViewCard';
+import { StoriesList } from './StoriesList';
 import { gridPath, schoolViewHref, type GridMode } from './paths';
+import { useGrid } from './useGrid';
 import { ViewAs } from './ViewAs';
+
+/** Pointer first (exact target under the cursor), then overlap for keyboard drags. */
+const collision: CollisionDetection = (args) => {
+  const hits = pointerWithin(args);
+  return hits.length ? hits : rectIntersection(args);
+};
+
+function DraggableStory({
+  story,
+  card,
+}: {
+  story: Story;
+  card: (dragHandleProps?: Record<string, unknown>) => ReactNode;
+}) {
+  const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
+    id: `story:${story.id}`,
+    data: { storyId: story.id },
+  });
+  return (
+    <div
+      ref={setNodeRef}
+      className={isDragging ? 'opacity-40' : undefined}
+      aria-roledescription="draggable story"
+    >
+      {card({
+        ...attributes,
+        ...listeners,
+        'aria-label': `${story.title}. Press Space to pick up, then drop it on an essay.`,
+      })}
+    </div>
+  );
+}
 
 export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
   const navigate = useNavigate();
+  const { ready } = useStudentData();
   const finishSetup = useUserStore((s) => s.finishSetup);
+  const warnOnRepeat = useUserStore((s) => s.profile?.warnOnRepeat ?? true);
+  const setColumnStory = useStudentStore((s) => s.setColumnStory);
   const [params] = useSearchParams();
-  const viewId = params.get('view');
-  const focus = viewId ? schoolById(viewId) : undefined;
+  const { grid: fullGrid, schools, stories, storyById } = useGrid();
+  // "Warn me when one school hears a story twice" off: no repeat marks.
+  const grid = warnOnRepeat
+    ? fullGrid
+    : { ...fullGrid, repeats: [], repeatSchoolIds: new Set<string>() };
 
-  const status = 'No school hears a story twice';
+  const viewId = params.get('view');
+  const focus = viewId ? schools.find((s) => s.id === viewId) : undefined;
+  const schoolView = focus ? buildSchoolView(grid, focus.id, stories) : null;
+
+  const [dragStory, setDragStory] = useState<Story | null>(null);
+  const [dropColumnId, setDropColumnId] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, {
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] },
+    }),
+  );
+  const columnOf = (e: DragOverEvent | DragEndEvent) =>
+    (e.over?.data.current?.columnId as string | undefined) ?? null;
+  const onDragEnd = (e: DragEndEvent) => {
+    const columnId = columnOf(e);
+    const storyId = e.active.data.current?.storyId as string | undefined;
+    setDragStory(null);
+    setDropColumnId(null);
+    const column = grid.columns.find((c) => c.id === columnId);
+    if (storyId && column?.needsStory) setColumnStory(column.id, storyId);
+  };
+
+  const status = gridStatus(grid);
+  const nothingPlaced = status === 'Drag a story onto an essay';
+  const seeSchool = schoolReadingMost(
+    grid,
+    schools.map((s) => s.id),
+  );
+
   let bottomBar;
   if (mode === 'daily') {
-    bottomBar = <BottomBar status={status} />;
+    bottomBar = status ? <BottomBar status={status} /> : null;
   } else if (focus) {
     bottomBar = (
       <StepBar
@@ -44,7 +132,8 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
         status={status}
         action={{
           label: 'See it as a school',
-          onClick: () => navigate(schoolViewHref(mode, defaultSchoolViewId())),
+          disabled: !seeSchool || nothingPlaced || grid.repeats.length > 0,
+          onClick: () => seeSchool && navigate(schoolViewHref(mode, seeSchool)),
         }}
       />
     );
@@ -54,22 +143,76 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
   return (
     <Page
       title={mode === 'edit' ? `Edit setup: ${base}` : base}
-      heading={focus ? `As ${focus.shortName} sees you` : 'Stories by school'}
-      actions={<ViewAs mode={mode} current={focus?.id} />}
+      heading={focus ? `Stories by school: ${focus.shortName}'s view` : 'Stories by school'}
+      className="bg-dot-grid"
+      actions={ready ? <ViewAs mode={mode} schools={schools} current={focus?.id} /> : undefined}
       bottomBar={bottomBar}
     >
-      {viewId && !focus && (
-        <p className="mb-4 text-muted">
-          We couldn't find that school. <TextLink to={gridPath(mode)}>Show all schools</TextLink>
+      {!ready ? (
+        <p role="status" className="text-14 text-muted">
+          Loading your stories…
         </p>
+      ) : (
+        <>
+          {viewId && !focus && (
+            <p className="mb-4 text-muted">
+              We couldn't find that school.{' '}
+              <TextLink to={gridPath(mode)}>Show all schools</TextLink>
+            </p>
+          )}
+          <DndContext
+            sensors={sensors}
+            collisionDetection={collision}
+            onDragStart={(e) =>
+              setDragStory(storyById.get(e.active.data.current?.storyId as string) ?? null)
+            }
+            onDragOver={(e) => setDropColumnId(columnOf(e))}
+            onDragEnd={onDragEnd}
+            onDragCancel={() => {
+              setDragStory(null);
+              setDropColumnId(null);
+            }}
+          >
+            <div
+              className={cn(
+                'grid items-start gap-8 pt-4',
+                // School view: room for the "{School} reads N essays" card (Figma 330 px).
+                focus ? 'grid-cols-[330px_minmax(0,1fr)]' : 'grid-cols-[236px_minmax(0,1fr)]',
+              )}
+            >
+              <div className="flex flex-col gap-6">
+                <StoriesList
+                  isFaded={schoolView ? (id) => !schoolView.heard.has(id) : undefined}
+                  renderCard={(story, card) => <DraggableStory story={story} card={card} />}
+                />
+                {focus && schoolView && (
+                  <SchoolViewCard schoolName={focus.shortName} view={schoolView} />
+                )}
+              </div>
+              <StoriesGrid
+                grid={grid}
+                schools={schools}
+                stories={stories}
+                storyById={storyById}
+                schoolHref={(id) => schoolViewHref(mode, id)}
+                dropColumnId={dropColumnId}
+                focusSchoolId={focus?.id}
+              />
+            </div>
+            <DragOverlay dropAnimation={null}>
+              {dragStory ? (
+                <div className="flex w-[236px] items-center gap-2.5 rounded-[10px] border border-border bg-white px-2.5 py-2 shadow-[0_8px_16px_rgb(43_36_32/0.18)]">
+                  <StoryPicture
+                    pictureKey={dragStory.pictureKey}
+                    pictureUrl={dragStory.pictureUrl}
+                  />
+                  <span className="truncate text-13 font-semibold">{dragStory.title}</span>
+                </div>
+              ) : null}
+            </DragOverlay>
+          </DndContext>
+        </>
       )}
-      <div className="grid grid-cols-[240px_minmax(0,1fr)] gap-6">
-        <StoriesList />
-        <div className="flex flex-col gap-6">
-          {focus && <SchoolViewCard school={focus} />}
-          <StoriesGrid schoolHref={(id) => schoolViewHref(mode, id)} focusSchoolId={focus?.id} />
-        </div>
-      </div>
     </Page>
   );
 }

@@ -120,3 +120,11 @@
     outline-offset: 2px;
   }
 }
+
+/* Prompt groups canvas (Figma "Map canvas"): 1 px border-colored dots every 48 px. */
+@utility bg-dot-grid {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle, var(--color-border) 1px, transparent 1.5px);
+  background-size: 48px 48px;
+  background-position: 1px 1px;
+}

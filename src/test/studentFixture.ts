@@ -3,7 +3,9 @@
 // mock data, so pages render without Supabase.
 import { useStudentStore, type CatalogSchool } from '@/app/studentStore';
 import {
+  demoGroupStory,
   demoGroups,
+  demoOverrides,
   demoMainEssay,
   demoPlacements,
   schoolPrompts,
@@ -37,5 +39,7 @@ export function seedStudentStore({ fresh = false, userId = demoProfile.id } = {}
     groups: fresh ? [] : demoGroups.map((g) => ({ ...g })),
     mainEssay: fresh ? null : { ...demoMainEssay },
     stories: fresh ? [] : demoStories.map((s) => ({ ...s })),
+    groupStory: fresh ? {} : { ...demoGroupStory },
+    overrides: fresh ? [] : demoOverrides.map((o) => ({ ...o })),
   });
 }

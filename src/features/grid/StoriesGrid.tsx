@@ -1,207 +1,344 @@
 // Written with Claude Code
-// Read-only Stories by school grid from mock data (BUILD_GUIDE section 12).
-// The fixed Main essay column comes first: a story cell for main essay
-// schools, a sand "own app" cell for own-application schools, nothing for
-// taken-out schools. Drag to column, cell menus and repeats come in Step 6.
-import { useState } from 'react';
+// Stories by school grid (BUILD_GUIDE section 12; Figma "Stories by school"
+// frames). Rows are the student's schools (first 8, then "+ N more schools");
+// columns are the fixed Main essay column, then the essay groups. A cell
+// exists only where the school asks for that essay: dashed when it needs a
+// story, tinted with the story's picture three times when filled, "short" for
+// Short answers, "own app" for own-application schools, dark outline and a
+// "{School} only" badge for a school-only story, terracotta outline for the
+// same story twice. Column headers and cells are drop targets for stories;
+// clicking a cell opens CellMenu. School view (focusSchoolId) fades the rest.
+import { useDroppable } from '@dnd-kit/core';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { GroupDot, StoryPicture, storyTintClass } from '@/components';
+import { StoryPicture, storyTintClass } from '@/components';
 import { cn } from '@/lib/cn';
-import {
-  MAIN_GROUP_ID,
-  demoGroupStory,
-  demoGroups,
-  demoMainEssay,
-  demoOverrides,
-  effectiveStoryId,
-  essaysForSchool,
-  groupsForSchool,
-  mainEssayStatus,
-  storyById,
-  studentSchools,
-} from '@/lib/mock';
+import { formatDeadlineDate } from '@/lib/timezone';
+import { useUserStore } from '@/app/userStore';
+import type { GridCell, GridColumn, GridData } from '@/lib/repeats';
 import type { Story } from '@/lib/types';
+import type { CatalogSchool } from '@/app/studentStore';
+import { CellMenu } from './CellMenu';
 
 const FIRST_ROWS = 8;
+/** Notes under the grid before "and N more". */
+const MAX_NOTES = 3;
+const CELL = 'h-9 w-[81px] rounded-md';
 
-/** Filled cell: light story tint with its picture three times; dark outline when school-only. */
-function StoryCell({ story, onlyFor }: { story: Story; onlyFor?: string }) {
+/** Drop target ids: the column header and every cell carry their column. */
+const columnDropId = (columnId: string) => `col:${columnId}`;
+const cellDropId = (columnId: string, schoolId: string) => `cell:${columnId}:${schoolId}`;
+
+function useColumnDrop(id: string, column: GridColumn) {
+  return useDroppable({ id, data: { columnId: column.id }, disabled: !column.needsStory });
+}
+
+function Pictures({ story }: { story: Story }) {
   return (
-    <span
-      className={cn(
-        'relative flex h-10 items-center justify-center gap-1 rounded-md',
-        story.pictureKey && storyTintClass[story.pictureKey],
-        onlyFor && 'outline-2 outline-ink',
-      )}
-      title={story.title}
-    >
+    <span className="flex items-center justify-center gap-1">
       {[0, 1, 2].map((i) => (
-        <StoryPicture key={i} pictureKey={story.pictureKey} variant="glyph" />
+        <StoryPicture
+          key={i}
+          pictureKey={story.pictureKey}
+          pictureUrl={story.pictureUrl}
+          variant="glyph"
+        />
       ))}
-      <span className="sr-only">{story.title}</span>
-      {onlyFor && (
-        <span className="absolute -top-2 right-1 rounded-full bg-ink px-1.5 text-12 text-white">
-          {onlyFor} only
-        </span>
-      )}
     </span>
   );
 }
 
-const EmptyCell = () => (
-  <span className="flex h-10 items-center justify-center rounded-md border border-dashed border-edge text-12 text-muted">
-    needs a story
-  </span>
-);
-
-const SandCell = ({ children }: { children: string }) => (
-  <span className="flex h-10 items-center justify-center rounded-md bg-subtle text-12 text-muted-strong">
-    {children}
-  </span>
-);
-
-function StoryLine({ story, empty }: { story: Story | undefined; empty: string }) {
+function ColumnHeader({
+  column,
+  story,
+  dropping,
+  faded,
+}: {
+  column: GridColumn;
+  story: Story | undefined;
+  dropping: boolean;
+  faded: boolean;
+}) {
+  const { setNodeRef } = useColumnDrop(columnDropId(column.id), column);
+  let line: ReactNode;
+  if (!column.needsStory) line = 'no story';
+  else if (!story) line = 'drop a story';
+  else
+    line = (
+      <>
+        <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={14} />
+        {column.differs > 0 ? (
+          <span className="whitespace-nowrap">
+            {column.differs} {column.differs === 1 ? 'school differs' : 'schools differ'}
+          </span>
+        ) : (
+          <span className="max-w-[64px] truncate">{story.title}</span>
+        )}
+      </>
+    );
   return (
-    <span className="mt-1 flex items-center gap-1.5 text-12 text-muted">
-      {story ? (
-        <>
-          <StoryPicture pictureKey={story.pictureKey} variant="glyph" />
-          <span className="truncate">{story.title}</span>
-        </>
-      ) : (
-        empty
+    <th
+      ref={setNodeRef}
+      scope="col"
+      className={cn(
+        'min-w-[87px] rounded-md px-[3px] pt-1 pb-3 text-left align-top font-normal whitespace-nowrap transition-[opacity,background-color]',
+        dropping && 'bg-teal-tint',
+        faded && 'opacity-35',
       )}
-    </span>
+    >
+      <span className="block text-13 leading-[1.3] font-semibold text-ink">{column.name}</span>
+      <span className="mt-1 flex items-center gap-1 text-12 leading-[1.1] text-muted">{line}</span>
+    </th>
+  );
+}
+
+function Cell({
+  column,
+  cell,
+  school,
+  story,
+  dropping,
+  onOpen,
+}: {
+  column: GridColumn;
+  cell: GridCell;
+  school: CatalogSchool;
+  story: Story | undefined;
+  dropping: boolean;
+  onOpen: (anchor: HTMLElement) => void;
+}) {
+  const { setNodeRef } = useColumnDrop(cellDropId(column.id, school.id), column);
+  let body: ReactNode = null;
+
+  if (cell.kind === 'own-app' || cell.kind === 'short') {
+    body = (
+      <span
+        className={cn(CELL, 'flex items-center bg-subtle px-2 text-12 text-muted')}
+        title={cell.kind === 'short' ? `${school.shortName}: Short answers` : undefined}
+      >
+        {cell.kind === 'own-app' ? 'own app' : 'short'}
+      </span>
+    );
+  } else if (cell.kind === 'story') {
+    const label = story
+      ? `${school.shortName}, ${column.name}: ${story.title}${cell.override ? `, ${school.shortName} only` : ''}${cell.repeat ? ', same story twice' : ''}`
+      : `${school.shortName}, ${column.name}: needs a story`;
+    body = (
+      <button
+        type="button"
+        aria-label={label}
+        aria-haspopup="menu"
+        onClick={(e) => onOpen(e.currentTarget)}
+        className={cn(
+          CELL,
+          'relative flex items-center justify-center transition-colors hover:brightness-95',
+          story
+            ? story.pictureKey && !story.pictureUrl
+              ? storyTintClass[story.pictureKey]
+              : 'bg-subtle'
+            : 'border border-dashed border-edge bg-white/60 hover:bg-white',
+          cell.override && 'border-2 border-ink',
+          cell.repeat && 'border-[2.5px] border-terracotta',
+          dropping && 'ring-2 ring-teal ring-offset-1',
+        )}
+      >
+        {story && <Pictures story={story} />}
+        {cell.override && (
+          <span className="absolute -top-2.5 right-1 rounded-full bg-ink px-1.5 text-12 leading-[1.4] font-semibold whitespace-nowrap text-white">
+            {school.shortName} only
+          </span>
+        )}
+      </button>
+    );
+  }
+
+  return (
+    <td ref={setNodeRef} className="px-[3px] py-[3px]">
+      {body ?? (
+        // Dashed-free empty slot: the school doesn't ask for this essay.
+        <span className={cn(CELL, 'block', dropping && 'bg-teal-tint/50')} />
+      )}
+    </td>
   );
 }
 
 export function StoriesGrid({
+  grid,
+  schools,
+  storyById,
+  stories,
   schoolHref,
+  dropColumnId,
   focusSchoolId,
 }: {
+  grid: GridData;
+  schools: CatalogSchool[];
+  storyById: Map<string, Story>;
+  stories: Story[];
   schoolHref: (schoolId: string) => string;
+  /** The column a story is being dragged over. */
+  dropColumnId: string | null;
   /** School view: fade every other row and the columns this school doesn't ask for. */
   focusSchoolId?: string;
 }) {
+  const timeZone = useUserStore((s) => s.profile?.timeZone ?? 'America/New_York');
   const [expanded, setExpanded] = useState(false);
-  const all = studentSchools();
-  const rows = expanded || focusSchoolId ? all : all.slice(0, FIRST_ROWS);
-  const focusGroups = focusSchoolId
-    ? new Set(essaysForSchool(focusSchoolId).map((g) => g.id))
-    : null;
-  const mainStory = storyById(demoMainEssay.storyId);
+  const [menu, setMenu] = useState<{
+    anchor: HTMLElement;
+    schoolId: string;
+    columnId: string;
+  } | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
+  const focusRowRef = useRef<HTMLTableRowElement>(null);
+  // School view: bring the chosen school's row into view (it may be far down the list).
+  useEffect(() => {
+    focusRowRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [focusSchoolId]);
+
+  const focusIndex = focusSchoolId ? schools.findIndex((s) => s.id === focusSchoolId) : -1;
+  // Keep the chosen school visible in School view even past the first 8.
+  const rows = expanded || focusIndex >= FIRST_ROWS ? schools : schools.slice(0, FIRST_ROWS);
+  const focusReads = (columnId: string) => {
+    if (!focusSchoolId) return true;
+    const k = grid.cells[focusSchoolId]?.[columnId]?.kind;
+    return k === 'story' || k === 'short';
+  };
+  const menuSchool = menu && schools.find((s) => s.id === menu.schoolId);
+  const menuColumn = menu && grid.columns.find((c) => c.id === menu.columnId);
+  const menuCell = menu && grid.cells[menu.schoolId]?.[menu.columnId];
+
+  if (schools.length === 0)
+    return <p className="text-14 text-muted">Add schools in step 1 to see them here.</p>;
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-border bg-white">
-      <table className="w-full border-collapse text-13">
-        <thead>
-          <tr>
-            <th
-              scope="col"
-              className="sticky left-0 z-10 min-w-40 bg-white p-3 text-left font-semibold"
-            >
-              School
-            </th>
-            <th
-              scope="col"
-              className={cn(
-                'min-w-32 border-r border-border p-3 text-left align-top font-normal',
-                focusGroups && !focusGroups.has(MAIN_GROUP_ID) && 'opacity-30',
-              )}
-            >
-              <span className="flex items-center gap-1.5 font-semibold">
-                Main essay
-                <span className="rounded-full border border-ink px-1.5 text-12 font-semibold">
-                  Fixed
-                </span>
-              </span>
-              <StoryLine story={mainStory} empty="drop a story" />
-            </th>
-            {demoGroups.map((g) => {
-              const story = storyById(demoGroupStory[g.id]);
-              const differs = demoOverrides.filter((o) => o.groupId === g.id).length;
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="overflow-x-auto pb-2">
+        <table className="border-separate border-spacing-0">
+          <thead>
+            <tr>
+              <th scope="col" className="sticky left-0 z-10 w-[120px] min-w-[120px] bg-paper">
+                <span className="sr-only">School</span>
+              </th>
+              {grid.columns.map((c) => (
+                <ColumnHeader
+                  key={c.id}
+                  column={c}
+                  story={c.storyId ? storyById.get(c.storyId) : undefined}
+                  dropping={dropColumnId === c.id}
+                  faded={!focusReads(c.id)}
+                />
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((s) => {
+              const repeat = grid.repeatSchoolIds.has(s.id);
+              const faded = !!focusSchoolId && focusSchoolId !== s.id;
+              const focused = focusSchoolId === s.id;
               return (
-                <th
-                  key={g.id}
-                  scope="col"
+                <tr
+                  key={s.id}
+                  ref={focused ? focusRowRef : undefined}
                   className={cn(
-                    'min-w-32 p-3 text-left align-top font-normal',
-                    focusGroups && !focusGroups.has(g.id) && 'opacity-30',
+                    'group/row transition-opacity [&>*]:transition-colors hover:[&>*]:bg-subtle/60',
+                    faded && 'opacity-35',
+                    focused &&
+                      '[&>*]:bg-white [&>td]:border-y-[1.5px] [&>td]:border-ink [&>td:last-child]:rounded-r-[10px] [&>td:last-child]:border-r-[1.5px] [&>th]:rounded-l-[10px] [&>th]:border-y-[1.5px] [&>th]:border-l-[1.5px] [&>th]:border-ink',
                   )}
                 >
-                  <span className="flex items-center gap-1.5 font-semibold">
-                    <GroupDot colorKey={g.colorKey} />
-                    {g.name}
-                  </span>
-                  <StoryLine story={story} empty={g.needsStory ? 'drop a story' : 'no story'} />
-                  {differs > 0 && (
-                    <span className="text-12 text-muted-strong">{differs} school differs</span>
-                  )}
-                </th>
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 rounded-l-[10px] bg-paper py-[3px] pr-2 pl-2.5 text-left font-normal"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Link
+                        to={schoolHref(s.id)}
+                        className="flex min-w-0 flex-col leading-[1.3] hover:underline"
+                      >
+                        <span
+                          className={cn(
+                            'truncate text-13 font-semibold',
+                            repeat ? 'text-terracotta' : 'text-ink',
+                          )}
+                        >
+                          {s.shortName}
+                        </span>
+                        <span className="text-12 text-muted">
+                          Due {formatDeadlineDate(s.deadlineAt, timeZone)}
+                        </span>
+                      </Link>
+                      {repeat && (
+                        <span
+                          className="ml-auto size-3 shrink-0 rounded-full border-2 border-terracotta-fill bg-terracotta"
+                          aria-label="hears a story twice"
+                          role="img"
+                        />
+                      )}
+                    </span>
+                  </th>
+                  {grid.columns.map((c) => {
+                    const cell = grid.cells[s.id]?.[c.id] ?? { kind: 'none' as const };
+                    const storyId = cell.kind === 'story' ? cell.storyId : null;
+                    return (
+                      <Cell
+                        key={c.id}
+                        column={c}
+                        cell={cell}
+                        school={s}
+                        story={storyId ? storyById.get(storyId) : undefined}
+                        dropping={dropColumnId === c.id && cell.kind === 'story'}
+                        onOpen={(anchor) => setMenu({ anchor, schoolId: s.id, columnId: c.id })}
+                      />
+                    );
+                  })}
+                </tr>
               );
             })}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((s) => {
-            const asks = new Set(groupsForSchool(s.id).map((g) => g.id));
-            const main = mainEssayStatus(s.id);
-            const faded = focusSchoolId && focusSchoolId !== s.id;
+          </tbody>
+        </table>
+      </div>
+
+      <div className="flex flex-wrap items-start gap-3 pl-2.5">
+        {schools.length > FIRST_ROWS && focusIndex < FIRST_ROWS && (
+          <button
+            type="button"
+            onClick={() => setExpanded((e) => !e)}
+            className="min-h-hit text-13 font-semibold text-muted-strong hover:text-ink hover:underline"
+          >
+            {expanded ? 'Show fewer schools' : `+ ${schools.length - FIRST_ROWS} more schools`}
+          </button>
+        )}
+        <ul className="ml-auto flex flex-col items-end gap-2" aria-live="polite">
+          {grid.repeats.slice(0, MAX_NOTES).map((r) => {
+            const school = schools.find((x) => x.id === r.schoolId);
+            const story = storyById.get(r.storyId);
             return (
-              <tr
-                key={s.id}
-                className={cn(
-                  'border-t border-border hover:bg-paper',
-                  faded && 'opacity-30',
-                  focusSchoolId === s.id && 'outline-2 outline-ink',
-                )}
+              <li
+                key={`${r.schoolId}:${r.storyId}`}
+                className="rounded-[10px] border border-terracotta bg-terracotta-fill px-3 py-1.5 text-12 font-semibold text-terracotta"
               >
-                <th
-                  scope="row"
-                  className="sticky left-0 z-10 bg-inherit p-3 text-left font-semibold"
-                >
-                  <Link to={schoolHref(s.id)} className="hover:underline">
-                    {s.shortName}
-                  </Link>
-                </th>
-                <td className="border-r border-border p-2">
-                  {main === 'reads' &&
-                    (mainStory ? <StoryCell story={mainStory} /> : <EmptyCell />)}
-                  {main === 'own' && <SandCell>own app</SandCell>}
-                </td>
-                {demoGroups.map((g) => {
-                  if (!asks.has(g.id)) return <td key={g.id} className="p-2" />;
-                  if (!g.needsStory)
-                    return (
-                      <td key={g.id} className="p-2">
-                        <SandCell>short</SandCell>
-                      </td>
-                    );
-                  const story = storyById(effectiveStoryId(s.id, g.id));
-                  const own = demoOverrides.some((o) => o.schoolId === s.id && o.groupId === g.id);
-                  return (
-                    <td key={g.id} className="p-2">
-                      {story ? (
-                        <StoryCell story={story} onlyFor={own ? s.shortName : undefined} />
-                      ) : (
-                        <EmptyCell />
-                      )}
-                    </td>
-                  );
-                })}
-              </tr>
+                {school?.shortName} hears {story ? `“${story.title}”` : 'one story'} twice
+              </li>
             );
           })}
-        </tbody>
-      </table>
-      {!focusSchoolId && all.length > FIRST_ROWS && (
-        <button
-          type="button"
-          onClick={() => setExpanded((e) => !e)}
-          className="h-hit w-full border-t border-border text-13 font-semibold text-teal hover:bg-paper hover:underline"
-        >
-          {expanded ? 'Show fewer schools' : `+ ${all.length - FIRST_ROWS} more schools`}
-        </button>
+          {grid.repeats.length > MAX_NOTES && (
+            <li className="text-12 font-semibold text-terracotta">
+              and {grid.repeats.length - MAX_NOTES} more
+            </li>
+          )}
+        </ul>
+      </div>
+
+      {menu && menuSchool && menuColumn && menuCell?.kind === 'story' && (
+        <CellMenu
+          anchor={menu.anchor}
+          schoolId={menuSchool.id}
+          schoolName={menuSchool.shortName}
+          column={menuColumn}
+          currentStoryId={menuCell.storyId}
+          stories={stories}
+          onClose={closeMenu}
+        />
       )}
     </div>
   );

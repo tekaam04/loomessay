@@ -14,6 +14,10 @@ export interface OverlayProps {
   children: ReactNode;
   /** Buttons along the bottom (Save, Cancel...). */
   footer?: ReactNode;
+  /** A text link ("Close") in place of the × button (Figma "Overlay / Add a story 1"). */
+  closeLabel?: string;
+  /** Side panel width: 'thin' (440 px, default) or 'wide' (480 px, Add a story). */
+  size?: 'thin' | 'wide';
 }
 
 export function Overlay({
@@ -22,6 +26,8 @@ export function Overlay({
   title,
   children,
   footer,
+  closeLabel,
+  size = 'thin',
   placement,
 }: OverlayProps & { placement: 'center' | 'right' }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,23 +56,43 @@ export function Overlay({
           'flex flex-col bg-white shadow-xl outline-none',
           placement === 'center'
             ? 'max-h-full w-full max-w-lg rounded-card'
-            : 'h-full w-[440px] max-w-full border-l border-border',
+            : cn(
+                'h-full max-w-full border-l border-border',
+                size === 'wide' ? 'w-[480px]' : 'w-[440px]',
+              ),
         )}
       >
-        <header className="flex items-center justify-between gap-4 border-b border-border py-2 pr-2 pl-6">
+        <header
+          className={cn(
+            'flex items-center justify-between gap-4 py-2 pr-2',
+            closeLabel ? 'pt-4 pl-7' : 'border-b border-border pl-6',
+          )}
+        >
           <h2 id={titleId} className="font-serif text-title-sm font-semibold">
             {title}
           </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="inline-flex size-hit items-center justify-center rounded-lg text-muted-strong hover:bg-subtle hover:text-ink"
-          >
-            <IconClose size={20} />
-          </button>
+          {closeLabel ? (
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-hit items-center px-3 text-14 font-semibold text-teal hover:text-teal-dark hover:underline"
+            >
+              {closeLabel}
+            </button>
+          ) : (
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={onClose}
+              className="inline-flex size-hit items-center justify-center rounded-lg text-muted-strong hover:bg-subtle hover:text-ink"
+            >
+              <IconClose size={20} />
+            </button>
+          )}
         </header>
-        <div className="flex-1 overflow-y-auto px-6 py-5">{children}</div>
+        <div className={cn('flex-1 overflow-y-auto', size === 'wide' ? 'px-7 py-6' : 'px-6 py-5')}>
+          {children}
+        </div>
         {footer && (
           <footer className="flex justify-end gap-3 border-t border-border px-6 py-4">
             {footer}

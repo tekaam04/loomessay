@@ -57,6 +57,7 @@ export default function MainEssayPage({ mode }: { mode: StepMode }) {
   const setInMainEssay = useStudentStore((s) => s.setInMainEssay);
   const setCommonAppPrompt = useStudentStore((s) => s.setCommonAppPrompt);
   const saveMainStory = useStudentStore((s) => s.saveMainStory);
+  const uploadPicture = useStudentStore((s) => s.uploadPicture);
 
   const schools = listSchools({ catalog, list });
   const commonApp = commonAppSchools(schools);
@@ -147,6 +148,7 @@ export default function MainEssayPage({ mode }: { mode: StepMode }) {
               // A new form when the saved story changes (e.g. loaded after a reload).
               key={story?.id ?? 'new'}
               initial={story ? draftFromStory(story) : null}
+              onUpload={uploadPicture}
               onSave={async (draft) => {
                 const ok = await saveMainStory(draft);
                 if (ok) toast(`${draft.title.trim()} saved as your main essay story.`);

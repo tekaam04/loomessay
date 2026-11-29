@@ -35,6 +35,8 @@ export function useFocusTrap(
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // A field inside (e.g. "+ Your own") can handle Esc itself.
+        if ((e.target as HTMLElement | null)?.closest('[data-own-escape]')) return;
         e.stopPropagation();
         onEscapeRef.current();
         return;
