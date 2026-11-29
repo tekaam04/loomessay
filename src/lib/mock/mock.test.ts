@@ -8,6 +8,7 @@ import {
   demoGroups,
   demoMainEssay,
   demoOverrides,
+  demoPlacements,
   demoStories,
   effectiveStoryId,
   essaysForSchool,
@@ -21,7 +22,7 @@ import {
   studentPrompts,
   studentSchools,
 } from '.';
-import { versionTabs } from '@/lib/essays';
+import { versionTabs } from '@/lib/essayVersions';
 import { commonAppPrompts } from '@/lib/commonApp';
 import { VERIFIED_ON } from './promptSeed';
 
@@ -163,7 +164,16 @@ describe('demo grid', () => {
   });
 
   it('builds version tabs: base, one per limit, and own-story drafts', () => {
-    const keys = versionTabs('g-community').map((t) => t.key);
+    const keys = versionTabs(
+      {
+        schools: studentSchools(),
+        prompts: studentPrompts(),
+        placements: demoPlacements,
+        overrides: demoOverrides,
+        drafts: [],
+      },
+      'g-community',
+    ).map((t) => t.key);
     expect(keys[0]).toBe('base');
     expect(keys).toContain('limit:200');
     expect(keys).toContain('school:penn');

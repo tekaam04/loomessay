@@ -184,27 +184,36 @@ export interface EssayRow extends GroupEssay {
   limitStatus: WordLimitStatus;
 }
 
-/** Rows of the pop-up, grouped by version (in tab order), each group by deadline. */
+/** Rows of the pop-up, grouped by version (soonest deadline first), each group by deadline. */
 export function essayRowsByVersion(
   input: EssayInput,
   group: Pick<EssayGroup, 'id'>,
 ): { tab: VersionTab; rows: EssayRow[] }[] {
   const tabs = versionTabs(input, group.id);
   const essays = groupEssays(input, group.id);
-  return tabs
-    .filter((t) => t.kind !== 'base')
-    .map((tab) => ({
-      tab,
-      rows: essays
-        .filter((e) => e.versionKey === tab.key)
-        .map((e) => ({
-          ...e,
-          versionLabel: tab.kind === 'school' ? 'Own story' : `${tab.limit} version`,
-          status: versionStatus(input, group.id, tab),
-          limitStatus: wordLimitStatus(wordCount(tabBody(input, group.id, tab).body), e.wordLimit),
-        })),
-    }))
-    .filter((v) => v.rows.length > 0);
+  return (
+    tabs
+      .filter((t) => t.kind !== 'base')
+      .map((tab) => ({
+        tab,
+        rows: essays
+          .filter((e) => e.versionKey === tab.key)
+          .map((e) => ({
+            ...e,
+            versionLabel: tab.kind === 'school' ? 'Own story' : `${tab.limit} version`,
+            status: versionStatus(input, group.id, tab),
+            limitStatus: wordLimitStatus(
+              wordCount(tabBody(input, group.id, tab).body),
+              e.wordLimit,
+            ),
+          })),
+      }))
+      .filter((v) => v.rows.length > 0)
+      // Soonest deadline first; versions due the same day keep tab order.
+      .map((v, i) => ({ v, i }))
+      .sort((a, b) => byDeadline(a.v.rows[0]!.school, b.v.rows[0]!.school) || a.i - b.i)
+      .map(({ v }) => v)
+  );
 }
 
 /** "5 prompts covering 5 schools, 3 due Nov 15". */
@@ -262,3 +271,30 @@ export function essayPath(groupId: string | null, key: string = BASE_KEY): strin
 
 /** "Community essay"; a name that is a question ("Why us?") stays as it is. */
 export const essayTitle = (name: string) => (/[?!.]$/.test(name) ? name : `${name} essay`);
+
+/** Short answers have no shared draft: each prompt is its own small draft. */
+export const shortAnswerKey = (promptId: string) => `prompt:${promptId}`;
+
+/**
+ * Status of one prompt (one school's essay): the version of its group it
+ * uses, or its own short-answer draft. Ungrouped prompts are Not started.
+ */
+export function promptStatus(
+  input: EssayInput,
+  groups: Pick<EssayGroup, 'id' | 'needsStory'>[],
+  promptId: string,
+): EssayStatus {
+  const groupId = input.placements.find((p) => p.promptId === promptId)?.groupId;
+  const group = groups.find((g) => g.id === groupId);
+  if (!group) return 'not-started';
+  if (!group.needsStory) {
+    const d = input.drafts.find(
+      (x) => x.groupId === group.id && x.versionKey === shortAnswerKey(promptId),
+    );
+    if (d?.complete) return 'complete';
+    return d && wordCount(d.body) > 0 ? 'drafting' : 'not-started';
+  }
+  const essay = groupEssays(input, group.id).find((e) => e.promptId === promptId);
+  const tab = versionTabs(input, group.id).find((t) => t.key === essay?.versionKey);
+  return tab ? versionStatus(input, group.id, tab) : 'not-started';
+}

@@ -3,7 +3,9 @@
 // the student store with lib/essayVersions. Recomputed only when inputs change.
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { listSchools, useStudentStore } from '@/app/studentStore';
+import { listSchools, promptsOf, useStudentStore, type VisiblePrompt } from '@/app/studentStore';
+import { pickWriteNext, progressOf, type SchoolProgress } from '@/lib/home';
+import { formatDeadlineDate } from '@/lib/timezone';
 import { useUserStore } from '@/app/userStore';
 import { mainEssaySchools, notReadingMainEssay, type NotReadingReason } from '@/lib/mainEssay';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
@@ -11,6 +13,7 @@ import {
   groupEssays,
   groupStatus,
   mainEssayTab,
+  promptStatus as statusOfPrompt,
   versionTabs,
   type EssayInput,
   type EssayStatus,
@@ -28,6 +31,20 @@ export interface GroupSummary {
   status: EssayStatus;
   storyId: string | null;
   schoolIds: string[];
+  /** Each essay's status (its version, or its own short answer). */
+  promptStatus: Map<string, EssayStatus>;
+  /** Soonest deadline among its schools, and how many schools share that day. */
+  firstDeadline: string | null;
+  dueFirst: number;
+}
+
+export interface SchoolSummary {
+  school: CatalogSchool;
+  /** The school's prompts with their group (null = not grouped) and status. */
+  prompts: { prompt: VisiblePrompt; group: EssayGroup | null; status: EssayStatus }[];
+  groups: EssayGroup[];
+  progress: SchoolProgress;
+  readsMain: boolean;
 }
 
 export interface MainSummary {
@@ -75,13 +92,32 @@ export function useEssays() {
       .map((group) => {
         const tabs = versionTabs(input, group.id);
         const essays = groupEssays(input, group.id);
+        const promptStatus = new Map(
+          essays.map((e) => [e.promptId, statusOfPrompt(input, s.groups, e.promptId)]),
+        );
+        const firstDay = essays[0] && formatDeadlineDate(essays[0].school.deadlineAt, timeZone);
+        const statuses = [...promptStatus.values()];
         return {
           group,
           essays,
           tabs,
-          status: groupStatus(input, group.id, tabs),
+          // Short answers have no shared draft: their status comes from each answer.
+          status: group.needsStory
+            ? groupStatus(input, group.id, tabs)
+            : statuses.length && statuses.every((x) => x === 'complete')
+              ? 'complete'
+              : statuses.some((x) => x !== 'not-started')
+                ? 'drafting'
+                : 'not-started',
           storyId: s.groupStory[group.id] ?? null,
           schoolIds: [...new Set(essays.map((e) => e.school.id))],
+          promptStatus,
+          firstDeadline: essays[0]?.school.deadlineAt ?? null,
+          dueFirst: new Set(
+            essays
+              .filter((e) => formatDeadlineDate(e.school.deadlineAt, timeZone) === firstDay)
+              .map((e) => e.school.id),
+          ).size,
         };
       });
 
@@ -103,7 +139,45 @@ export function useEssays() {
       notReading: notReadingMainEssay(schools, s.list),
     };
 
+    const groupById = new Map(s.groups.map((g) => [g.id, g]));
+    const readerIds = new Set(readers.map((r) => r.id));
+    const schoolSummaries: SchoolSummary[] = schools.map((school) => {
+      const prompts = promptsOf(s.prompts, school.id).map((prompt) => {
+        const groupId = s.placements.find((p) => p.promptId === prompt.id)?.groupId ?? null;
+        return {
+          prompt,
+          group: (groupId && groupById.get(groupId)) || null,
+          status: statusOfPrompt(input, s.groups, prompt.id),
+        };
+      });
+      const groups = [
+        ...new Map(prompts.flatMap((p) => (p.group ? [[p.group.id, p.group]] : []))).values(),
+      ].sort((a, b) => a.position - b.position);
+      return {
+        school,
+        prompts,
+        groups,
+        progress: progressOf(prompts.map((p) => p.status)),
+        readsMain: readerIds.has(school.id),
+      };
+    });
+
+    const writeNext = pickWriteNext(
+      groups.filter((g) => g.group.needsStory).map((g) => ({ ...g, position: g.group.position })),
+    );
+
     const storyById = new Map(s.stories.map((x) => [x.id, x]));
-    return { input, schools, groups, main, storyById, timeZone, city, overrides: s.overrides };
+    return {
+      input,
+      schools,
+      groups,
+      main,
+      schoolSummaries,
+      writeNext,
+      storyById,
+      timeZone,
+      city,
+      overrides: s.overrides,
+    };
   }, [s, timeZone, city]);
 }

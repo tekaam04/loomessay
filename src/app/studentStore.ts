@@ -310,42 +310,42 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         overrides,
         drafts,
       ] = await Promise.all([
-          supabase
-            .from('schools')
-            .select(
-              'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
-            ),
-          supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
-          supabase
-            .from('student_schools')
-            .select('school_id, in_main_essay, no_supplement')
-            .eq('user_id', userId),
-          supabase
-            .from('prompt_placements')
-            .select('prompt_id, group_id, second_group_id')
-            .eq('user_id', userId),
-          supabase
-            .from('essay_groups')
-            .select('id, name, color_key, needs_story, position')
-            .eq('user_id', userId)
-            .order('position'),
-          supabase
-            .from('main_essay')
-            .select('common_app_prompt, word_limit, story_id')
-            .eq('user_id', userId)
-            .maybeSingle(),
-          supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
-          // RLS limits group_story to the student's own groups.
-          supabase.from('group_story').select('group_id, story_id'),
-          supabase
-            .from('school_story_override')
-            .select('group_id, school_id, story_id')
-            .eq('user_id', userId),
-          supabase
-            .from('essay_drafts')
-            .select('group_id, version_key, body, google_doc_url, complete')
-            .eq('user_id', userId),
-        ]);
+        supabase
+          .from('schools')
+          .select(
+            'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
+          ),
+        supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
+        supabase
+          .from('student_schools')
+          .select('school_id, in_main_essay, no_supplement')
+          .eq('user_id', userId),
+        supabase
+          .from('prompt_placements')
+          .select('prompt_id, group_id, second_group_id')
+          .eq('user_id', userId),
+        supabase
+          .from('essay_groups')
+          .select('id, name, color_key, needs_story, position')
+          .eq('user_id', userId)
+          .order('position'),
+        supabase
+          .from('main_essay')
+          .select('common_app_prompt, word_limit, story_id')
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
+        // RLS limits group_story to the student's own groups.
+        supabase.from('group_story').select('group_id, story_id'),
+        supabase
+          .from('school_story_override')
+          .select('group_id, school_id, story_id')
+          .eq('user_id', userId),
+        supabase
+          .from('essay_drafts')
+          .select('group_id, version_key, body, google_doc_url, complete')
+          .eq('user_id', userId),
+      ]);
       const error =
         schools.error ??
         prompts.error ??
@@ -1167,7 +1167,14 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 export const gridInputOf = (
   s: Pick<
     StudentData,
-    'catalog' | 'list' | 'groups' | 'prompts' | 'placements' | 'mainEssay' | 'groupStory' | 'overrides'
+    | 'catalog'
+    | 'list'
+    | 'groups'
+    | 'prompts'
+    | 'placements'
+    | 'mainEssay'
+    | 'groupStory'
+    | 'overrides'
   >,
 ): GridInput => ({
   schools: listSchools(s),
