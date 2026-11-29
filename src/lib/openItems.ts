@@ -1,9 +1,65 @@
 // Written with Claude Code
-// What is still open on Stories by school (BUILD_GUIDE section 12, "Finishing
-// setup"): essays that still need a story and schools that hear a story twice.
-// Students never have to clear these to finish setup; the bottom bar, the
-// Finish setup dialog (and later Home and the sidebar) only report them.
+// What is still open in setup. Students never have to clear these to move on;
+// the bottom bars, the Continue / Finish setup dialogs (and later Home and the
+// sidebar) only report them.
+// - Prompt groups (section 11, "Leaving with prompts not grouped"): prompts not
+//   in a group and prompts in 2 groups. A prompt in 2 groups counts in its
+//   first group (group_id) everywhere else; an ungrouped prompt is left out.
+// - Stories by school (section 12, "Finishing setup"): essays that still need
+//   a story and schools that hear a story twice.
 import type { GridData } from './repeats';
+import type { PromptPlacement } from './types';
+
+// ---------- Prompt groups ----------
+
+export interface PromptOpenItems {
+  total: number;
+  /** In no group (group_id null). */
+  notGrouped: number;
+  /** group_id and second_group_id both set. */
+  inTwoGroups: number;
+  /** In at least one group: Continue to stories needs one. */
+  grouped: number;
+  /** Groups holding at least one prompt by its first group: the "6 essays". */
+  essays: number;
+}
+
+export function promptOpenItems(placements: PromptPlacement[]): PromptOpenItems {
+  const first = placements.map((p) => p.groupId).filter((g): g is string => !!g);
+  return {
+    total: placements.length,
+    notGrouped: placements.length - first.length,
+    inTwoGroups: placements.filter((p) => p.groupId && p.secondGroupId).length,
+    grouped: first.length,
+    essays: new Set(first).size,
+  };
+}
+
+export const canContinueFromPromptGroups = (o: PromptOpenItems) => o.grouped > 0;
+export const hasOpenPrompts = (o: PromptOpenItems) => o.notGrouped > 0 || o.inTwoGroups > 0;
+
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Bottom bar: "37 prompts → 6 essays, 5 not grouped, 1 in 2 groups". */
+export function promptGroupsStatus(o: PromptOpenItems): string {
+  if (o.total === 0) return 'No prompts yet';
+  if (o.grouped === 0) return 'Group a prompt to continue';
+  const parts = [`${count(o.total, 'prompt', 'prompts')} → ${count(o.essays, 'essay', 'essays')}`];
+  if (o.notGrouped) parts.push(`${o.notGrouped} not grouped`);
+  if (o.inTwoGroups) parts.push(`${o.inTwoGroups} in 2 groups`);
+  return parts.join(', ');
+}
+
+/** Continue dialog: at most two lines. */
+export function openPromptLines(o: PromptOpenItems): string[] {
+  const lines: string[] = [];
+  if (o.notGrouped)
+    lines.push(`${count(o.notGrouped, "prompt isn't", "prompts aren't")} in a group yet.`);
+  if (o.inTwoGroups) lines.push(`${count(o.inTwoGroups, 'prompt is', 'prompts are')} in 2 groups.`);
+  return lines;
+}
+
+// ---------- Stories by school ----------
 
 export interface OpenItems {
   /**

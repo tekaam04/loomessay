@@ -129,3 +129,27 @@ describe('buildSchoolView (other schools)', () => {
     ]);
   });
 });
+
+describe('buildSchoolView with prompts still open (section 11)', () => {
+  it('leaves out an ungrouped prompt', () => {
+    const i = input();
+    i.placements = i.placements.map((p) =>
+      p.promptId === 'penn-intellectual' ? { ...p, groupId: null } : p,
+    );
+    const view = buildSchoolView(buildGrid(i), 'penn', stories);
+    expect(view.essayCount).toBe(2);
+    expect(view.columnIds.has('intellectual')).toBe(false);
+    expect([...view.heard].sort()).toEqual(['radio', 'teach']);
+  });
+
+  it('counts a prompt in 2 groups under its first group only', () => {
+    const i = input();
+    i.placements = i.placements.map((p) =>
+      p.promptId === 'penn-intellectual' ? { ...p, secondGroupId: 'why' } : p,
+    );
+    const view = buildSchoolView(buildGrid(i), 'penn', stories);
+    expect(view.essayCount).toBe(3);
+    expect(view.columnIds.has('intellectual')).toBe(true);
+    expect(view.columnIds.has('why')).toBe(false);
+  });
+});

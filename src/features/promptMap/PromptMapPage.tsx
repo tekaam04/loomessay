@@ -2,16 +2,23 @@
 // Step 3: Prompt groups (BUILD_GUIDE section 11, route /setup/prompt-groups).
 // Header with the live count pill and the By essay / By school toggle (the
 // view lives in ?view=school, so switching never reloads). The bottom bar says
-// how many prompts are not grouped or in 2 groups; "Continue to stories" turns
-// on only when every prompt is in exactly one group. Every change saves to
-// Supabase through the student store.
-import { useEffect } from 'react';
+// "37 prompts → 6 essays" plus how many are not grouped or in 2 groups.
+// "Continue to stories" turns on once one prompt is in a group; with prompts
+// still open it asks first (section 11, "Leaving with prompts not grouped").
+// Every change saves to Supabase through the student store.
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Page, SegmentedToggle, StatusChip } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
 import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
-import { statusText } from '@/lib/promptGroups';
+import {
+  canContinueFromPromptGroups,
+  hasOpenPrompts,
+  openPromptLines,
+  promptGroupsStatus,
+} from '@/lib/openItems';
+import { ContinueDialog } from './ContinueDialog';
 import { ByEssayView } from './ByEssayView';
 import { BySchoolView } from './BySchoolView';
 import { usePromptGroups } from './usePromptGroups';
@@ -49,7 +56,14 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
   const view: View = params.get('view') === 'school' ? 'school' : 'essay';
   const highlightId = params.get('highlight');
   const data = usePromptGroups();
-  const { status, schools, placements } = data;
+  const { open, schools, placements } = data;
+  const [confirming, setConfirming] = useState(false);
+
+  const goOn = () => {
+    setConfirming(false);
+    reachSetupStep(4);
+    navigate('/setup/stories-by-school');
+  };
 
   useEffect(() => {
     if (ready) void ensureGroups();
@@ -102,14 +116,11 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
       bottomBar={
         <StepBar
           mode={mode}
-          status={ready ? statusText(status) : undefined}
+          status={ready ? promptGroupsStatus(open) : undefined}
           action={{
             label: 'Continue to stories',
-            disabled: !status.ready,
-            onClick: () => {
-              reachSetupStep(4);
-              navigate('/setup/stories-by-school');
-            },
+            disabled: !ready || !canContinueFromPromptGroups(open),
+            onClick: () => (hasOpenPrompts(open) ? setConfirming(true) : goOn()),
           }}
         />
       }
@@ -129,6 +140,12 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
           onOpenPrompt={(promptId) => setParams({ highlight: promptId }, { replace: false })}
         />
       )}
+      <ContinueDialog
+        open={confirming}
+        lines={openPromptLines(open)}
+        onContinue={goOn}
+        onClose={() => setConfirming(false)}
+      />
     </Page>
   );
 }

@@ -8,9 +8,7 @@ import {
   moveToast,
   newGroupName,
   nextGroupColor,
-  placementStatus,
   presortChanges,
-  statusText,
   type PlacementLike,
 } from './promptGroups';
 
@@ -36,31 +34,6 @@ describe('applyMove', () => {
     expect(two).toEqual(pl('a', 'g1', 'g2'));
     expect(applyMove(two, { kind: 'group', groupId: 'g2' })).toEqual(pl('a', 'g2'));
     expect(applyMove(pl('a'), { kind: 'two', groupIds: ['g1', 'g1'] })).toEqual(pl('a', 'g1'));
-  });
-});
-
-describe('placementStatus and statusText', () => {
-  it('counts prompts not grouped first', () => {
-    const s = placementStatus([pl('a'), pl('b'), pl('c', 'g1')]);
-    expect(s).toMatchObject({ ungrouped: 2, ready: false });
-    expect(statusText(s)).toBe('2 prompts not grouped');
-    expect(statusText(placementStatus([pl('a'), pl('b', 'g1')]))).toBe('1 prompt not grouped');
-  });
-
-  it('blocks Continue while a prompt is in 2 groups', () => {
-    const s = placementStatus([pl('a', 'g1', 'g2'), pl('b', 'g1')]);
-    expect(s.ready).toBe(false);
-    expect(statusText(s)).toBe('1 prompt is in 2 groups');
-  });
-
-  it('turns on when every prompt is in exactly one group', () => {
-    const s = placementStatus([pl('a', 'g1'), pl('b', 'g1'), pl('c', 'g2')]);
-    expect(s).toMatchObject({ ready: true, essays: 2 });
-    expect(statusText(s)).toBe('3 prompts → 2 essays');
-  });
-
-  it('is not ready with no prompts', () => {
-    expect(placementStatus([]).ready).toBe(false);
   });
 });
 

@@ -9,7 +9,7 @@ import {
   type CatalogSchool,
   type Placement,
 } from '@/app/studentStore';
-import { placementStatus, type PlacementStatus } from '@/lib/promptGroups';
+import { promptOpenItems, type PromptOpenItems } from '@/lib/openItems';
 import type { EssayGroup } from '@/lib/types';
 import type { CardPrompt } from './PromptCard';
 
@@ -19,7 +19,8 @@ export interface PromptGroupsData {
   /** Placements of prompts on the list, in school deadline order. */
   placements: Placement[];
   cards: Map<string, CardPrompt>;
-  status: PlacementStatus;
+  /** Not grouped / in 2 groups counts (lib/openItems). */
+  open: PromptOpenItems;
 }
 
 export function usePromptGroups(): PromptGroupsData {
@@ -53,6 +54,6 @@ export function usePromptGroups(): PromptGroupsData {
       });
     }
     const groups = [...storeGroups].sort((a, b) => a.position - b.position);
-    return { schools, groups, placements, cards, status: placementStatus(placements) };
+    return { schools, groups, placements, cards, open: promptOpenItems(placements) };
   }, [catalog, list, prompts, allPlacements, storeGroups]);
 }
