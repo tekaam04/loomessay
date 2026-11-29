@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/app/AppRoutes';
 import { useUserStore } from '@/app/userStore';
+import { seedStudentStore } from '@/test/studentFixture';
 import { demoProfile } from '@/lib/mock';
 import { reachedAfter } from '@/lib/profileQuestions';
 import type { Profile } from '@/lib/types';
@@ -52,6 +53,7 @@ function start(path: string, profile: Profile, aboutStep = 1) {
     setupDone: false,
     saveAbout,
   });
+  seedStudentStore();
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />

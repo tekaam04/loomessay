@@ -17,6 +17,7 @@ import {
   demoOverrides,
   demoPlacements,
   demoProfile,
+  demoSchoolIds,
   demoStories,
   demoStudentSchools,
 } from '../../src/lib/mock/demo';
@@ -102,6 +103,8 @@ lines.push(
 lines.push(
   `  insert into public.prompt_placements (user_id, prompt_id, group_id, second_group_id) values\n` +
     demoPlacements
+      // Only the demo student's 18 schools (the other seed schools are for search).
+      .filter((pl) => demoSchoolIds.includes(pl.promptId.replace(/-\d+$/, '')))
       .map(
         (pl) =>
           `    (uid, ${pid(pl.promptId)}, ${pl.groupId ? uidKey('group', pl.groupId) : 'null'}, ${

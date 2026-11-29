@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoProfile } from '@/lib/mock';
 import { AppRoutes } from './AppRoutes';
 import { useUserStore, type GuardState } from './userStore';
+import { seedStudentStore } from '@/test/studentFixture';
 
 const done: GuardState = { signedIn: true, onboardingDone: true, setupStep: 4, setupDone: true };
 
@@ -35,6 +36,7 @@ function renderAt(path: string, user: GuardState) {
     userId: user.signedIn ? demoProfile.id : null,
     profile: user.signedIn ? demoProfile : null,
   });
+  seedStudentStore();
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />

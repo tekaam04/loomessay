@@ -76,7 +76,7 @@ export const initialUserState: UserState = {
 const signedOutState: UserState = { ...initialUserState, authReady: true };
 
 /** Saves in the background; on failure shows "Couldn't save" with Retry. */
-function persist(what: string, run: () => PromiseLike<{ error: unknown }>) {
+export function persist(what: string, run: () => PromiseLike<{ error: unknown }>) {
   void Promise.resolve(run()).then(({ error }) => {
     if (!error) return;
     console.error(`Saving ${what} failed`, error);
