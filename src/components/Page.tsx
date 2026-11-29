@@ -45,6 +45,7 @@ export function Page({
   heading = title,
   subtitle,
   actions,
+  back,
   children,
   bottomBar,
   className,
@@ -55,6 +56,8 @@ export function Page({
   heading?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** A link above the title ("← All essays"). */
+  back?: ReactNode;
   children?: ReactNode;
   bottomBar?: ReactNode;
   className?: string;
@@ -63,6 +66,7 @@ export function Page({
   return (
     <div className="flex min-h-full flex-col">
       <div className={cn('w-full flex-1 px-10 pt-8 pb-12', className)}>
+        {back && <div className="mb-6">{back}</div>}
         <header className="mb-6 flex flex-wrap items-center gap-4">
           <div className="flex flex-col gap-2.5">
             <h1 className="font-serif text-title font-semibold">{heading}</h1>

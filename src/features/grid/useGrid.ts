@@ -22,7 +22,7 @@ export function useGrid() {
   );
   const schools = useMemo(() => listSchools(s), [s.catalog, s.list]); // eslint-disable-line react-hooks/exhaustive-deps
   const grid = useMemo(
-    () => buildGrid(gridInputOf({ ...s, loadedFor: null, loadError: false })),
+    () => buildGrid(gridInputOf(s)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [s.catalog, s.list, s.groups, s.prompts, s.placements, s.mainEssay, s.groupStory, s.overrides],
   );
