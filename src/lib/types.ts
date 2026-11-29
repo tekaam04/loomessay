@@ -45,6 +45,10 @@ export interface SchoolPrompt {
   wordLimit: number;
   /** null = seed prompt; a user id = a student added it ("+ Add essay"). */
   addedBy: string | null;
+  /** The official page the seed prompt was checked against; null for student-added prompts. */
+  sourceUrl: string | null;
+  /** Date (YYYY-MM-DD) the text and word limit were confirmed on sourceUrl; null = couldn't verify. */
+  verifiedOn: string | null;
   /** Hand label for testing the pre-sort rule. Not part of the database. */
   expectedGroup: GroupColorKey;
 }

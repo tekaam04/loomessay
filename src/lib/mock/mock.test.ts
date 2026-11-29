@@ -23,11 +23,30 @@ import {
 } from '.';
 import { versionTabs } from '@/lib/essays';
 import { commonAppPrompts } from '@/lib/commonApp';
+import { VERIFIED_ON } from './promptSeed';
 
 describe('demo mock data', () => {
-  it('has 18 schools and 37 prompts', () => {
+  it('has 18 schools and 71 prompts', () => {
     expect(studentSchools()).toHaveLength(18);
-    expect(studentPrompts()).toHaveLength(37);
+    expect(studentPrompts()).toHaveLength(71);
+  });
+
+  it('every seed prompt names its official source and when it was checked', () => {
+    for (const p of schoolPrompts) {
+      expect(p.sourceUrl, p.id).toMatch(/^https:\/\//);
+      expect([VERIFIED_ON, null], p.id).toContain(p.verifiedOn);
+    }
+    // Schools that do not publish these prompts; check them by hand.
+    expect(schoolPrompts.filter((p) => p.verifiedOn === null).map((p) => p.id)).toEqual([
+      'emory-1',
+      'usc-1',
+      'usc-2',
+      'usc-3',
+      'uva-1',
+      'bu-1',
+      'tulane-1',
+      'lehigh-1',
+    ]);
   });
 
   it('seeds at least 40 schools with unique ids', () => {
@@ -90,8 +109,8 @@ describe('main essay', () => {
     expect(commonAppSchools()).toHaveLength(17);
     expect(mainEssaySchools()).toHaveLength(16);
     expect(notReadingMainEssay().map((x) => `${x.school.shortName} (${x.reason})`)).toEqual([
-      'Bates (taken out)',
       'MIT (own application)',
+      'Bates (taken out)',
     ]);
   });
 
@@ -135,8 +154,8 @@ describe('demo grid', () => {
   });
 
   it('opens School view on the school that reads the most essays', () => {
-    // Rice reads 4 (main essay + 3 groups); MIT and Brown also read 4, but Rice is due first.
-    expect(defaultSchoolViewId()).toBe('rice');
+    // Columbia has 7 essays (main essay + 6 groups, one of them Short answers); no other school has more than 5.
+    expect(defaultSchoolViewId()).toBe('columbia');
   });
 
   it('builds version tabs: base, one per limit, and own-story drafts', () => {

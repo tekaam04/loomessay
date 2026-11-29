@@ -50,14 +50,24 @@ schoolsSql +=
   '  city = excluded.city, state = excluded.state, application = excluded.application,\n' +
   '  deadline_at = excluded.deadline_at;\n\n';
 // Seed prompts only (added_by is null); prompts students add are never seeded.
+const seedPrompts = schoolPrompts.filter((p) => p.addedBy === null);
 schoolsSql +=
-  'insert into public.school_prompts (id, school_id, text, word_limit, added_by) values\n';
-schoolsSql += schoolPrompts
-  .filter((p) => p.addedBy === null)
-  .map((p) => `  (${pid(p.id)}, ${sid(p.schoolId)}, ${q(p.text)}, ${p.wordLimit}, null)`)
+  'insert into public.school_prompts (id, school_id, text, word_limit, added_by, source_url, verified_on) values\n';
+schoolsSql += seedPrompts
+  .map(
+    (p) =>
+      `  (${pid(p.id)}, ${sid(p.schoolId)}, ${q(p.text)}, ${p.wordLimit}, null, ${q(p.sourceUrl)}, ${
+        p.verifiedOn ? `${q(p.verifiedOn)}::date` : 'null'
+      })`,
+  )
   .join(',\n');
 schoolsSql +=
-  '\non conflict (id) do update set school_id = excluded.school_id, text = excluded.text, word_limit = excluded.word_limit;\n';
+  '\non conflict (id) do update set school_id = excluded.school_id, text = excluded.text, word_limit = excluded.word_limit,\n' +
+  '  source_url = excluded.source_url, verified_on = excluded.verified_on;\n\n';
+// Seed prompts a school no longer asks: drop them (and any student's placement of them).
+const keep = `(${seedPrompts.map((p) => pid(p.id)).join(', ')})`;
+schoolsSql += `delete from public.prompt_placements where prompt_id in (\n  select id from public.school_prompts where added_by is null and id not in ${keep});\n`;
+schoolsSql += `delete from public.school_prompts where added_by is null and id not in ${keep};\n`;
 
 // ---------- 02_demo_student.sql ----------
 const p = demoProfile;

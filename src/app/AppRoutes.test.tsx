@@ -189,8 +189,8 @@ describe('setup flow', () => {
     await user.click(screen.getByRole('button', { name: 'Continue to stories' }));
     await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school'));
     await user.click(screen.getByRole('button', { name: 'See it as a school' }));
-    await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school?view=rice'));
-    expect(screen.getByRole('heading', { name: 'Rice reads 4 essays' })).toBeInTheDocument();
+    await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school?view=columbia'));
+    expect(screen.getByRole('heading', { name: 'Columbia reads 6 essays' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Finish setup' }));
     await waitFor(() => expect(currentPath()).toBe('/home'));
     expect(useUserStore.getState().setupDone).toBe(true);
