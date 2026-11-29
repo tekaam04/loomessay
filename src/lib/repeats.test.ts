@@ -88,16 +88,57 @@ describe('buildGrid: columns and cells', () => {
     expect(g.cells.duke!.why).toMatchObject({ kind: 'story', storyId: null });
   });
 
-  it('counts a prompt in 2 groups for both groups', () => {
+  it('counts a prompt in 2 groups in its first group only', () => {
     const input = demo();
     input.placements = input.placements.map((p) =>
       p.promptId === 'bates-why' ? { ...p, secondGroupId: 'community' } : p,
     );
-    expect(buildGrid(input).cells.bates!.community).toMatchObject({ kind: 'story' });
+    const g = buildGrid(input);
+    expect(g.cells.bates!.why).toMatchObject({ kind: 'story' });
+    expect(g.cells.bates!.community).toEqual({ kind: 'none' });
+  });
+
+  it('leaves an ungrouped prompt out: no cell, and no column for a group left empty', () => {
+    const input = demo();
+    // Penn's Intellectual prompt and MIT's are both still in Not grouped.
+    input.placements = input.placements.map((p) =>
+      p.promptId === 'penn-intellectual' || p.promptId === 'mit-intellectual'
+        ? { ...p, groupId: null, secondGroupId: null }
+        : p,
+    );
+    const g = buildGrid(input);
+    expect(g.columns.map((c) => c.id)).toEqual([MAIN, 'why', 'community', 'short']);
+    expect(g.cells.penn!.intellectual).toBeUndefined();
+    expect(columnsForSchool(g, 'penn').map((c) => c.id)).toEqual([MAIN, 'community']);
+  });
+
+  it('gives a new group no column until a prompt is in it', () => {
+    const g = buildGrid(demo({ groups: [...demo().groups, group('new', 4)] }));
+    expect(g.columns.map((c) => c.id)).not.toContain('new');
   });
 });
 
 describe('same story twice', () => {
+  it("ignores a prompt's second group and ungrouped prompts", () => {
+    // Penn: Community and Intellectual both get the teach story...
+    const both = demo({ groupStory: { why: 'water', community: 'teach', intellectual: 'teach' } });
+    expect(buildGrid(both).repeatSchoolIds.has('penn')).toBe(true);
+    // ...but with Penn's Intellectual prompt ungrouped, Penn hears it once.
+    const ungrouped = {
+      ...both,
+      placements: both.placements.map((p) =>
+        p.promptId === 'penn-intellectual' ? { ...p, groupId: null } : p,
+      ),
+    };
+    expect(buildGrid(ungrouped).repeatSchoolIds.has('penn')).toBe(false);
+    // Duke's Why us? prompt also sits in Community as its second group: not a repeat.
+    const second = demo({ groupStory: { why: 'teach', community: 'teach', intellectual: 'x' } });
+    second.placements = second.placements
+      .filter((p) => p.promptId !== 'duke-community')
+      .map((p) => (p.promptId === 'duke-why' ? { ...p, secondGroupId: 'community' } : p));
+    expect(buildGrid(second).repeatSchoolIds.has('duke')).toBe(false);
+  });
+
   it('none in the demo', () => {
     const grid = buildGrid(demo());
     expect(grid.repeats).toEqual([]);

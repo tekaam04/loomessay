@@ -69,7 +69,11 @@ export interface GridData {
   repeatSchoolIds: Set<string>;
 }
 
-/** Group id -> the school ids with a prompt placed in it (either of its two groups). */
+/**
+ * Group id -> the school ids with a prompt placed in it. A prompt in 2 groups
+ * counts in its first group (group_id) only; an ungrouped prompt is left out
+ * (BUILD_GUIDE section 11, "Leaving with prompts not grouped").
+ */
 export function schoolsByGroup(input: Pick<GridInput, 'prompts' | 'placements'>) {
   const schoolOf = new Map(input.prompts.map((p) => [p.id, p.schoolId]));
   const out = new Map<string, Set<string>>();
@@ -81,14 +85,16 @@ export function schoolsByGroup(input: Pick<GridInput, 'prompts' | 'placements'>)
   for (const pl of input.placements) {
     const schoolId = schoolOf.get(pl.promptId);
     add(pl.groupId, schoolId);
-    add(pl.secondGroupId, schoolId);
   }
   return out;
 }
 
 export function buildGrid(input: GridInput): GridData {
-  const groups = [...input.groups].sort((a, b) => a.position - b.position);
   const bySchool = schoolsByGroup(input);
+  // A group with no prompts yet gets no column.
+  const groups = [...input.groups]
+    .filter((g) => bySchool.has(g.id))
+    .sort((a, b) => a.position - b.position);
   const overrideOf = new Map(input.overrides.map((o) => [`${o.groupId}:${o.schoolId}`, o.storyId]));
   const mainStory = input.mainEssay?.storyId ?? null;
 

@@ -1,6 +1,16 @@
 // Written with Claude Code
 import { describe, expect, it } from 'vitest';
-import { hasOpenItems, openItems, openItemsLines, openItemsStatus } from './openItems';
+import {
+  canContinueFromPromptGroups,
+  hasOpenItems,
+  hasOpenPrompts,
+  openItems,
+  openItemsLines,
+  openItemsStatus,
+  openPromptLines,
+  promptGroupsStatus,
+  promptOpenItems,
+} from './openItems';
 import { buildGrid, type GridInput } from './repeats';
 import type { EssayGroup } from './types';
 
@@ -117,5 +127,68 @@ describe('openItems', () => {
     expect(hasOpenItems(o)).toBe(false);
     expect(openItemsStatus(o)).toBe('All essays have a story');
     expect(openItemsLines(o, name)).toEqual([]);
+  });
+});
+
+describe('prompt groups open items', () => {
+  const pl = (
+    promptId: string,
+    groupId: string | null = null,
+    secondGroupId: string | null = null,
+  ) => ({
+    promptId,
+    groupId,
+    secondGroupId,
+  });
+
+  it('counts prompts not grouped and in 2 groups; a prompt in 2 groups counts once', () => {
+    const o = promptOpenItems([
+      pl('a', 'g1'),
+      pl('b', 'g1', 'g2'),
+      pl('c', 'g3'),
+      pl('d'),
+      pl('e'),
+    ]);
+    expect(o).toEqual({ total: 5, notGrouped: 2, inTwoGroups: 1, grouped: 3, essays: 2 });
+  });
+
+  it('lets the student continue once one prompt is in a group', () => {
+    expect(canContinueFromPromptGroups(promptOpenItems([pl('a'), pl('b')]))).toBe(false);
+    expect(canContinueFromPromptGroups(promptOpenItems([pl('a', 'g1'), pl('b')]))).toBe(true);
+    expect(canContinueFromPromptGroups(promptOpenItems([]))).toBe(false);
+  });
+
+  it('bottom bar: essays plus what is still open', () => {
+    expect(promptGroupsStatus(promptOpenItems([pl('a'), pl('b')]))).toBe(
+      'Group a prompt to continue',
+    );
+    expect(promptGroupsStatus(promptOpenItems([pl('a', 'g1'), pl('b', 'g2')]))).toBe(
+      '2 prompts → 2 essays',
+    );
+    const open = promptOpenItems([
+      pl('a', 'g1'),
+      pl('b', 'g1', 'g2'),
+      ...['c', 'd', 'e', 'f', 'g'].map((id) => pl(id)),
+    ]);
+    expect(promptGroupsStatus(open)).toBe('7 prompts → 1 essay, 5 not grouped, 1 in 2 groups');
+    expect(promptGroupsStatus(promptOpenItems([]))).toBe('No prompts yet');
+  });
+
+  it('Continue dialog: at most two lines, only what is open', () => {
+    const open = promptOpenItems([
+      pl('a', 'g1', 'g2'),
+      ...['c', 'd', 'e', 'f', 'g'].map((id) => pl(id)),
+    ]);
+    expect(hasOpenPrompts(open)).toBe(true);
+    expect(openPromptLines(open)).toEqual([
+      "5 prompts aren't in a group yet.",
+      '1 prompt is in 2 groups.',
+    ]);
+    expect(openPromptLines(promptOpenItems([pl('a'), pl('b', 'g1')]))).toEqual([
+      "1 prompt isn't in a group yet.",
+    ]);
+    const done = promptOpenItems([pl('a', 'g1')]);
+    expect(hasOpenPrompts(done)).toBe(false);
+    expect(openPromptLines(done)).toEqual([]);
   });
 });

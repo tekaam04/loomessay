@@ -1,12 +1,12 @@
 // Written with Claude Code
 // Prompt groups page: the ⋮ menu moves cards (with Undo), Pre-sort fills the
-// boxes, a card in 2 groups blocks Continue, "+ Add MIT's own essay" puts a new
+// boxes, Continue asks first while prompts are open, "+ Add MIT's own essay" puts a new
 // MIT card in Not grouped, and a student with no groups gets the six boxes.
 // Every change is written to the Supabase stand-in. (Dragging is checked in the
 // browser; jsdom has no layout for dnd-kit.)
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/app/AppRoutes';
 import { useStudentStore } from '@/app/studentStore';
@@ -43,6 +43,12 @@ vi.mock('@/lib/supabase', () => {
 });
 vi.mock('@/lib/data', () => ({ fetchHelloRow: async () => null }));
 
+function PathSpy() {
+  const loc = useLocation();
+  return <output data-testid="path">{loc.pathname}</output>;
+}
+const currentPath = () => screen.getByTestId('path').textContent;
+
 function start(path = '/setup/prompt-groups', { fresh = false } = {}) {
   writes.length = 0;
   useUserStore.setState({
@@ -60,6 +66,7 @@ function start(path = '/setup/prompt-groups', { fresh = false } = {}) {
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
       <ToastViewport />
+      <PathSpy />
     </MemoryRouter>,
   );
 }
@@ -127,22 +134,22 @@ describe('Prompt groups', () => {
         .placements.map((p) => ({ ...p, groupId: null, secondGroupId: null })),
     });
     const before = useStudentStore.getState().placements.length;
-    expect(await screen.findByText(/\d+ prompts not grouped/)).toBeInTheDocument();
+    expect(await screen.findByText('Group a prompt to continue')).toBeInTheDocument();
+    expect(continueButton()).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Pre-sort for me' }));
+    expect(continueButton()).toBeEnabled();
     const left = useStudentStore.getState().placements.filter((p) => !p.groupId).length;
     expect(left).toBeLessThan(before / 5);
     expect(writes.some((w) => w.table === 'prompt_placements' && w.op === 'upsert')).toBe(true);
   });
 
-  it('a card in 2 groups blocks Continue until it is placed', async () => {
+  it('a card in 2 groups keeps its tag; moving it fully into one box clears the second', async () => {
     const user = userEvent.setup();
     start();
     setPlacement('penn-1', 'g-why', 'g-community');
-    expect(await screen.findByText('1 prompt is in 2 groups')).toBeInTheDocument();
-    expect(continueButton()).toBeDisabled();
+    expect(await screen.findByText(/, 1 in 2 groups$/)).toBeInTheDocument();
     expect(screen.getAllByText('In 2 groups')).toHaveLength(2);
 
-    // Moving it fully into one box clears the second group.
     const [card] = screen.getAllByRole('button', { name: /^Penn, .*\(in 2 groups\)/ });
     await user.click(within(card!).getByRole('button', { name: 'Move Penn prompt' }));
     const menu = screen.getByRole('menu');
@@ -152,8 +159,42 @@ describe('Prompt groups', () => {
     );
     await user.click(within(menu).getByRole('menuitemcheckbox', { name: 'Community' }));
     expect(placementOf('penn-1')).toMatchObject({ groupId: 'g-community', secondGroupId: null });
+    expect(screen.getByText(/^\d+ prompts → \d+ essays$/)).toBeInTheDocument();
+  });
+
+  it('continues with prompts still open after the dialog; Keep going stays on the map', async () => {
+    const user = userEvent.setup();
+    start();
+    const st = useStudentStore.getState();
+    const onList = new Set(st.list.map((l) => l.schoolId));
+    const ids = st.prompts.filter((p) => onList.has(p.schoolId)).map((p) => p.id);
+    for (const id of ids.slice(0, 5)) setPlacement(id, null);
+    setPlacement(ids[5]!, 'g-why', 'g-community');
+    expect(await screen.findByText(/, 5 not grouped, 1 in 2 groups$/)).toBeInTheDocument();
     expect(continueButton()).toBeEnabled();
-    expect(screen.getByText(/prompts → \d+ essays/)).toBeInTheDocument();
+
+    await user.click(continueButton());
+    let dialog = screen.getByRole('dialog', { name: 'Continue to stories?' });
+    expect(within(dialog).getByText("5 prompts aren't in a group yet.")).toBeInTheDocument();
+    expect(within(dialog).getByText('1 prompt is in 2 groups.')).toBeInTheDocument();
+    expect(within(dialog).getByText('You can fix these later in Edit setup.')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Keep going' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(currentPath()).toBe('/setup/prompt-groups');
+
+    await user.click(continueButton());
+    dialog = screen.getByRole('dialog', { name: 'Continue to stories?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Continue' }));
+    expect(currentPath()).toBe('/setup/stories-by-school');
+    expect(useUserStore.getState().setupStep).toBe(4);
+  });
+
+  it('continues at once when nothing is open', async () => {
+    const user = userEvent.setup();
+    start();
+    await user.click(await screen.findByRole('button', { name: 'Continue to stories' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(currentPath()).toBe('/setup/stories-by-school');
   });
 
   it('"+ Add MIT\'s own essay" in By school puts a new MIT card in Not grouped', async () => {

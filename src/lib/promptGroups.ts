@@ -51,39 +51,6 @@ export const isInGroup = (pl: PlacementLike, groupId: string) =>
 export const groupsOf = (pl: PlacementLike) =>
   [pl.groupId, pl.secondGroupId].filter((g): g is string => !!g);
 
-export interface PlacementStatus {
-  total: number;
-  ungrouped: number;
-  inTwo: number;
-  /** Groups holding at least one prompt: the "6 essays". */
-  essays: number;
-  /** Every prompt is in exactly one group. */
-  ready: boolean;
-}
-
-export function placementStatus(placements: PlacementLike[]): PlacementStatus {
-  const ungrouped = placements.filter((p) => !p.groupId).length;
-  const inTwo = placements.filter((p) => p.groupId && p.secondGroupId).length;
-  const used = new Set(placements.flatMap(groupsOf));
-  return {
-    total: placements.length,
-    ungrouped,
-    inTwo,
-    essays: used.size,
-    ready: placements.length > 0 && ungrouped === 0 && inTwo === 0,
-  };
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/** Bottom bar text next to "Continue to stories". */
-export function statusText(s: PlacementStatus): string {
-  if (s.total === 0) return 'No prompts yet';
-  if (s.ungrouped > 0) return `${plural(s.ungrouped, 'prompt', 'prompts')} not grouped`;
-  if (s.inTwo > 0) return `${plural(s.inTwo, 'prompt is', 'prompts are')} in 2 groups`;
-  return `${plural(s.total, 'prompt', 'prompts')} → ${plural(s.essays, 'essay', 'essays')}`;
-}
-
 /** Ends a sentence without doubling a group name's own "?" or "!". */
 const sentence = (s: string) => (/[.?!]$/.test(s) ? s : `${s}.`);
 
