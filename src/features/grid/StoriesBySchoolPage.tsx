@@ -24,10 +24,11 @@ import { StepBar } from '@/app/StepBar';
 import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
 import { cn } from '@/lib/cn';
-import { gridStatus, schoolReadingMost } from '@/lib/repeats';
+import { hasOpenItems, openItems, openItemsLines, openItemsStatus } from '@/lib/openItems';
 import { buildSchoolView } from '@/lib/schoolView';
 import type { Story } from '@/lib/types';
 import { StoriesGrid } from './StoriesGrid';
+import { FinishSetupDialog } from './FinishSetupDialog';
 import { SchoolViewCard } from './SchoolViewCard';
 import { StoriesList } from './StoriesList';
 import { gridPath, schoolViewHref, type GridMode } from './paths';
@@ -102,42 +103,32 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
     if (storyId && column?.needsStory) setColumnStory(column.id, storyId);
   };
 
-  const status = gridStatus(grid);
-  const nothingPlaced = status === 'Drag a story onto an essay';
-  const seeSchool = schoolReadingMost(
-    grid,
-    schools.map((s) => s.id),
-  );
+  // Finishing setup (section 12): open items are reported, never required.
+  const open = openItems(grid);
+  const status = openItemsStatus(open);
+  const [confirming, setConfirming] = useState(false);
+  const finish = () => {
+    finishSetup();
+    navigate('/home');
+  };
+  const shortName = (id: string) => schools.find((s) => s.id === id)?.shortName ?? 'One school';
 
-  let bottomBar;
-  if (mode === 'daily') {
-    bottomBar = status ? <BottomBar status={status} /> : null;
-  } else if (focus) {
-    bottomBar = (
-      <StepBar
-        mode={mode}
-        action={{
-          label: 'Finish setup',
-          onClick: () => {
-            finishSetup();
-            navigate('/home');
-          },
-        }}
-      />
-    );
-  } else {
-    bottomBar = (
+  const bottomBar =
+    mode === 'daily' ? (
+      <BottomBar status={status} statusLeft />
+    ) : (
       <StepBar
         mode={mode}
         status={status}
+        statusLeft
         action={{
-          label: 'See it as a school',
-          disabled: !seeSchool || nothingPlaced || grid.repeats.length > 0,
-          onClick: () => seeSchool && navigate(schoolViewHref(mode, seeSchool)),
+          label: 'Finish setup',
+          disabled: !open.hasAnyStory,
+          disabledNote: 'Place a story to finish',
+          onClick: () => (hasOpenItems(open) ? setConfirming(true) : finish()),
         }}
       />
     );
-  }
 
   const base = focus ? `School view: ${focus.shortName}` : 'Stories by school';
   return (
@@ -211,6 +202,12 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
               ) : null}
             </DragOverlay>
           </DndContext>
+          <FinishSetupDialog
+            open={confirming}
+            lines={openItemsLines(open, shortName)}
+            onFinish={finish}
+            onClose={() => setConfirming(false)}
+          />
         </>
       )}
     </Page>

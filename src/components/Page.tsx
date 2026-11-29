@@ -6,12 +6,30 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { useDocumentTitle } from './useDocumentTitle';
 
-/** Sticks to the bottom of the window inside the scrolling page area. */
-export function BottomBar({ children, status }: { children?: ReactNode; status?: ReactNode }) {
+/**
+ * Sticks to the bottom of the window inside the scrolling page area. The
+ * status sits next to the buttons, or at the far left with `statusLeft`.
+ */
+export function BottomBar({
+  children,
+  status,
+  statusLeft = false,
+}: {
+  children?: ReactNode;
+  status?: ReactNode;
+  statusLeft?: boolean;
+}) {
   return (
     <div className="sticky bottom-0 z-20 mt-auto border-t border-border bg-white shadow-[0_-4px_16px_rgb(43_36_31/0.08)]">
       <div className="flex min-h-20 items-center justify-end gap-4 px-10 py-4">
-        {status && <div className="text-16 text-muted-strong">{status}</div>}
+        {status && (
+          <div
+            className={cn('text-16 text-muted-strong', statusLeft && 'mr-auto')}
+            aria-live="polite"
+          >
+            {status}
+          </div>
+        )}
         {children}
       </div>
     </div>

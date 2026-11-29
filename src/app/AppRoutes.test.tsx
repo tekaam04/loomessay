@@ -5,6 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { demoProfile } from '@/lib/mock';
 import { AppRoutes } from './AppRoutes';
+import { useStudentStore } from './studentStore';
 import { useUserStore, type GuardState } from './userStore';
 import { seedStudentStore } from '@/test/studentFixture';
 
@@ -208,12 +209,43 @@ describe('setup flow', () => {
     renderAt('/setup/prompt-groups', useUserStore.getState());
     await user.click(screen.getByRole('button', { name: 'Continue to stories' }));
     await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school'));
-    await user.click(screen.getByRole('button', { name: 'See it as a school' }));
+    // School view is still there from the View as chips, but nobody is sent to it.
+    await user.click(screen.getByRole('button', { name: 'Columbia' }));
     await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school?view=columbia'));
     expect(screen.getByRole('heading', { name: 'Columbia reads 6 essays' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'All' }));
+
+    // The demo grid still has open items (Why us? has no story), so a dialog asks first.
+    expect(screen.getByText(/essays? needs? a story/)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Finish setup' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Finish setup?' });
+    expect(within(dialog).getByText(/still needs? a story\./)).toBeInTheDocument();
+    expect(
+      within(dialog).getByText('You can fix these later in Stories by school.'),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Keep going' }));
+    expect(currentPath()).toBe('/setup/stories-by-school');
+    expect(useUserStore.getState().setupDone).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Finish setup' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Finish setup' }),
+    );
     await waitFor(() => expect(currentPath()).toBe('/home'));
     expect(useUserStore.getState().setupDone).toBe(true);
+  });
+
+  it('Finish setup stays off until a story is on the grid', async () => {
+    renderAt('/setup/stories-by-school', { ...done, setupDone: false, setupStep: 4 });
+    useStudentStore.setState({ mainEssay: null, groupStory: {}, overrides: [] });
+    const button = await screen.findByRole('button', { name: 'Finish setup' });
+    await waitFor(() => expect(button).toBeDisabled());
+    expect(screen.getByText('Place a story to finish')).toBeInTheDocument();
+    useStudentStore.setState({
+      mainEssay: { commonAppPrompt: 5, wordLimit: 650, storyId: 's-radio' },
+    });
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.queryByText('Place a story to finish')).not.toBeInTheDocument();
   });
 
   it('Continue stays disabled on screen 1 until both names are filled', async () => {

@@ -177,28 +177,6 @@ export const columnsForSchool = (grid: GridData, schoolId: string) =>
     return k === 'story' || k === 'short';
   });
 
-/** The school that reads the most essays (ties: first in row order). For "See it as a school". */
-export function schoolReadingMost(grid: GridData, schoolIds: string[]): string | null {
-  let best: string | null = null;
-  let most = -1;
-  for (const id of schoolIds) {
-    const n = columnsForSchool(grid, id).filter((c) => c.needsStory).length;
-    if (n > most) {
-      most = n;
-      best = id;
-    }
-  }
-  return best;
-}
-
-/** Bottom bar: "1 school hears a story twice", "Drag a story onto an essay", or nothing. */
-export function gridStatus(grid: GridData): string | null {
-  const n = grid.repeatSchoolIds.size;
-  if (n > 0) return `${n} ${n === 1 ? 'school hears' : 'schools hear'} a story twice`;
-  const anyStory = grid.columns.some((c) => c.needsStory && c.storyId);
-  return anyStory ? null : 'Drag a story onto an essay';
-}
-
 /** "Fixed. Penn now hears two different stories." for the first school a change fixed. */
 export function fixedMessage(
   before: GridData,

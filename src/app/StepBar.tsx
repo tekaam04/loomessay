@@ -12,19 +12,32 @@ export type StepMode = 'setup' | 'edit';
 export function StepBar({
   mode,
   status,
+  statusLeft,
   action,
 }: {
   mode: StepMode;
   status?: ReactNode;
-  action: { label: string; onClick: () => void; disabled?: boolean };
+  statusLeft?: boolean;
+  action: {
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+    /** Shown beside the button while it is disabled ("Place a story to finish"). */
+    disabledNote?: string;
+  };
 }) {
   const navigate = useNavigate();
   return (
-    <BottomBar status={status}>
+    <BottomBar status={status} statusLeft={statusLeft}>
       {mode === 'setup' ? (
-        <Button onClick={action.onClick} disabled={action.disabled}>
-          {action.label}
-        </Button>
+        <>
+          {action.disabled && action.disabledNote && (
+            <span className="text-14 text-muted">{action.disabledNote}</span>
+          )}
+          <Button onClick={action.onClick} disabled={action.disabled}>
+            {action.label}
+          </Button>
+        </>
       ) : (
         <Button onClick={() => navigate('/home')}>Done</Button>
       )}
