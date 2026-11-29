@@ -23,9 +23,12 @@ import { BottomBar, Page, StoryPicture, TextLink } from '@/components';
 import { StepBar } from '@/app/StepBar';
 import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
+import { cn } from '@/lib/cn';
 import { gridStatus, schoolReadingMost } from '@/lib/repeats';
+import { buildSchoolView } from '@/lib/schoolView';
 import type { Story } from '@/lib/types';
 import { StoriesGrid } from './StoriesGrid';
+import { SchoolViewCard } from './SchoolViewCard';
 import { StoriesList } from './StoriesList';
 import { gridPath, schoolViewHref, type GridMode } from './paths';
 import { useGrid } from './useGrid';
@@ -78,6 +81,7 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
 
   const viewId = params.get('view');
   const focus = viewId ? schools.find((s) => s.id === viewId) : undefined;
+  const schoolView = focus ? buildSchoolView(grid, focus.id, stories) : null;
 
   const [dragStory, setDragStory] = useState<Story | null>(null);
   const [dropColumnId, setDropColumnId] = useState<string | null>(null);
@@ -169,10 +173,22 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
               setDropColumnId(null);
             }}
           >
-            <div className="grid grid-cols-[236px_minmax(0,1fr)] items-start gap-8 pt-4">
-              <StoriesList
-                renderCard={(story, card) => <DraggableStory story={story} card={card} />}
-              />
+            <div
+              className={cn(
+                'grid items-start gap-8 pt-4',
+                // School view: room for the "{School} reads N essays" card (Figma 330 px).
+                focus ? 'grid-cols-[330px_minmax(0,1fr)]' : 'grid-cols-[236px_minmax(0,1fr)]',
+              )}
+            >
+              <div className="flex flex-col gap-6">
+                <StoriesList
+                  isFaded={schoolView ? (id) => !schoolView.heard.has(id) : undefined}
+                  renderCard={(story, card) => <DraggableStory story={story} card={card} />}
+                />
+                {focus && schoolView && (
+                  <SchoolViewCard schoolName={focus.shortName} view={schoolView} />
+                )}
+              </div>
               <StoriesGrid
                 grid={grid}
                 schools={schools}

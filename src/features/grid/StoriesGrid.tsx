@@ -9,7 +9,7 @@
 // same story twice. Column headers and cells are drop targets for stories;
 // clicking a cell opens CellMenu. School view (focusSchoolId) fades the rest.
 import { useDroppable } from '@dnd-kit/core';
-import { useCallback, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { StoryPicture, storyTintClass } from '@/components';
 import { cn } from '@/lib/cn';
@@ -189,6 +189,11 @@ export function StoriesGrid({
     columnId: string;
   } | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const focusRowRef = useRef<HTMLTableRowElement>(null);
+  // School view: bring the chosen school's row into view (it may be far down the list).
+  useEffect(() => {
+    focusRowRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [focusSchoolId]);
 
   const focusIndex = focusSchoolId ? schools.findIndex((s) => s.id === focusSchoolId) : -1;
   // Keep the chosen school visible in School view even past the first 8.
@@ -233,6 +238,7 @@ export function StoriesGrid({
               return (
                 <tr
                   key={s.id}
+                  ref={focused ? focusRowRef : undefined}
                   className={cn(
                     'group/row transition-opacity [&>*]:transition-colors hover:[&>*]:bg-subtle/60',
                     faded && 'opacity-35',
