@@ -14,7 +14,7 @@ import type { Profile, SetupStepNumber } from '@/lib/types';
 export interface GuardState {
   signedIn: boolean;
   onboardingDone: boolean;
-  /** setup_state.step: 1 Schools, 2 Main essay, 3 Prompt map, 4 Stories by school */
+  /** setup_state.step: 1 Schools, 2 Main essay, 3 Prompt groups, 4 Stories by school */
   setupStep: SetupStepNumber;
   /** setup_state.done */
   setupDone: boolean;

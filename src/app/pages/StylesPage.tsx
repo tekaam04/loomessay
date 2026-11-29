@@ -322,7 +322,7 @@ export default function StylesPage() {
       <Section title="Setup steps">
         <Card className="w-64">
           <SetupStepRow number={1} label="Schools" state="done" to="/styles" />
-          <SetupStepRow number={2} label="Prompt map" state="current" />
+          <SetupStepRow number={2} label="Prompt groups" state="current" />
           <SetupStepRow number={3} label="Stories by school" state="upcoming" />
         </Card>
       </Section>

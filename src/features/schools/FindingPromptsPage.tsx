@@ -1,5 +1,5 @@
 // Written with Claude Code
-// Finding your prompts (loading). Moves to the prompt map on its own (< 3 s).
+// Finding your prompts (loading). Moves to Prompt groups on its own (< 3 s).
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
@@ -16,7 +16,7 @@ export default function FindingPromptsPage() {
   const lines = [
     `Found ${studentSchools().length} schools`,
     `Found ${studentPrompts().length} prompts and their word limits`,
-    'Getting your prompt map ready',
+    'Getting your prompt groups ready',
   ];
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function FindingPromptsPage() {
       return () => window.clearTimeout(t);
     }
     reachSetupStep(3);
-    navigate('/setup/prompt-map', { replace: true });
+    navigate('/setup/prompt-groups', { replace: true });
   }, [done, lines.length, navigate, reachSetupStep]);
 
   return (

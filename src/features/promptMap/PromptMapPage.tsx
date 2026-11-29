@@ -1,5 +1,5 @@
 // Written with Claude Code
-// Step 3: Prompt map (BUILD_GUIDE section 11). Shows the Not grouped tray, the
+// Step 3: Prompt groups (BUILD_GUIDE section 11, was "Prompt map"). Shows the Not grouped tray, the
 // fixed Main essay box under it, the six group boxes and the By essay / By
 // school toggle with mock data. Dragging and "+ Add essay" come in Step 4.
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -88,10 +88,10 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
 
   return (
     <Page
-      title={mode === 'edit' ? 'Edit setup: Prompt map' : 'Prompt map'}
+      title={mode === 'edit' ? 'Edit setup: Prompt groups' : 'Prompt groups'}
       heading={
         <span className="flex items-center gap-3">
-          Prompt map
+          Prompt groups
           <StatusChip className="border border-border bg-white">
             {prompts.length} prompts from {schools.length} schools
           </StatusChip>

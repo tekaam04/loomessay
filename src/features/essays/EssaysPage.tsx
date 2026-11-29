@@ -32,7 +32,7 @@ export default function EssaysPage() {
       }
     >
       {essays.length === 0 ? (
-        <Card>No essays yet. Group your prompts on the prompt map first.</Card>
+        <Card>No essays yet. Group your prompts in Prompt groups first.</Card>
       ) : view === 'essay' ? (
         <ul className="flex flex-col gap-3">
           {essays.map((g) => (

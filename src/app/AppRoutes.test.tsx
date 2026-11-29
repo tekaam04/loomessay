@@ -58,8 +58,8 @@ describe('every route renders with its <title>', () => {
     ['/setup/schools', at(1), 'Add schools | Loom'],
     ['/setup/main-essay', at(2), 'Main essay | Loom'],
     ['/setup/schools/finding', at(2), 'Finding your prompts | Loom'],
-    ['/setup/prompt-map', at(3), 'Prompt map | Loom'],
-    ['/setup/prompt-map?view=school', at(3), 'Prompt map | Loom'],
+    ['/setup/prompt-groups', at(3), 'Prompt groups | Loom'],
+    ['/setup/prompt-groups?view=school', at(3), 'Prompt groups | Loom'],
     ['/setup/stories-by-school', at(4), 'Stories by school | Loom'],
     ['/setup/stories-by-school?view=rice', at(4), 'School view: Rice | Loom'],
     ['/home', done, 'Home | Loom'],
@@ -75,7 +75,7 @@ describe('every route renders with its <title>', () => {
     ['/stories-by-school?view=penn', done, 'School view: Penn | Loom'],
     ['/settings/setup/schools', done, 'Edit setup: Schools | Loom'],
     ['/settings/setup/main-essay', done, 'Edit setup: Main essay | Loom'],
-    ['/settings/setup/prompt-map', done, 'Edit setup: Prompt map | Loom'],
+    ['/settings/setup/prompt-groups', done, 'Edit setup: Prompt groups | Loom'],
     ['/settings/setup/stories-by-school', done, 'Edit setup: Stories by school | Loom'],
     ['/settings/setup/stories-by-school?view=rice', done, 'Edit setup: School view: Rice | Loom'],
     ['/profile', done, 'Profile | Loom'],
@@ -110,13 +110,26 @@ describe('guards in the app', () => {
     await waitFor(() => expect(currentPath()).toBe('/setup/main-essay'));
   });
 
+  const atStep3: GuardState = { ...done, setupDone: false, setupStep: 3 };
+  it.each([
+    ['/setup/prompt-map', '/setup/prompt-groups', atStep3],
+    ['/setup/prompt-map?view=school', '/setup/prompt-groups?view=school', atStep3],
+    ['/setup/prompt-map', '/settings/setup/prompt-groups', done],
+    ['/settings/setup/prompt-map', '/settings/setup/prompt-groups', done],
+    ['/settings/setup/prompt-map?view=school', '/settings/setup/prompt-groups?view=school', done],
+  ] as const)('sends the old link %s to %s', async (path, to, user) => {
+    renderAt(path, user);
+    await waitFor(() => expect(currentPath()).toBe(to));
+    await waitFor(() => expect(document.title).toMatch(/Prompt groups \| Loom$/));
+  });
+
   it('redirects /setup/* to Edit setup after setup, keeping School view', async () => {
     renderAt('/setup/stories-by-school?view=penn', done);
     await waitFor(() => expect(currentPath()).toBe('/settings/setup/stories-by-school?view=penn'));
   });
 });
 
-const STEP_LABELS = ['Schools', 'Main essay', 'Prompt map', 'Stories by school'];
+const STEP_LABELS = ['Schools', 'Main essay', 'Prompt groups', 'Stories by school'];
 
 describe('sidebar modes', () => {
   it('setup mode: the 4 numbered steps and the note', async () => {
@@ -133,7 +146,7 @@ describe('sidebar modes', () => {
       'aria-current',
       'step',
     );
-    expect(within(nav).queryByRole('link', { name: /Prompt map/ })).not.toBeInTheDocument();
+    expect(within(nav).queryByRole('link', { name: /Prompt groups/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Home' })).not.toBeInTheDocument();
   });
 
@@ -160,6 +173,10 @@ describe('sidebar modes', () => {
     const nav = await screen.findByRole('navigation', { name: 'Setup' });
     expect(within(nav).getByText('EDIT SETUP')).toBeInTheDocument();
     expect(within(nav).getAllByRole('link', { name: /, done/ })).toHaveLength(3);
+    expect(within(nav).getByRole('link', { name: /Prompt groups, done/ })).toHaveAttribute(
+      'href',
+      '/settings/setup/prompt-groups',
+    );
     expect(within(nav).getByRole('link', { name: /Main essay, current step/ })).toHaveAttribute(
       'aria-current',
       'step',
@@ -172,9 +189,10 @@ describe('sidebar modes', () => {
 });
 
 describe('setup flow', () => {
-  it('walks Welcome -> Schools -> Main essay -> Prompt map -> Stories by school -> Home', async () => {
+  it('walks Welcome -> Schools -> Main essay -> Prompt groups -> Stories by school -> Home', async () => {
     const user = userEvent.setup();
     const first = renderAt('/welcome', { ...done, setupDone: false, setupStep: 1 });
+    expect(await screen.findByText('Group your prompts')).toBeInTheDocument();
     await user.click(await screen.findByRole('button', { name: 'Start with my schools' }));
     expect(currentPath()).toBe('/setup/schools');
     await user.click(screen.getByRole('button', { name: 'Continue to main essay' }));
@@ -185,7 +203,7 @@ describe('setup flow', () => {
     // Skip the finding animation: jump to step 3 the way the finding page does.
     first.unmount();
     useUserStore.getState().reachSetupStep(3);
-    renderAt('/setup/prompt-map', useUserStore.getState());
+    renderAt('/setup/prompt-groups', useUserStore.getState());
     await user.click(screen.getByRole('button', { name: 'Continue to stories' }));
     await waitFor(() => expect(currentPath()).toBe('/setup/stories-by-school'));
     await user.click(screen.getByRole('button', { name: 'See it as a school' }));

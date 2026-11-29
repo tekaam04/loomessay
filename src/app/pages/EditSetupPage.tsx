@@ -13,7 +13,7 @@ export default function EditSetupPage() {
       return <AddSchoolsPage mode="edit" />;
     case 'main-essay':
       return <MainEssayPage mode="edit" />;
-    case 'prompt-map':
+    case 'prompt-groups':
       return <PromptMapPage mode="edit" />;
     case 'stories-by-school':
       return <StoriesBySchoolPage mode="edit" />;

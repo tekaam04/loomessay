@@ -18,7 +18,7 @@ const SETUP_ROUTE_STEP: [RegExp, SetupStepNumber][] = [
   [/^\/setup\/schools\/?$/, 1],
   [/^\/setup\/main-essay\/?$/, 2],
   [/^\/setup\/schools\/finding\/?$/, 2],
-  [/^\/setup\/prompt-map\/?$/, 3],
+  [/^\/setup\/prompt-groups\/?$/, 3],
   [/^\/setup\/stories-by-school\/?$/, 4],
 ];
 
