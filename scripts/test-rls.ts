@@ -65,6 +65,43 @@ try {
     const [story] = await tx`insert into public.stories (user_id, title, kind, body, tags)
       values (${A}, 'A private story', 'idea', 'Only A may read this.', array['Family']) returning id`;
     await tx`insert into storage.objects (bucket_id, name, owner_id) values ('story-pictures', ${`${A}/pic.png`}, ${A})`;
+    // A adds a school Loom doesn't have, with one prompt, and puts it on their list.
+    const [own] =
+      await tx`insert into public.schools (name, short_name, application, deadline_at, added_by)
+      values ('A Private College', 'A Private College', 'common_app', now() + interval '30 days', ${A}) returning id`;
+    const [ownPrompt] =
+      await tx`insert into public.school_prompts (school_id, text, word_limit, added_by)
+      values (${own!.id}, 'Why us?', 250, ${A}) returning id`;
+    await tx`insert into public.student_schools (user_id, school_id) values (${A}, ${own!.id})`;
+    check(
+      'A can read own added school',
+      (await tx`select 1 from public.schools where id = ${own!.id}`).length === 1,
+    );
+    check(
+      'A can read own added prompt',
+      (await tx`select 1 from public.school_prompts where id = ${ownPrompt!.id}`).length === 1,
+    );
+    check(
+      'A cannot add a school as B',
+      await refused(
+        tx,
+        () =>
+          tx`insert into public.schools (name, short_name, deadline_at, added_by) values ('x', 'x', now(), ${B})`,
+      ),
+    );
+    check(
+      'A cannot mark a seed school as theirs',
+      (await tx`update public.schools set added_by = ${A} where added_by is null returning id`)
+        .length === 0,
+    );
+    check(
+      'A can add own prompts to a seed school',
+      !(await refused(
+        tx,
+        () => tx`insert into public.school_prompts (school_id, text, word_limit, added_by)
+          select id, 'Seed school, my prompt', 150, ${A} from public.schools where added_by is null limit 1`,
+      )),
+    );
     check(
       'A can read own profile',
       (await tx`select 1 from public.profiles where id = ${A}`).length === 1,
@@ -144,6 +181,38 @@ try {
     );
     check('B can read seed schools', (await tx`select 1 from public.schools`).length >= 40);
     check(
+      'B cannot see A added school',
+      (await tx`select 1 from public.schools where id = ${own!.id}`).length === 0,
+    );
+    check(
+      'B cannot see A added prompts',
+      (await tx`select 1 from public.school_prompts where added_by = ${A}`).length === 0,
+    );
+    check(
+      'B cannot edit A added school',
+      (await tx`update public.schools set name = 'Hacked' where id = ${own!.id} returning id`)
+        .length === 0,
+    );
+    check(
+      'B cannot delete A added school',
+      (await tx`delete from public.schools where id = ${own!.id} returning id`).length === 0,
+    );
+    check(
+      'B cannot add prompts to A added school',
+      await refused(
+        tx,
+        () =>
+          tx`insert into public.school_prompts (school_id, text, word_limit, added_by) values (${own!.id}, 'x', 100, ${B})`,
+      ),
+    );
+    check(
+      'B cannot put A added school on their list',
+      await refused(
+        tx,
+        () => tx`insert into public.student_schools (user_id, school_id) values (${B}, ${own!.id})`,
+      ),
+    );
+    check(
       'B cannot edit seed schools',
       (await tx`update public.schools set name = 'x' returning id`).length === 0,
     );
@@ -151,6 +220,11 @@ try {
     // Signed out (anon key only).
     await as(tx, null);
     check('anon can read schools', (await tx`select 1 from public.schools limit 1`).length === 1);
+    check(
+      'anon sees only seed schools and prompts',
+      (await tx`select 1 from public.schools where added_by is not null`).length === 0 &&
+        (await tx`select 1 from public.school_prompts where added_by is not null`).length === 0,
+    );
     check(
       'anon can read seed prompts',
       (await tx`select 1 from public.school_prompts limit 1`).length === 1,

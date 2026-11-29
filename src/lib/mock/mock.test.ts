@@ -26,9 +26,23 @@ import { commonAppPrompts } from '@/lib/commonApp';
 import { VERIFIED_ON } from './promptSeed';
 
 describe('demo mock data', () => {
-  it('has 18 schools and 71 prompts', () => {
+  it('has 18 schools and 70 prompts', () => {
     expect(studentSchools()).toHaveLength(18);
-    expect(studentPrompts()).toHaveLength(71);
+    expect(studentPrompts()).toHaveLength(70);
+  });
+
+  it('a school whose prompts we could not verify gets no seed prompts', () => {
+    const needs = schools.filter((s) => s.needsStudentPrompts).map((s) => s.id);
+    expect(needs.sort()).toEqual(['bu', 'emory', 'lehigh', 'tulane', 'usc', 'uva']);
+    for (const id of needs) {
+      expect(
+        schoolPrompts.filter((p) => p.schoolId === id),
+        id,
+      ).toEqual([]);
+      // Still a real school: name, deadline and application type are kept.
+      expect(schoolById(id)).toMatchObject({ deadlineAt: expect.any(String) });
+    }
+    expect(schools.filter((s) => s.addedBy)).toEqual([]); // the seed has no student-added schools
   });
 
   it('every seed prompt names its official source and when it was checked', () => {
@@ -36,17 +50,7 @@ describe('demo mock data', () => {
       expect(p.sourceUrl, p.id).toMatch(/^https:\/\//);
       expect([VERIFIED_ON, null], p.id).toContain(p.verifiedOn);
     }
-    // Schools that do not publish these prompts; check them by hand.
-    expect(schoolPrompts.filter((p) => p.verifiedOn === null).map((p) => p.id)).toEqual([
-      'emory-1',
-      'usc-1',
-      'usc-2',
-      'usc-3',
-      'uva-1',
-      'bu-1',
-      'tulane-1',
-      'lehigh-1',
-    ]);
+    expect(schoolPrompts.every((p) => p.verifiedOn === VERIFIED_ON)).toBe(true);
   });
 
   it('seeds at least 40 schools with unique ids', () => {

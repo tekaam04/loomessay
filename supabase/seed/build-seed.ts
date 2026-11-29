@@ -39,17 +39,17 @@ const header = (what: string) =>
 // ---------- 01_schools.sql ----------
 let schoolsSql = header('Seed tables: schools and school_prompts. Safe to run more than once.');
 schoolsSql +=
-  'insert into public.schools (id, name, short_name, aliases, city, state, application, deadline_at) values\n';
+  'insert into public.schools (id, name, short_name, aliases, city, state, application, deadline_at, needs_student_prompts) values\n';
 schoolsSql += schools
   .map(
     (s) =>
-      `  (${sid(s.id)}, ${q(s.name)}, ${q(s.shortName)}, ${arr(s.aliases)}, ${q(s.city)}, ${q(s.state)}, ${q(s.application)}, ${q(s.deadlineAt)})`,
+      `  (${sid(s.id)}, ${q(s.name)}, ${q(s.shortName)}, ${arr(s.aliases)}, ${q(s.city)}, ${q(s.state)}, ${q(s.application)}, ${q(s.deadlineAt)}, ${b(s.needsStudentPrompts ?? false)})`,
   )
   .join(',\n');
 schoolsSql +=
   '\non conflict (id) do update set name = excluded.name, short_name = excluded.short_name, aliases = excluded.aliases,\n' +
   '  city = excluded.city, state = excluded.state, application = excluded.application,\n' +
-  '  deadline_at = excluded.deadline_at;\n\n';
+  '  deadline_at = excluded.deadline_at, needs_student_prompts = excluded.needs_student_prompts;\n\n';
 // Seed prompts only (added_by is null); prompts students add are never seeded.
 const seedPrompts = schoolPrompts.filter((p) => p.addedBy === null);
 schoolsSql +=

@@ -175,6 +175,8 @@ export const schools: School[] = [
     state: 'GA',
     application: 'common_app',
     deadlineAt: eastern1159pm('2027-01-01'),
+    // Emory doesn't publish its two short answer questions: students add them.
+    needsStudentPrompts: true,
   },
   {
     id: 'bates',
@@ -558,15 +560,6 @@ const raw: RawPrompt[] = [
     650,
     'intellectual',
     'In the spirit of adventurous inquiry, choose one of our past prompts (or create a question of your own). Be original, creative, thought provoking. Draw on your best qualities as a writer, thinker, visionary, social critic, sage, citizen of the world, or future citizen of the University of Chicago; take a little risk, and have fun!',
-  ),
-
-  // Emory says it asks two short answer questions but does not publish them.
-  p(
-    'emory-1',
-    200,
-    'why',
-    'What academic areas are you interested in exploring at Emory University and why?',
-    { unverified: true },
   ),
 
   p(

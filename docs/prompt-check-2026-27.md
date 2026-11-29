@@ -5,7 +5,7 @@ Checked on 2026-11-29 against each school's own admissions site. Source of truth
 
 ## Couldn't verify (check by hand)
 
-These schools confirm they ask a supplement but don't publish its text. The old seed text is kept with `verified_on = null`.
+These schools confirm they ask a supplement but don't publish its text. Update (2026-11-29): their old prompts were removed from the seed and the schools are marked `needs_student_prompts`, so each student adds their own prompts ("Add its prompts" in the school list).
 
 | School | Prompt | Words | Page checked |
 |---|---|---|---|

@@ -3,14 +3,13 @@
 // against the school's own admissions site for the 2026–27 cycle (sourceUrls).
 // Prompt ids are stable: a removed prompt's id is never reused, so a student's
 // prompt_placements never point at a different prompt after a reseed.
+// Schools whose prompts Loom couldn't verify have none here: they are marked
+// needsStudentPrompts and each student adds their own (BUILD_GUIDE section 10).
 import type { SchoolPrompt } from '@/lib/types';
 
 export const VERIFIED_ON = '2026-11-29';
 
-export type RawPrompt = Omit<SchoolPrompt, 'schoolId' | 'sourceUrl' | 'verifiedOn' | 'addedBy'> & {
-  /** true = the school does not publish this prompt's text; kept from the old seed for a hand check. */
-  unverified?: boolean;
-};
+export type RawPrompt = Omit<SchoolPrompt, 'schoolId' | 'sourceUrl' | 'verifiedOn' | 'addedBy'>;
 
 /** One seed prompt. `id` is '<school id>-<n>'. */
 export const p = (
@@ -18,8 +17,7 @@ export const p = (
   wordLimit: number,
   expectedGroup: SchoolPrompt['expectedGroup'],
   text: string,
-  opts: { unverified?: boolean } = {},
-): RawPrompt => ({ id, wordLimit, expectedGroup, text, ...opts });
+): RawPrompt => ({ id, wordLimit, expectedGroup, text });
 
 const schoolIdOf = (promptId: string) => promptId.replace(/-\d+$/, '');
 
@@ -28,7 +26,7 @@ export const toSchoolPrompts = (
   raw: RawPrompt[],
   sourceUrls: Record<string, string>,
 ): SchoolPrompt[] =>
-  raw.map(({ unverified, ...prompt }) => {
+  raw.map((prompt) => {
     const schoolId = schoolIdOf(prompt.id);
     const sourceUrl = sourceUrls[schoolId];
     if (!sourceUrl) throw new Error(`No source URL for ${schoolId}`);
@@ -37,6 +35,6 @@ export const toSchoolPrompts = (
       schoolId,
       addedBy: null,
       sourceUrl,
-      verifiedOn: unverified ? null : VERIFIED_ON,
+      verifiedOn: VERIFIED_ON,
     };
   });

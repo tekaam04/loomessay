@@ -2,8 +2,9 @@
 // School search box (BUILD_GUIDE section 10, Figma "Add schools (typing)").
 // Results appear under the box as you type (local search over the loaded
 // schools, well under 200 ms); arrow keys move, Enter adds, Esc closes.
+// With no match, the results end with Add "{typed text}" yourself.
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { textFieldClass } from '@/components';
+import { StatusChip, textFieldClass } from '@/components';
 import { cn } from '@/lib/cn';
 import { plural, searchSchools } from '@/lib/schoolSearch';
 import { formatDeadlineDate } from '@/lib/timezone';
@@ -15,6 +16,7 @@ export function SchoolSearch({
   timeZone,
   placeholder,
   onAdd,
+  onAddYourself,
 }: {
   catalog: CatalogSchool[];
   /** Ids already on the student's list (shown as "Added"). */
@@ -22,6 +24,8 @@ export function SchoolSearch({
   timeZone: string;
   placeholder: string;
   onAdd: (school: CatalogSchool) => void;
+  /** No match: open "Can't find your school?" with the typed name. */
+  onAddYourself: (name: string) => void;
 }) {
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -30,6 +34,9 @@ export function SchoolSearch({
   const [active, setActive] = useState(0);
   const results = useMemo(() => searchSchools(catalog, query, 8), [catalog, query]);
   const showList = open && query.trim() !== '';
+  // With no match, the only option is the "Add it yourself" row.
+  const yourself = results.length === 0;
+  const optionCount = yourself ? 1 : results.length;
 
   const add = (s: CatalogSchool) => {
     if (!onList.has(s.id)) onAdd(s);
@@ -38,18 +45,25 @@ export function SchoolSearch({
     inputRef.current?.focus();
   };
 
+  const addYourself = () => {
+    onAddYourself(query.trim());
+    setQuery('');
+    setOpen(false);
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') return setOpen(false);
-    if (!showList || results.length === 0) return;
+    if (!showList) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActive((i) => (i + 1) % results.length);
+      setActive((i) => (i + 1) % optionCount);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActive((i) => (i - 1 + results.length) % results.length);
+      setActive((i) => (i - 1 + optionCount) % optionCount);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      add(results[active]!);
+      if (yourself) addYourself();
+      else add(results[active]!);
     }
   };
 
@@ -65,7 +79,7 @@ export function SchoolSearch({
         aria-expanded={showList}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={showList && results.length ? `${listId}-${active}` : undefined}
+        aria-activedescendant={showList ? `${listId}-${active}` : undefined}
         autoComplete="off"
         className={textFieldClass}
         placeholder={placeholder}
@@ -86,9 +100,18 @@ export function SchoolSearch({
           aria-label="Schools"
           className="absolute top-full right-0 left-0 z-30 mt-1 overflow-hidden rounded-card border border-border bg-white shadow-lg"
         >
-          {results.length === 0 && (
-            <li className="px-4 py-3 text-14 text-muted" role="presentation">
-              No school matches “{query.trim()}”. Try its full name or a short name.
+          {yourself && (
+            <li
+              id={`${listId}-0`}
+              role="option"
+              aria-selected
+              onMouseDown={(e) => {
+                e.preventDefault();
+                addYourself();
+              }}
+              className="flex min-h-hit cursor-pointer items-center bg-teal-tint px-4 py-2.5 text-14 font-semibold text-teal-dark"
+            >
+              Add “{query.trim()}” yourself
             </li>
           )}
           {results.map((s, i) => {
@@ -114,12 +137,16 @@ export function SchoolSearch({
                 <span className="min-w-0 flex-1">
                   <span className="block text-14 font-semibold text-ink">{s.name}</span>
                   <span className="block text-13 text-muted">
-                    {s.city}, {s.state}.{' '}
+                    {s.city && s.state ? `${s.city}, ${s.state}. ` : ''}
                     {s.promptCount
-                      ? `${plural(s.promptCount, 'prompt')}, due ${formatDeadlineDate(s.deadlineAt, timeZone)}`
-                      : `No supplement, due ${formatDeadlineDate(s.deadlineAt, timeZone)}`}
+                      ? plural(s.promptCount, 'prompt')
+                      : s.needsStudentPrompts
+                        ? 'You add its prompts'
+                        : 'No supplement'}
+                    , due {formatDeadlineDate(s.deadlineAt, timeZone)}
                   </span>
                 </span>
+                {s.addedBy && <StatusChip tone="teal">Added by you</StatusChip>}
                 {added && <span className="text-13 font-semibold text-green-text">Added</span>}
               </li>
             );

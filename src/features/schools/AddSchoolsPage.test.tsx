@@ -102,7 +102,9 @@ describe('Add schools', () => {
     const list = screen.getByRole('list', { name: 'Your schools' });
     expect(within(list).getByText('Penn')).toBeInTheDocument();
     expect(screen.getByText('1 school, 3 prompts found')).toBeInTheDocument();
-    expect(useStudentStore.getState().list).toEqual([{ schoolId: 'penn', inMainEssay: true }]);
+    expect(useStudentStore.getState().list).toEqual([
+      { schoolId: 'penn', inMainEssay: true, noSupplement: false },
+    ]);
     expect(writes).toContainEqual({
       table: 'student_schools',
       op: 'upsert',
@@ -155,6 +157,7 @@ describe('Add schools', () => {
     expect(useStudentStore.getState().list.find((s) => s.schoolId === 'bates')).toEqual({
       schoolId: 'bates',
       inMainEssay: false,
+      noSupplement: false,
     });
   });
 });
@@ -162,12 +165,12 @@ describe('Add schools', () => {
 describe('Finding your prompts', () => {
   it('copies the prompts into prompt_placements and opens Prompt groups within 3 seconds', async () => {
     start('/setup/schools/finding', { fresh: false, step: 2 });
-    expect(await screen.findByText('Pulled 71 prompts from 18 schools')).toBeInTheDocument();
+    expect(await screen.findByText('Pulled 70 prompts from 18 schools')).toBeInTheDocument();
     const t0 = Date.now();
     await waitFor(() => expect(currentPath()).toBe('/setup/prompt-groups'), { timeout: 3000 });
     expect(Date.now() - t0).toBeLessThan(3000);
     const insert = writes.find((w) => w.table === 'prompt_placements' && w.op === 'upsert');
-    expect((insert?.arg as unknown[]).length).toBe(71);
+    expect((insert?.arg as unknown[]).length).toBe(70);
     expect(useUserStore.getState().setupStep).toBe(3);
   });
 });

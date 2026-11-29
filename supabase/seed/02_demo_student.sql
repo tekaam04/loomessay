@@ -112,7 +112,6 @@ begin
     (uid, md5('loom:prompt:uchicago-6')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
     (uid, md5('loom:prompt:uchicago-7')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
     (uid, md5('loom:prompt:uchicago-8')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
-    (uid, md5('loom:prompt:emory-1')::uuid, md5(uid::text || ':group:g-why')::uuid, null),
     (uid, md5('loom:prompt:mit-1')::uuid, md5(uid::text || ':group:g-intellectual')::uuid, null),
     (uid, md5('loom:prompt:mit-4')::uuid, md5(uid::text || ':group:g-challenge')::uuid, null),
     (uid, md5('loom:prompt:mit-5')::uuid, md5(uid::text || ':group:g-identity')::uuid, null),

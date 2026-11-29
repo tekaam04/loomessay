@@ -2,6 +2,8 @@
 // Step 1: Add schools (BUILD_GUIDE section 10; Figma "Add schools (empty)",
 // "(typing)", "(Penn added)", "(18 added)"). Search or paste a list; the list
 // is sorted by deadline with Remove (Undo). Saved to student_schools.
+// "Can't find your school?" adds a school only this student sees; a school Loom
+// has no prompts for shows "Add its prompts" until the student adds them.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, IconCheck, Page, StatusChip } from '@/components';
@@ -12,6 +14,8 @@ import { linkClasses } from '@/components/linkClasses';
 import { cn } from '@/lib/cn';
 import { plural } from '@/lib/schoolSearch';
 import { formatDeadlineDate } from '@/lib/timezone';
+import { promptState } from '@/lib/addedSchools';
+import { SchoolDialog, type SchoolDialogMode } from './SchoolDialog';
 import { PasteListDialog } from './PasteListDialog';
 import { SchoolSearch } from './SchoolSearch';
 
@@ -26,6 +30,8 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
   const removeSchool = useStudentStore((s) => s.removeSchool);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [added, setAdded] = useState<number | null>(null);
+  const [dialog, setDialog] = useState<SchoolDialogMode | null>(null);
+  const userId = useUserStore((s) => s.userId);
 
   const list = listSchools({ catalog, list: studentList });
   const onList = new Set(studentList.map((s) => s.schoolId));
@@ -69,14 +75,24 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
                 addSchools([s.id]);
                 setAdded(null);
               }}
+              onAddYourself={(name) => setDialog({ kind: 'new', name })}
             />
-            <button
-              type="button"
-              onClick={() => setPasteOpen(true)}
-              className={cn(linkClasses, 'min-h-hit self-start text-13 font-semibold')}
-            >
-              Paste a list instead
-            </button>
+            <div className="flex flex-wrap gap-x-5">
+              <button
+                type="button"
+                onClick={() => setPasteOpen(true)}
+                className={cn(linkClasses, 'min-h-hit text-13 font-semibold')}
+              >
+                Paste a list instead
+              </button>
+              <button
+                type="button"
+                onClick={() => setDialog({ kind: 'new', name: '' })}
+                className={cn(linkClasses, 'min-h-hit text-13 font-semibold')}
+              >
+                Can’t find your school?
+              </button>
+            </div>
           </div>
 
           {added !== null && (
@@ -97,39 +113,67 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
                 {list.length > 1 && ', sorted by deadline'}
               </p>
               <ul aria-label="Your schools">
-                {list.map((s) => (
-                  <li
-                    key={s.id}
-                    className="flex items-center gap-4 border-t border-border px-5 py-3 hover:bg-paper"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-semibold text-ink">
-                        {s.shortName}
-                      </span>
-                      {s.name !== s.shortName && (
-                        <span className="block truncate text-13 text-muted">{s.name}</span>
-                      )}
-                    </span>
-                    <span className="w-[90px] text-14 text-muted-strong">
-                      Due {formatDeadlineDate(s.deadlineAt, timeZone)}
-                    </span>
-                    {s.promptCount > 0 ? (
-                      <StatusChip tone="green" icon={IconCheck}>
-                        {plural(s.promptCount, 'prompt')}
-                      </StatusChip>
-                    ) : (
-                      <StatusChip>No supplement</StatusChip>
-                    )}
-                    <button
-                      type="button"
-                      aria-label={`Remove ${s.shortName}`}
-                      onClick={() => removeSchool(s.id)}
-                      className="h-hit rounded-md px-1 text-13 text-muted hover:text-terracotta hover:underline"
+                {list.map((s) => {
+                  const own = !!userId && s.addedBy === userId;
+                  const row = studentList.find((x) => x.schoolId === s.id);
+                  const state = promptState(s, s.promptCount, row?.noSupplement ?? false);
+                  return (
+                    <li
+                      key={s.id}
+                      className="flex items-center gap-4 border-t border-border px-5 py-3 hover:bg-paper"
                     >
-                      Remove
-                    </button>
-                  </li>
-                ))}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-[15px] font-semibold text-ink">
+                            {s.shortName}
+                          </span>
+                          {own && <StatusChip tone="teal">Added by you</StatusChip>}
+                        </span>
+                        {s.name !== s.shortName && (
+                          <span className="block truncate text-13 text-muted">{s.name}</span>
+                        )}
+                      </span>
+                      <span className="w-[90px] text-14 text-muted-strong">
+                        Due {formatDeadlineDate(s.deadlineAt, timeZone)}
+                      </span>
+                      {state.kind === 'add-prompts' ? (
+                        <button
+                          type="button"
+                          onClick={() => setDialog({ kind: 'prompts', schoolId: s.id })}
+                          className="min-h-9 rounded-xl border border-dashed border-teal px-3 text-12 font-semibold text-teal hover:bg-teal-tint"
+                        >
+                          Add its prompts
+                        </button>
+                      ) : state.kind === 'count' ? (
+                        <StatusChip tone="green" icon={IconCheck}>
+                          {plural(state.count, 'prompt')}
+                        </StatusChip>
+                      ) : (
+                        <StatusChip>No supplement</StatusChip>
+                      )}
+                      {(own || s.needsStudentPrompts) && state.kind !== 'add-prompts' && (
+                        <button
+                          type="button"
+                          aria-label={`Edit ${s.shortName}`}
+                          onClick={() =>
+                            setDialog({ kind: own ? 'edit' : 'prompts', schoolId: s.id })
+                          }
+                          className="h-hit rounded-md px-1 text-13 text-teal hover:underline"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        aria-label={`Remove ${s.shortName}`}
+                        onClick={() => removeSchool(s.id)}
+                        className="h-hit rounded-md px-1 text-13 text-muted hover:text-terracotta hover:underline"
+                      >
+                        Remove
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </Card>
           )}
@@ -143,6 +187,7 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
         onList={onList}
         onAdd={(schools) => setAdded(addSchools(schools.map((s) => s.id)))}
       />
+      <SchoolDialog mode={dialog} onClose={() => setDialog(null)} onAdded={() => setAdded(null)} />
     </Page>
   );
 }

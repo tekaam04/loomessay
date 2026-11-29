@@ -6,6 +6,8 @@
 // No supplements of their own for Common App applicants: Northeastern, Ohio State,
 // Georgia Tech, UNC (removed its short answers for 2026–27), Indiana (its essay is
 // only for Apply IU) and NYU (only an optional essay).
+// Emory, USC, UVA, BU, Tulane and Lehigh don't publish their prompts, so none are
+// seeded (needsStudentPrompts): each student adds their own.
 // UC campuses use the UC application (Personal Insight Questions: answer 4 of 8).
 import type { School } from '@/lib/types';
 import { p, type RawPrompt } from './promptSeed';
@@ -26,7 +28,10 @@ const s = (
   application: School['application'] = 'common_app',
 ): School => ({ id, name, shortName, aliases, city, state, application, deadlineAt });
 
-export const moreSchools: School[] = [
+/** Loom couldn't verify these schools' prompts: none are seeded, students add their own. */
+export const NEEDS_STUDENT_PROMPTS = ['emory', 'usc', 'uva', 'bu', 'tulane', 'lehigh'];
+
+const moreSchoolsRaw: School[] = [
   s(
     'harvard',
     'Harvard University',
@@ -191,6 +196,10 @@ export const moreSchools: School[] = [
   s('lehigh', 'Lehigh University', 'Lehigh', [], 'Bethlehem', 'PA', eastern('2027-01-01')),
 ];
 
+export const moreSchools: School[] = moreSchoolsRaw.map((s) =>
+  NEEDS_STUDENT_PROMPTS.includes(s.id) ? { ...s, needsStudentPrompts: true } : s,
+);
+
 /** The official page each school's prompts (or lack of them) were checked against. */
 export const moreSourceUrls: Record<string, string> = {
   harvard: 'https://college.harvard.edu/admissions/apply/application-requirements',
@@ -348,17 +357,6 @@ export const morePrompts: RawPrompt[] = [
   ...ucPiqs('uc-berkeley'),
   ...ucPiqs('ucla'),
 
-  // USC does not publish its short answer prompts on its site.
-  p(
-    'usc-1',
-    250,
-    'why',
-    'Describe how you plan to pursue your academic interests and why you want to explore them at USC specifically. Please feel free to address your first- and second-choice major selections.',
-    { unverified: true },
-  ),
-  p('usc-2', 20, 'short', 'Describe yourself in three words.', { unverified: true }),
-  p('usc-3', 20, 'short', 'What is your dream job?', { unverified: true }),
-
   p(
     'cmu-1',
     300,
@@ -376,15 +374,6 @@ export const morePrompts: RawPrompt[] = [
     300,
     'identity',
     "Consider your application as a whole. What do you personally want to emphasize about your application for the admission committee's consideration? Highlight something that's important to you or something you haven't had a chance to share. Tell us, don't show us (no websites please).",
-  ),
-
-  // UVA does not publish its prompt on its site.
-  p(
-    'uva-1',
-    250,
-    'identity',
-    'What about your individual background, perspective, or experience will serve as a source of strength for you or those around you at UVA?',
-    { unverified: true },
   ),
 
   p(
@@ -405,20 +394,6 @@ export const morePrompts: RawPrompt[] = [
     250,
     'intellectual',
     'Please tell us what you are interested in studying at college and why.',
-  ),
-
-  // BU confirms a supplemental essay but does not publish its text.
-  p('bu-1', 250, 'why', 'What about being a student at Boston University most excites you?', {
-    unverified: true,
-  }),
-
-  // Tulane's "why Tulane" essay is optional; its text is not published.
-  p(
-    'tulane-1',
-    250,
-    'why',
-    'Describe why you are interested in joining the Tulane community. Consider your experiences, talents, and values to illustrate what you would contribute to the Tulane community if admitted.',
-    { unverified: true },
   ),
 
   p(
@@ -473,14 +448,5 @@ export const morePrompts: RawPrompt[] = [
     250,
     'intellectual',
     "Swarthmore's community of learners inspire one another through their collaborative and flexible approach to learning. Swarthmore students are comfortable with intellectual experimentation and connection of ideas across the humanities, social sciences, natural sciences, and interdisciplinary studies through a liberal arts education. Tell us about a topic that has fascinated you recently – either inside or outside of the classroom. What made you curious about this? Has this topic connected across other areas of your interests? How has this experience shaped you and what encourages you to keep exploring?",
-  ),
-
-  // Lehigh confirms a writing supplement but does not publish its text.
-  p(
-    'lehigh-1',
-    200,
-    'why',
-    'How did you first learn about Lehigh University, and what motivated you to apply?',
-    { unverified: true },
   ),
 ];

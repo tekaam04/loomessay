@@ -36,6 +36,10 @@ export interface School {
   application: 'common_app' | 'own';
   /** ISO timestamp in UTC. 11:59 pm Eastern is stored as 04:59 UTC the next day. */
   deadlineAt: string;
+  /** null = seed school; a user id = a student added it ("Can't find your school?"). */
+  addedBy?: string | null;
+  /** Loom couldn't verify this school's prompts: none are seeded, each student adds their own. */
+  needsStudentPrompts?: boolean;
 }
 
 export interface SchoolPrompt {
@@ -58,6 +62,8 @@ export interface StudentSchool {
   schoolId: string;
   /** false = the student took this school out of the main essay. */
   inMainEssay: boolean;
+  /** The student said this school has no supplement (it stops asking for prompts). */
+  noSupplement?: boolean;
 }
 
 /** main_essay: the Common App personal statement, one per student. */
