@@ -253,10 +253,11 @@ describe('Main essay step', () => {
     const user = userEvent.setup();
     renderAt('/setup/main-essay', { ...done, setupDone: false, setupStep: 2 });
     const save = await screen.findByRole('button', { name: 'Save story' });
-    expect(save).toBeEnabled();
+    expect(save).toBeDisabled(); // nothing changed since it was saved
     await user.click(screen.getByRole('button', { name: 'Curiosity' }));
+    expect(save).toBeEnabled();
     await user.click(screen.getByRole('button', { name: 'Resilience' }));
-    expect(save).toBeDisabled();
+    expect(save).toBeDisabled(); // no tag left
     await user.click(screen.getByRole('button', { name: 'Family' }));
     expect(save).toBeEnabled();
   });

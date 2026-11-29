@@ -1,69 +1,69 @@
 // Written with Claude Code
 // Step 2: Main essay (BUILD_GUIDE section 10a; Figma "Main essay" and
-// "Edit setup: Main essay"). No instruction text: title, chips, counts and
-// states explain themselves. Mock only: changes live in page state until
-// Supabase arrives (student_schools.in_main_essay, main_essay, stories).
-import { useId, useState, type ReactNode } from 'react';
+// "Edit setup: Main essay"). No instruction text: the title, chips, counts and
+// states explain themselves.
+// - Schools that read it: a toggle chip per Common App school (writes
+//   student_schools.in_main_essay at once), then each own-application school as
+//   a last, dashed, non-clickable chip.
+// - Common App prompt: the 7 prompts, saved to main_essay.common_app_prompt.
+// - Your story: the shared StoryForm; Save writes a stories row and
+//   main_essay.story_id. Save stays off until a tag is picked.
+// - Find my prompts works with or without a story.
+import { useId, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, IconChevronDown, Page, TagToggle, toast } from '@/components';
+import { IconChevronDown, Page, TagToggle, toast } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
+import { listSchools, useStudentData, useStudentStore } from '@/app/studentStore';
 import {
   COMMON_APP_CYCLE,
   MAIN_ESSAY_WORD_LIMIT,
   commonAppPrompts,
   promptOptionLabel,
 } from '@/lib/commonApp';
-import {
-  commonAppSchools,
-  demoMainEssay,
-  demoStudentSchools,
-  storyById,
-  studentSchools,
-} from '@/lib/mock';
-import { StoryFields } from '@/features/stories/StoryFields';
-import { canSaveStory, type StoryDraft } from '@/features/stories/storyDraft';
+import { commonAppSchools, mainEssayCountLabel, mainEssaySchools } from '@/lib/mainEssay';
+import { plural } from '@/lib/schoolSearch';
+import { StoryForm } from '@/features/stories/StoryForm';
+import { draftFromStory } from '@/features/stories/storyDraft';
 
-function CardHead({ label, right }: { label: string; right?: ReactNode }) {
+/** A white card with the small caps label row (Figma "Head"). */
+function Section({
+  label,
+  right,
+  children,
+}: {
+  label: string;
+  right?: ReactNode;
+  children: ReactNode;
+}) {
   return (
-    <div className="flex items-center justify-between">
-      <p className="text-12 font-semibold text-muted">{label}</p>
-      {right && <p className="text-14 font-semibold text-teal-dark">{right}</p>}
-    </div>
+    <section className="flex flex-col gap-[18px] rounded-card border border-border bg-white p-7">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-12 font-semibold tracking-label text-muted">{label}</h2>
+        {right && <p className="text-14 font-semibold text-teal-dark">{right}</p>}
+      </div>
+      {children}
+    </section>
   );
 }
-
-const emptyStory: StoryDraft = {
-  title: '',
-  kind: 'essay',
-  body: '',
-  tags: [],
-  pictureKey: 'radio',
-};
 
 export default function MainEssayPage({ mode }: { mode: StepMode }) {
   const navigate = useNavigate();
   const promptId = useId();
+  const { ready } = useStudentData();
+  const catalog = useStudentStore((s) => s.catalog);
+  const list = useStudentStore((s) => s.list);
+  const mainEssay = useStudentStore((s) => s.mainEssay);
+  const stories = useStudentStore((s) => s.stories);
+  const setInMainEssay = useStudentStore((s) => s.setInMainEssay);
+  const setCommonAppPrompt = useStudentStore((s) => s.setCommonAppPrompt);
+  const saveMainStory = useStudentStore((s) => s.saveMainStory);
 
-  const [inMain, setInMain] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(demoStudentSchools.map((s) => [s.schoolId, s.inMainEssay])),
-  );
-  const [prompt, setPrompt] = useState<number | null>(demoMainEssay.commonAppPrompt);
-  const saved = storyById(demoMainEssay.storyId);
-  const [story, setStory] = useState<StoryDraft>(
-    saved
-      ? {
-          title: saved.title,
-          kind: saved.kind,
-          body: saved.body,
-          tags: saved.tags,
-          pictureKey: saved.pictureKey,
-        }
-      : emptyStory,
-  );
-
-  const commonApp = commonAppSchools();
-  const ownApp = studentSchools().filter((s) => s.application === 'own');
-  const reading = commonApp.filter((s) => inMain[s.id] ?? true).length;
+  const schools = listSchools({ catalog, list });
+  const commonApp = commonAppSchools(schools);
+  const ownApp = schools.filter((s) => s.application === 'own');
+  const reading = mainEssaySchools(schools, list).length;
+  const inMain = (id: string) => list.find((s) => s.schoolId === id)?.inMainEssay ?? true;
+  const story = stories.find((s) => s.id === mainEssay?.storyId) ?? null;
 
   return (
     <Page
@@ -72,79 +72,90 @@ export default function MainEssayPage({ mode }: { mode: StepMode }) {
       bottomBar={
         <StepBar
           mode={mode}
-          status={`Counts for ${reading} schools`}
-          action={{ label: 'Find my prompts', onClick: () => navigate('/setup/schools/finding') }}
+          status={`Counts for ${plural(reading, 'school')}`}
+          action={{
+            label: 'Find my prompts',
+            onClick: () => navigate('/setup/schools/finding'),
+            disabled: schools.length === 0,
+          }}
         />
       }
     >
-      <div className="flex flex-col gap-6">
-        <Card padded={false} className="flex flex-col gap-[18px] p-7">
-          <CardHead
+      {!ready ? (
+        <p role="status" className="text-14 text-muted">
+          Loading your main essay…
+        </p>
+      ) : (
+        <div className="flex flex-col gap-6">
+          <Section
             label="SCHOOLS THAT READ IT"
-            right={`${reading} of ${commonApp.length} schools`}
-          />
-          <div className="flex flex-wrap gap-2">
-            {commonApp.map((s) => (
-              <TagToggle
-                key={s.id}
-                pressed={inMain[s.id] ?? true}
-                onToggle={(on) => setInMain({ ...inMain, [s.id]: on })}
-              >
-                {s.shortName}
-              </TagToggle>
-            ))}
-            {ownApp.map((s) => (
-              <span
-                key={s.id}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-dashed border-border bg-paper px-3 text-muted"
-              >
-                <span className="text-14">{s.shortName}</span>
-                <span className="text-12">own application</span>
-              </span>
-            ))}
-          </div>
-        </Card>
+            right={mainEssayCountLabel(reading, commonApp.length)}
+          >
+            {schools.length === 0 ? (
+              <p className="text-14 text-muted">Add your schools first.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {commonApp.map((s) => (
+                  <TagToggle
+                    key={s.id}
+                    pressed={inMain(s.id)}
+                    onToggle={(on) => setInMainEssay(s.id, on)}
+                  >
+                    {s.shortName}
+                  </TagToggle>
+                ))}
+                {ownApp.map((s) => (
+                  <span
+                    key={s.id}
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-dashed border-border bg-paper px-3 text-muted"
+                  >
+                    <span className="text-14">{s.shortName}</span>
+                    <span className="text-12">own application</span>
+                  </span>
+                ))}
+              </div>
+            )}
+          </Section>
 
-        <Card padded={false} className="flex flex-col gap-[18px] p-7">
-          <CardHead label="COMMON APP PROMPT" right={`${MAIN_ESSAY_WORD_LIMIT} words`} />
-          <div className="relative">
-            <label htmlFor={promptId} className="sr-only">
-              Common App prompt ({COMMON_APP_CYCLE})
-            </label>
-            <select
-              id={promptId}
-              value={prompt ?? ''}
-              onChange={(e) => setPrompt(e.target.value ? Number(e.target.value) : null)}
-              className="h-11 w-full appearance-none rounded-lg border border-muted bg-white pr-10 pl-3.5 text-14 text-ink outline-none focus:border-2 focus:border-teal focus:pl-[13px]"
-            >
-              <option value="">Choose a prompt</option>
-              {commonAppPrompts.map((p) => (
-                <option key={p.number} value={p.number}>
-                  {promptOptionLabel(p)}
-                </option>
-              ))}
-            </select>
-            <IconChevronDown
-              size={20}
-              className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-strong"
+          <Section label="COMMON APP PROMPT" right={`${MAIN_ESSAY_WORD_LIMIT} words`}>
+            <div className="relative">
+              <label htmlFor={promptId} className="sr-only">
+                Common App prompt ({COMMON_APP_CYCLE})
+              </label>
+              <select
+                id={promptId}
+                value={mainEssay?.commonAppPrompt ?? ''}
+                onChange={(e) => setCommonAppPrompt(e.target.value ? Number(e.target.value) : null)}
+                className="h-11 w-full appearance-none rounded-lg border border-muted bg-white pr-10 pl-3.5 text-14 text-ink outline-none focus:border-2 focus:border-teal focus:pl-[13px]"
+              >
+                <option value="">Choose a prompt</option>
+                {commonAppPrompts.map((p) => (
+                  <option key={p.number} value={p.number}>
+                    {promptOptionLabel(p)}
+                  </option>
+                ))}
+              </select>
+              <IconChevronDown
+                size={20}
+                className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-strong"
+              />
+            </div>
+          </Section>
+
+          <Section label="YOUR STORY">
+            <StoryForm
+              // A new form when the saved story changes (e.g. loaded after a reload).
+              key={story?.id ?? 'new'}
+              initial={story ? draftFromStory(story) : null}
+              onSave={async (draft) => {
+                const ok = await saveMainStory(draft);
+                if (ok) toast(`${draft.title.trim()} saved as your main essay story.`);
+                return ok;
+              }}
             />
-          </div>
-        </Card>
-
-        <Card padded={false} className="flex flex-col gap-[18px] p-7">
-          <CardHead label="YOUR STORY" />
-          <StoryFields value={story} onChange={setStory} />
-          <div className="flex justify-end">
-            <Button
-              variant="secondary"
-              disabled={!canSaveStory(story)}
-              onClick={() => toast(`${story.title} saved as your main essay story.`)}
-            >
-              Save story
-            </Button>
-          </div>
-        </Card>
-      </div>
+          </Section>
+        </div>
+      )}
     </Page>
   );
 }
