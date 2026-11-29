@@ -26,6 +26,7 @@ import {
 } from '@/lib/promptGroups';
 import { sortByDeadline } from '@/lib/schoolSearch';
 import { uploadStoryPicture } from '@/lib/storage';
+import { buildGrid, fixedMessage, MAIN_COLUMN_ID, type GridInput } from '@/lib/repeats';
 import { storyUses } from '@/lib/stories';
 import { rememberPictureSrc } from '@/components/useStoryPictureSrc';
 import { supabase } from '@/lib/supabase';
@@ -106,6 +107,10 @@ interface StudentActions {
   uploadPicture: (file: File) => Promise<string | null>;
   /** Deletes a story; clears it from the main essay, groups and overrides, with Undo. */
   deleteStory: (storyId: string) => void;
+  /** Drop on a grid column: sets the group's story (or the main essay story), with Undo. */
+  setColumnStory: (columnId: string, storyId: string) => void;
+  /** Cell menu: a story for one school only; picking the group's story removes the override. */
+  setSchoolStory: (groupId: string, schoolId: string, storyId: string) => void;
   /** Prompt groups: creates the six starting boxes if the student has none yet. */
   ensureGroups: () => Promise<void>;
   /** Moves one card (drag or ⋮ menu), saves it and shows the Undo toast. */
@@ -230,6 +235,14 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     set({ prompts, catalog: withCounts(get().catalog, prompts) });
 
   let ensuring = false;
+
+  /** "Fixed. Penn now hears two different stories." when a change cleared a repeat. */
+  const fixedAfter = (before: GridInput) =>
+    fixedMessage(
+      buildGrid(before),
+      buildGrid(gridInputOf(get())),
+      (id) => get().catalog.find((s) => s.id === id)?.shortName ?? 'That school',
+    );
 
   const placementRow = (userId: string, p: Placement) => ({
     user_id: userId,
@@ -740,6 +753,128 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       });
     },
 
+    setColumnStory: (columnId, storyId) => {
+      const userId = uid();
+      const story = get().stories.find((s) => s.id === storyId);
+      if (!userId || !story) return;
+      const before = gridInputOf(get());
+      const prevMain = get().mainEssay;
+      const prevStory =
+        columnId === MAIN_COLUMN_ID
+          ? (prevMain?.storyId ?? null)
+          : (get().groupStory[columnId] ?? null);
+      if (prevStory === storyId) return;
+      // A school-only story that now matches the group's story is no longer needed.
+      const redundant = get().overrides.filter(
+        (o) => o.groupId === columnId && o.storyId === storyId,
+      );
+
+      const apply = (
+        to: string | null,
+        drop: SchoolStoryOverride[],
+        restore: SchoolStoryOverride[],
+      ) => {
+        if (columnId === MAIN_COLUMN_ID) {
+          const current = get().mainEssay;
+          set({
+            mainEssay: {
+              commonAppPrompt: current?.commonAppPrompt ?? null,
+              wordLimit: current?.wordLimit ?? MAIN_ESSAY_WORD_LIMIT,
+              storyId: to,
+            },
+          });
+          saveMainEssay({ story_id: to });
+          return;
+        }
+        const dropKeys = new Set(drop.map((o) => `${o.groupId}:${o.schoolId}`));
+        set({
+          groupStory: { ...get().groupStory, [columnId]: to },
+          overrides: [
+            ...get().overrides.filter((o) => !dropKeys.has(`${o.groupId}:${o.schoolId}`)),
+            ...restore,
+          ],
+        });
+        persist('stories by school', async () => {
+          try {
+            must(await supabase.from('group_story').upsert({ group_id: columnId, story_id: to }));
+            for (const o of drop)
+              must(
+                await supabase
+                  .from('school_story_override')
+                  .delete()
+                  .eq('group_id', o.groupId)
+                  .eq('school_id', o.schoolId),
+              );
+            if (restore.length)
+              must(
+                await supabase.from('school_story_override').upsert(
+                  restore.map((o) => ({
+                    user_id: userId,
+                    group_id: o.groupId,
+                    school_id: o.schoolId,
+                    story_id: o.storyId,
+                  })),
+                ),
+              );
+            return { error: null };
+          } catch (error) {
+            return { error };
+          }
+        });
+      };
+
+      apply(storyId, redundant, []);
+      const column =
+        columnId === MAIN_COLUMN_ID
+          ? 'your main essay'
+          : (get().groups.find((g) => g.id === columnId)?.name ?? 'this essay');
+      toast(fixedAfter(before) ?? `${story.title} set for ${column}.`, {
+        onUndo: () => apply(prevStory, [], redundant),
+      });
+    },
+
+    setSchoolStory: (groupId, schoolId, storyId) => {
+      const userId = uid();
+      if (!userId) return;
+      const before = gridInputOf(get());
+      const key = (o: SchoolStoryOverride) => o.groupId === groupId && o.schoolId === schoolId;
+      const prev = get().overrides.find(key) ?? null;
+      const groupStoryId = get().groupStory[groupId] ?? null;
+      const next: SchoolStoryOverride | null =
+        storyId === groupStoryId ? null : { groupId, schoolId, storyId };
+      if ((prev?.storyId ?? null) === (next?.storyId ?? null)) return;
+
+      const apply = (row: SchoolStoryOverride | null) => {
+        set({ overrides: [...get().overrides.filter((o) => !key(o)), ...(row ? [row] : [])] });
+        persist('stories by school', () =>
+          row
+            ? supabase.from('school_story_override').upsert({
+                user_id: userId,
+                group_id: groupId,
+                school_id: schoolId,
+                story_id: row.storyId,
+              })
+            : supabase
+                .from('school_story_override')
+                .delete()
+                .eq('group_id', groupId)
+                .eq('school_id', schoolId),
+        );
+      };
+      apply(next);
+
+      const school = get().catalog.find((s) => s.id === schoolId)?.shortName ?? 'This school';
+      const group = get().groups.find((g) => g.id === groupId)?.name ?? 'this group';
+      const title = get().stories.find((s) => s.id === storyId)?.title ?? 'that story';
+      toast(
+        fixedAfter(before) ??
+          (next
+            ? `Only ${school} hears ${title} here.`
+            : `${school} hears the ${group} story again.`),
+        { onUndo: () => apply(prev) },
+      );
+    },
+
     ensureGroups: async () => {
       const userId = uid();
       if (!userId || get().groups.length > 0 || ensuring) return;
@@ -943,6 +1078,18 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 });
 
 // ---------- Derived values ----------
+
+/** What lib/repeats needs from the store (Stories by school, School view). */
+export const gridInputOf = (s: StudentData): GridInput => ({
+  schools: listSchools(s),
+  list: s.list,
+  groups: s.groups,
+  prompts: s.prompts,
+  placements: s.placements,
+  mainEssay: s.mainEssay,
+  groupStory: s.groupStory,
+  overrides: s.overrides,
+});
 
 /** The student's schools with their catalog data, soonest deadline first. */
 export const listSchools = (s: Pick<StudentData, 'catalog' | 'list'>): CatalogSchool[] => {
