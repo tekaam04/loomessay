@@ -230,9 +230,12 @@ describe('schools that need your prompts', () => {
     await waitFor(() => expect(currentPath()).toBe('/setup/prompt-groups'), { timeout: 3000 });
     await user.click(screen.getByRole('radio', { name: 'By school' }));
     const emory = screen.getByRole('region', { name: 'Emory' });
-    await user.click(within(emory).getByRole('button', { name: "+ Add Emory's own essay" }));
+    await user.click(within(emory).getByRole('button', { name: '+ Add Emory’s own essay' }));
     expect(screen.getByRole('dialog', { name: 'Emory University’s prompts' })).toBeInTheDocument();
     // A school with prompts has no dashed row.
+    await user.keyboard('{Escape}');
+    const more = screen.queryByRole('button', { name: /more schools/ });
+    if (more) await user.click(more);
     expect(
       within(screen.getByRole('region', { name: 'Penn' })).queryByRole('button', {
         name: /own essay/,

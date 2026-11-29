@@ -1,107 +1,146 @@
 // Written with Claude Code
-// Prompt groups, By school view (BUILD_GUIDE section 11), from the student's
-// Supabase rows: one box per school on their list (deadline order), including
-// schools they added. The first chip is "Main essay, 650 words" for main essay
-// schools; then each prompt they can see, in its group's color. A school that
-// doesn't read the main essay, or has no prompts yet, shows the dashed
-// "+ Add {School}'s own essay" row. For a school Loom has no prompts for (or one
-// the student added) that row opens the school's prompts dialog.
+// Prompt groups, By school view (BUILD_GUIDE section 11, Figma "Prompt groups
+// (by school)"): a white box per school in deadline order ("+ N more schools"
+// shows the rest), listing its prompts as rows in their group's color with the
+// word limit. Main essay schools start with "Main essay, 650 words" (dark
+// outline, story picture). Own-application and taken-out schools show a dashed
+// "+ Add {School}'s own essay" row that opens the side panel. A school Loom has
+// no prompts for (or one the student added) opens the school's prompts dialog.
+// Clicking a row switches to By essay and highlights that card.
 import { useState } from 'react';
 import { GroupDot, StoryPicture, groupClasses } from '@/components';
-import { listSchools, promptsOf, useStudentData, useStudentStore } from '@/app/studentStore';
+import { promptsOf, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
 import { cn } from '@/lib/cn';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
 import { mainEssayStatus } from '@/lib/mainEssay';
+import { formatDeadlineDate } from '@/lib/timezone';
 import { SchoolDialog, type SchoolDialogMode } from '@/features/schools/SchoolDialog';
+import { OwnEssayPanel } from './OwnEssayPanel';
+import type { PromptGroupsData } from './usePromptGroups';
 
-export function BySchoolView() {
-  const { ready } = useStudentData();
+const SHOWN = 8;
+const row =
+  'flex min-h-9 w-full items-center gap-2 rounded-lg border px-2.5 text-left text-13 font-semibold text-ink';
+
+export function BySchoolView({
+  data,
+  onOpenPrompt,
+}: {
+  data: PromptGroupsData;
+  onOpenPrompt: (promptId: string) => void;
+}) {
   const userId = useUserStore((s) => s.userId);
-  const catalog = useStudentStore((s) => s.catalog);
+  const timeZone = useUserStore((s) => s.profile?.timeZone ?? 'America/New_York');
   const list = useStudentStore((s) => s.list);
   const prompts = useStudentStore((s) => s.prompts);
-  const placements = useStudentStore((s) => s.placements);
-  const groups = useStudentStore((s) => s.groups);
   const mainEssay = useStudentStore((s) => s.mainEssay);
   const stories = useStudentStore((s) => s.stories);
   const [dialog, setDialog] = useState<SchoolDialogMode | null>(null);
+  const [ownFor, setOwnFor] = useState<{ id: string; shortName: string } | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
-  if (!ready) {
-    return (
-      <p role="status" className="text-14 text-muted">
-        Loading your schools…
-      </p>
-    );
-  }
-
-  const schools = listSchools({ catalog, list });
+  const { schools, groups, placements } = data;
   const mainStory = stories.find((s) => s.id === mainEssay?.storyId);
-  const groupOf = (promptId: string) => {
-    const pl = placements.find((p) => p.promptId === promptId);
-    return groups.find((g) => g.id === pl?.groupId);
-  };
+  const groupById = new Map(groups.map((g) => [g.id, g]));
+  const placementOf = new Map(placements.map((p) => [p.promptId, p]));
+  const shown = showAll ? schools : schools.slice(0, SHOWN);
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-        {schools.map((s) => {
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+        {shown.map((s) => {
           const main = mainEssayStatus(s, list);
           const own = !!userId && s.addedBy === userId;
           const schoolPrompts = promptsOf(prompts, s.id);
           const noSupplement = list.find((x) => x.schoolId === s.id)?.noSupplement ?? false;
-          const showAddRow = main !== 'reads' || (schoolPrompts.length === 0 && !noSupplement);
-          const opens: SchoolDialogMode | null = own
+          const needsPrompts = schoolPrompts.length === 0 && !noSupplement;
+          const dialogMode: SchoolDialogMode | null = own
             ? { kind: 'edit', schoolId: s.id }
             : s.needsStudentPrompts
               ? { kind: 'prompts', schoolId: s.id }
               : null;
+          const details = [
+            `Due ${formatDeadlineDate(s.deadlineAt, timeZone)}`,
+            `${schoolPrompts.length} ${schoolPrompts.length === 1 ? 'prompt' : 'prompts'}`,
+            main === 'own'
+              ? 'own application'
+              : main === 'taken-out'
+                ? 'taken out of the main essay'
+                : null,
+          ].filter(Boolean);
+
           return (
             <section
               key={s.id}
               aria-label={s.shortName}
-              className="rounded-card border border-border bg-white p-4"
+              className="rounded-[18px] border border-border bg-white p-4"
             >
               <p className="font-semibold">{s.shortName}</p>
-              {main !== 'reads' && (
-                <p className="text-12 text-muted">
-                  {main === 'own' ? 'own application' : 'taken out of the main essay'}
-                </p>
-              )}
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <p className="mb-3 text-12 text-muted">{details.join(', ')}</p>
+              <ul className="flex flex-col gap-1.5">
                 {main === 'reads' && (
-                  <li className="inline-flex items-center gap-1.5 rounded-xl border border-ink bg-white px-2 py-1 text-12 font-semibold">
+                  <li className={cn(row, 'border-ink bg-white')}>
                     <StoryPicture
                       pictureKey={mainStory?.pictureKey ?? null}
+                      pictureUrl={mainStory?.pictureUrl}
                       variant="glyph"
-                      size={14}
+                      size={18}
                     />
-                    Main essay, {mainEssay?.wordLimit ?? MAIN_ESSAY_WORD_LIMIT} words
+                    <span className="flex-1">Main essay</span>
+                    <span className="font-normal text-muted-strong">
+                      {mainEssay?.wordLimit ?? MAIN_ESSAY_WORD_LIMIT} words
+                    </span>
                   </li>
                 )}
-                {showAddRow && (
-                  <li className="w-full">
+                {main !== 'reads' && !dialogMode && (
+                  <li>
                     <button
                       type="button"
-                      onClick={() => opens && setDialog(opens)}
-                      className="min-h-9 w-full rounded-xl border border-dashed border-edge px-3 text-left text-12 font-semibold text-teal hover:bg-paper"
+                      onClick={() => setOwnFor({ id: s.id, shortName: s.shortName })}
+                      className={cn(row, 'border-dashed border-edge text-teal hover:bg-paper')}
                     >
-                      + Add {s.shortName}&apos;s own essay
+                      + Add {s.shortName}’s own essay
+                    </button>
+                  </li>
+                )}
+                {dialogMode && (needsPrompts || main !== 'reads') && (
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() => setDialog(dialogMode)}
+                      className={cn(row, 'border-dashed border-edge text-teal hover:bg-paper')}
+                    >
+                      + Add {s.shortName}’s own essay
                     </button>
                   </li>
                 )}
                 {schoolPrompts.map((p) => {
-                  const g = groupOf(p.id);
+                  const pl = placementOf.get(p.id);
+                  const g = pl?.groupId ? groupById.get(pl.groupId) : undefined;
+                  const g2 = pl?.secondGroupId ? groupById.get(pl.secondGroupId) : undefined;
                   return (
-                    <li
-                      key={p.id}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-xl px-2 py-1 text-12 font-semibold text-ink',
-                        g ? groupClasses[g.colorKey].chip : 'bg-subtle',
-                      )}
-                    >
-                      {g && <GroupDot colorKey={g.colorKey} />}
-                      {g ? g.name : 'Not grouped'}, {p.wordLimit}
+                    <li key={p.id}>
+                      <button
+                        type="button"
+                        onClick={() => onOpenPrompt(p.id)}
+                        title={p.text}
+                        className={cn(
+                          row,
+                          'hover:brightness-[0.97]',
+                          g ? groupClasses[g.colorKey].box : 'border-border bg-subtle',
+                          g2 && 'border-2 border-marigold',
+                        )}
+                      >
+                        {g && <GroupDot colorKey={g.colorKey} />}
+                        <span className="min-w-0 flex-1 truncate">
+                          {g ? g.name : 'Not grouped'}
+                          {g2 && ` + ${g2.name}`}
+                        </span>
+                        <span className="font-normal whitespace-nowrap text-muted-strong">
+                          {p.wordLimit} words
+                        </span>
+                      </button>
                     </li>
                   );
                 })}
@@ -110,7 +149,17 @@ export function BySchoolView() {
           );
         })}
       </div>
+      {schools.length > SHOWN && (
+        <button
+          type="button"
+          onClick={() => setShowAll((v) => !v)}
+          className="mt-3 min-h-9 text-13 font-semibold text-muted-strong hover:underline"
+        >
+          {showAll ? 'Show fewer schools' : `+ ${schools.length - SHOWN} more schools`}
+        </button>
+      )}
       <SchoolDialog mode={dialog} onClose={() => setDialog(null)} />
+      <OwnEssayPanel school={ownFor} onClose={() => setOwnFor(null)} />
     </>
   );
 }

@@ -13,6 +13,17 @@ import { toast } from '@/components/toastStore';
 import { promptChanges, promptRows, schoolRow, type AddedSchoolDraft } from '@/lib/addedSchools';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
 import { placementChanges, type PromptRef } from '@/lib/placements';
+import {
+  applyMove,
+  defaultGroups,
+  moveToast,
+  newGroupName,
+  nextGroupColor,
+  nextGroupPosition,
+  presortChanges,
+  sameSpot,
+  type MoveTarget,
+} from '@/lib/promptGroups';
 import { sortByDeadline } from '@/lib/schoolSearch';
 import { supabase } from '@/lib/supabase';
 import type { EssayGroup, MainEssay, School, Story, StudentSchool } from '@/lib/types';
@@ -72,6 +83,17 @@ interface StudentActions {
   setCommonAppPrompt: (prompt: number | null) => void;
   /** Saves the main essay story (new row, or updates the current one). Resolves false on failure. */
   saveMainStory: (input: StoryInput) => Promise<boolean>;
+  /** Prompt groups: creates the six starting boxes if the student has none yet. */
+  ensureGroups: () => Promise<void>;
+  /** Moves one card (drag or ⋮ menu), saves it and shows the Undo toast. */
+  movePrompt: (promptId: string, target: MoveTarget) => void;
+  /** "Pre-sort for me": the keyword rule on every ungrouped prompt; returns how many moved. */
+  presortAll: () => number;
+  /** "+ New group": adds a box at the end and returns its id. */
+  createGroup: (name?: string) => string | null;
+  renameGroup: (groupId: string, name: string) => void;
+  /** "{School}'s own essay": saves a student prompt and drops it in Not grouped. */
+  addOwnEssay: (schoolId: string, text: string, wordLimit: number) => Promise<boolean>;
   /** Copies the list's prompts into prompt_placements; returns the counts shown on Finding. */
   findPrompts: () => Promise<{ schools: number; prompts: number }>;
   clear: () => void;
@@ -111,6 +133,14 @@ const toPrompt = (r: Row): VisiblePrompt => ({
   text: r.text as string,
   wordLimit: r.word_limit as number,
   addedBy: (r.added_by as string | null) ?? null,
+});
+
+const toGroup = (g: Row): EssayGroup => ({
+  id: g.id as string,
+  name: g.name as string,
+  colorKey: g.color_key as GroupColorKey,
+  needsStory: (g.needs_story as boolean) ?? true,
+  position: g.position as number,
 });
 
 const toStory = (r: Row): Story => ({
@@ -163,6 +193,33 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 
   const setPrompts = (prompts: VisiblePrompt[]) =>
     set({ prompts, catalog: withCounts(get().catalog, prompts) });
+
+  let ensuring = false;
+
+  const placementRow = (userId: string, p: Placement) => ({
+    user_id: userId,
+    prompt_id: p.promptId,
+    group_id: p.groupId,
+    second_group_id: p.secondGroupId,
+  });
+
+  /** Swaps in changed placements, saves them, and offers Undo back to `before`. */
+  const savePlacements = (changed: Placement[], before: Placement[], message: string) => {
+    const userId = uid();
+    if (!userId || changed.length === 0) return;
+    const apply = (rows: Placement[]) => {
+      const byId = new Map(rows.map((r) => [r.promptId, r]));
+      set({ placements: get().placements.map((p) => byId.get(p.promptId) ?? p) });
+      persist('prompt groups', () =>
+        supabase.from('prompt_placements').upsert(
+          rows.map((r) => placementRow(userId, r)),
+          { onConflict: 'user_id,prompt_id' },
+        ),
+      );
+    };
+    apply(changed);
+    toast(message, { onUndo: () => apply(before) });
+  };
 
   return {
     ...empty,
@@ -227,13 +284,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           groupId: (r.group_id as string | null) ?? null,
           secondGroupId: (r.second_group_id as string | null) ?? null,
         })),
-        groups: (groups.data ?? []).map((g) => ({
-          id: g.id as string,
-          name: g.name as string,
-          colorKey: g.color_key as GroupColorKey,
-          needsStory: (g.needs_story as boolean) ?? true,
-          position: g.position as number,
-        })),
+        groups: (groups.data ?? []).map(toGroup),
         mainEssay: main.data
           ? {
               commonAppPrompt: (main.data.common_app_prompt as number | null) ?? null,
@@ -528,6 +579,154 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       });
       if (currentId !== story.id) saveMainEssay({ story_id: story.id });
       return true;
+    },
+
+    ensureGroups: async () => {
+      const userId = uid();
+      if (!userId || get().groups.length > 0 || ensuring) return;
+      ensuring = true;
+      try {
+        const { data, error } = await supabase
+          .from('essay_groups')
+          .insert(
+            defaultGroups().map((g) => ({
+              user_id: userId,
+              name: g.name,
+              color_key: g.colorKey,
+              needs_story: g.needsStory,
+              position: g.position,
+            })),
+          )
+          .select('id, name, color_key, needs_story, position');
+        if (error) throw error;
+        set({ groups: (data ?? []).map(toGroup).sort((a, b) => a.position - b.position) });
+      } catch (e) {
+        console.error('Creating your groups failed', e);
+        toast("Couldn't set up your groups.", {
+          action: { label: 'Retry', onClick: () => void get().ensureGroups() },
+        });
+      } finally {
+        ensuring = false;
+      }
+    },
+
+    movePrompt: (promptId, target) => {
+      const before = get().placements.find((p) => p.promptId === promptId);
+      if (!before) return;
+      const after = applyMove(before, target);
+      if (sameSpot(before, after)) return;
+      const prompt = get().prompts.find((p) => p.id === promptId);
+      const school = get().catalog.find((s) => s.id === prompt?.schoolId);
+      const groupName = (id: string) => get().groups.find((g) => g.id === id)?.name ?? 'a group';
+      savePlacements([after], [before], moveToast(school?.shortName ?? 'The', target, groupName));
+    },
+
+    presortAll: () => {
+      const { placements, groups, prompts, catalog } = get();
+      const changes = presortChanges(placements, groups, (id) => {
+        const p = prompts.find((x) => x.id === id);
+        const s = catalog.find((x) => x.id === p?.schoolId);
+        if (!p || !s) return undefined;
+        return {
+          text: p.text,
+          wordLimit: p.wordLimit,
+          schoolNames: [s.name, s.shortName, ...s.aliases],
+        };
+      });
+      if (changes.length === 0) {
+        toast('No prompt matched a group. Drag them in, or use ⋮.');
+        return 0;
+      }
+      const ids = new Set(changes.map((c) => c.promptId));
+      const before = placements.filter((p) => ids.has(p.promptId));
+      savePlacements(
+        changes,
+        before,
+        `${changes.length} ${changes.length === 1 ? 'prompt' : 'prompts'} sorted.`,
+      );
+      return changes.length;
+    },
+
+    createGroup: (name) => {
+      const userId = uid();
+      if (!userId) return null;
+      const groups = get().groups;
+      const group: EssayGroup = {
+        id: crypto.randomUUID(),
+        name: name?.trim() || newGroupName(groups),
+        colorKey: nextGroupColor(groups),
+        needsStory: true,
+        position: nextGroupPosition(groups),
+      };
+      set({ groups: [...groups, group] });
+      persist('groups', () =>
+        supabase.from('essay_groups').insert({
+          id: group.id,
+          user_id: userId,
+          name: group.name,
+          color_key: group.colorKey,
+          needs_story: group.needsStory,
+          position: group.position,
+        }),
+      );
+      return group.id;
+    },
+
+    renameGroup: (groupId, name) => {
+      const clean = name.trim();
+      const group = get().groups.find((g) => g.id === groupId);
+      if (!clean || !group || group.name === clean) return;
+      set({ groups: get().groups.map((g) => (g.id === groupId ? { ...g, name: clean } : g)) });
+      persist('groups', () =>
+        supabase.from('essay_groups').update({ name: clean }).eq('id', groupId),
+      );
+    },
+
+    addOwnEssay: async (schoolId, text, wordLimit) => {
+      const userId = uid();
+      if (!userId) return false;
+      try {
+        const row = must(
+          await supabase
+            .from('school_prompts')
+            .insert({
+              school_id: schoolId,
+              text: text.trim(),
+              word_limit: wordLimit,
+              added_by: userId,
+            })
+            .select('id, school_id, text, word_limit, added_by')
+            .single(),
+        ) as Row;
+        const prompt = toPrompt(row);
+        must(
+          await supabase
+            .from('prompt_placements')
+            .upsert(
+              { user_id: userId, prompt_id: prompt.id, group_id: null, second_group_id: null },
+              { onConflict: 'user_id,prompt_id' },
+            ),
+        );
+        setPrompts([...get().prompts, prompt]);
+        set({
+          placements: [
+            ...get().placements,
+            { promptId: prompt.id, groupId: null, secondGroupId: null },
+          ],
+        });
+        const school = get().catalog.find((s) => s.id === schoolId);
+        toast(`${school?.shortName ?? 'The'} essay added to Not grouped.`);
+        return true;
+      } catch (e) {
+        console.error('Adding the essay failed', e);
+        toast("Couldn't add the essay.", {
+          action: {
+            label: 'Retry',
+            onClick: () => void get().addOwnEssay(schoolId, text, wordLimit),
+          },
+        });
+        return false;
+      }
     },
 
     findPrompts: async () => {
