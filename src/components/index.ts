@@ -17,3 +17,4 @@ export * from './useDocumentTitle';
 export * from './Icon';
 export * from './fields';
 export * from './Switch';
+export * from './AnchoredMenu';

@@ -4,12 +4,14 @@
 // (20 px, no tile, used repeated inside grid cells). Keys match Figma and
 // stories.picture_key: water, shop, teach, pagume, radio. Water and radio
 // are Figma's own SVG files; the others are drawn from Figma's shapes.
-// An uploaded picture (pictureUrl) replaces the drawing.
+// An uploaded picture (pictureUrl: a story-pictures path or a URL) replaces
+// the drawing once its signed URL is ready.
 import type { PictureKey } from '@/styles/tokens';
 import waterTile from '@/assets/stories/water-tile.svg';
 import waterGlyph from '@/assets/stories/water-glyph.svg';
 import radioTile from '@/assets/stories/radio-tile.svg';
 import radioGlyph from '@/assets/stories/radio-glyph.svg';
+import { useStoryPictureSrc } from './useStoryPictureSrc';
 
 const svgFiles: Partial<Record<PictureKey, { tile: string; glyph: string }>> = {
   water: { tile: waterTile, glyph: waterGlyph },
@@ -93,10 +95,11 @@ export function StoryPicture({
     ? { role: 'img' as const, 'aria-label': label }
     : { 'aria-hidden': true as const };
 
-  if (pictureUrl) {
+  const uploaded = useStoryPictureSrc(pictureUrl);
+  if (uploaded) {
     return (
       <img
-        src={pictureUrl}
+        src={uploaded}
         alt={label ?? ''}
         width={size}
         height={size}

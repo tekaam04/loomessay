@@ -25,8 +25,18 @@ import {
   type MoveTarget,
 } from '@/lib/promptGroups';
 import { sortByDeadline } from '@/lib/schoolSearch';
+import { uploadStoryPicture } from '@/lib/storage';
+import { storyUses } from '@/lib/stories';
+import { rememberPictureSrc } from '@/components/useStoryPictureSrc';
 import { supabase } from '@/lib/supabase';
-import type { EssayGroup, MainEssay, School, Story, StudentSchool } from '@/lib/types';
+import type {
+  EssayGroup,
+  MainEssay,
+  School,
+  SchoolStoryOverride,
+  Story,
+  StudentSchool,
+} from '@/lib/types';
 import type { GroupColorKey, PictureKey } from '@/styles/tokens';
 import { persist, useUserStore } from './userStore';
 
@@ -61,9 +71,16 @@ export interface StudentData {
   groups: EssayGroup[];
   mainEssay: MainEssay | null;
   stories: Story[];
+  /** group_story: group id -> the story every school in that group hears (null = none yet). */
+  groupStory: Record<string, string | null>;
+  /** school_story_override rows: one school hears a different story in a group. */
+  overrides: SchoolStoryOverride[];
 }
 
-export type StoryInput = Pick<Story, 'title' | 'kind' | 'body' | 'tags' | 'pictureKey'>;
+export type StoryInput = Pick<
+  Story,
+  'title' | 'kind' | 'body' | 'tags' | 'pictureKey' | 'pictureUrl'
+>;
 
 interface StudentActions {
   load: (userId: string) => Promise<void>;
@@ -83,6 +100,12 @@ interface StudentActions {
   setCommonAppPrompt: (prompt: number | null) => void;
   /** Saves the main essay story (new row, or updates the current one). Resolves false on failure. */
   saveMainStory: (input: StoryInput) => Promise<boolean>;
+  /** Add a story panel: creates a story, or updates `storyId`. Resolves the story id or null. */
+  saveStory: (input: StoryInput, storyId?: string) => Promise<string | null>;
+  /** Uploads a jpg/png to story-pictures/{userId}/ and resolves its path (null on failure). */
+  uploadPicture: (file: File) => Promise<string | null>;
+  /** Deletes a story; clears it from the main essay, groups and overrides, with Undo. */
+  deleteStory: (storyId: string) => void;
   /** Prompt groups: creates the six starting boxes if the student has none yet. */
   ensureGroups: () => Promise<void>;
   /** Moves one card (drag or ⋮ menu), saves it and shows the Undo toast. */
@@ -109,6 +132,8 @@ const empty: StudentData = {
   groups: [],
   mainEssay: null,
   stories: [],
+  groupStory: {},
+  overrides: [],
 };
 
 type Row = Record<string, unknown>;
@@ -151,6 +176,16 @@ const toStory = (r: Row): Story => ({
   tags: (r.tags as string[]) ?? [],
   pictureKey: (r.picture_key as PictureKey | null) ?? null,
   pictureUrl: (r.picture_url as string | null) ?? null,
+});
+
+const storyRow = (userId: string, input: StoryInput) => ({
+  user_id: userId,
+  title: input.title.trim(),
+  kind: input.kind,
+  body: input.body,
+  tags: input.tags,
+  picture_key: input.pictureKey,
+  picture_url: input.pictureUrl,
 });
 
 /** Every school's promptCount from the prompts the student can see, soonest deadline first. */
@@ -225,33 +260,40 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     ...empty,
 
     load: async (userId) => {
-      const [schools, prompts, list, placements, groups, main, stories] = await Promise.all([
-        supabase
-          .from('schools')
-          .select(
-            'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
-          ),
-        supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
-        supabase
-          .from('student_schools')
-          .select('school_id, in_main_essay, no_supplement')
-          .eq('user_id', userId),
-        supabase
-          .from('prompt_placements')
-          .select('prompt_id, group_id, second_group_id')
-          .eq('user_id', userId),
-        supabase
-          .from('essay_groups')
-          .select('id, name, color_key, needs_story, position')
-          .eq('user_id', userId)
-          .order('position'),
-        supabase
-          .from('main_essay')
-          .select('common_app_prompt, word_limit, story_id')
-          .eq('user_id', userId)
-          .maybeSingle(),
-        supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
-      ]);
+      const [schools, prompts, list, placements, groups, main, stories, groupStory, overrides] =
+        await Promise.all([
+          supabase
+            .from('schools')
+            .select(
+              'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
+            ),
+          supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
+          supabase
+            .from('student_schools')
+            .select('school_id, in_main_essay, no_supplement')
+            .eq('user_id', userId),
+          supabase
+            .from('prompt_placements')
+            .select('prompt_id, group_id, second_group_id')
+            .eq('user_id', userId),
+          supabase
+            .from('essay_groups')
+            .select('id, name, color_key, needs_story, position')
+            .eq('user_id', userId)
+            .order('position'),
+          supabase
+            .from('main_essay')
+            .select('common_app_prompt, word_limit, story_id')
+            .eq('user_id', userId)
+            .maybeSingle(),
+          supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
+          // RLS limits group_story to the student's own groups.
+          supabase.from('group_story').select('group_id, story_id'),
+          supabase
+            .from('school_story_override')
+            .select('group_id, school_id, story_id')
+            .eq('user_id', userId),
+        ]);
       const error =
         schools.error ??
         prompts.error ??
@@ -259,7 +301,9 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         placements.error ??
         groups.error ??
         main.error ??
-        stories.error;
+        stories.error ??
+        groupStory.error ??
+        overrides.error;
       if (error) {
         console.error('Loading your schools failed', error);
         set({ loadError: true });
@@ -293,6 +337,17 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
             }
           : null,
         stories: (stories.data ?? []).map(toStory),
+        groupStory: Object.fromEntries(
+          (groupStory.data ?? []).map((r) => [
+            r.group_id as string,
+            (r.story_id as string | null) ?? null,
+          ]),
+        ),
+        overrides: (overrides.data ?? []).map((r) => ({
+          groupId: r.group_id as string,
+          schoolId: r.school_id as string,
+          storyId: r.story_id as string,
+        })),
       });
     },
 
@@ -547,14 +602,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     saveMainStory: async (input) => {
       const userId = uid();
       if (!userId) return false;
-      const row = {
-        user_id: userId,
-        title: input.title.trim(),
-        kind: input.kind,
-        body: input.body,
-        tags: input.tags,
-        picture_key: input.pictureKey,
-      };
+      const row = storyRow(userId, input);
       const currentId = get().mainEssay?.storyId ?? null;
       const { data, error } = currentId
         ? await supabase.from('stories').update(row).eq('id', currentId).select().single()
@@ -579,6 +627,117 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       });
       if (currentId !== story.id) saveMainEssay({ story_id: story.id });
       return true;
+    },
+
+    saveStory: async (input, storyId) => {
+      const userId = uid();
+      if (!userId) return null;
+      const row = storyRow(userId, input);
+      const { data, error } = storyId
+        ? await supabase.from('stories').update(row).eq('id', storyId).select().single()
+        : await supabase.from('stories').insert(row).select().single();
+      if (error || !data) {
+        console.error('Saving the story failed', error);
+        toast("Couldn't save your story.", {
+          action: { label: 'Retry', onClick: () => void get().saveStory(input, storyId) },
+        });
+        return null;
+      }
+      const story = toStory(data);
+      set({
+        stories: storyId
+          ? get().stories.map((s) => (s.id === story.id ? story : s))
+          : [...get().stories, story],
+      });
+      toast(storyId ? `${story.title} saved.` : `${story.title} added.`);
+      return story.id;
+    },
+
+    uploadPicture: async (file) => {
+      const userId = uid();
+      if (!userId) return null;
+      try {
+        const path = await uploadStoryPicture(userId, file);
+        // Show it from the local copy right away; no signed URL round trip.
+        rememberPictureSrc(path, URL.createObjectURL(file));
+        return path;
+      } catch (e) {
+        console.error('Uploading the picture failed', e);
+        return null;
+      }
+    },
+
+    deleteStory: (storyId) => {
+      const userId = uid();
+      const story = get().stories.find((s) => s.id === storyId);
+      if (!userId || !story) return;
+      const { mainEssay, groupStory, overrides } = get();
+      const uses = storyUses(storyId, mainEssay, groupStory, overrides);
+      const index = get().stories.indexOf(story);
+
+      // Clear it everywhere at once; the database does the same through its
+      // foreign keys (set null on main_essay and group_story, cascade on overrides).
+      set({
+        stories: get().stories.filter((s) => s.id !== storyId),
+        mainEssay: uses.main && mainEssay ? { ...mainEssay, storyId: null } : mainEssay,
+        groupStory: Object.fromEntries(
+          Object.entries(groupStory).map(([g, id]) => [g, id === storyId ? null : id]),
+        ),
+        overrides: overrides.filter((o) => o.storyId !== storyId),
+      });
+      persist('stories', () => supabase.from('stories').delete().eq('id', storyId));
+
+      toast(`${story.title} deleted.`, {
+        onUndo: () => {
+          if (get().stories.some((s) => s.id === storyId)) return;
+          const stories = [...get().stories];
+          stories.splice(Math.min(index, stories.length), 0, story);
+          const current = get().mainEssay;
+          set({
+            stories,
+            mainEssay: uses.main && current ? { ...current, storyId } : current,
+            groupStory: {
+              ...get().groupStory,
+              ...Object.fromEntries(uses.groups.map((g) => [g, storyId])),
+            },
+            overrides: [...get().overrides, ...uses.overrides],
+          });
+          persist('stories', async () => {
+            try {
+              must(
+                await supabase.from('stories').insert({ id: story.id, ...storyRow(userId, story) }),
+              );
+              if (uses.main)
+                must(
+                  await supabase
+                    .from('main_essay')
+                    .update({ story_id: storyId })
+                    .eq('user_id', userId),
+                );
+              if (uses.groups.length)
+                must(
+                  await supabase
+                    .from('group_story')
+                    .upsert(uses.groups.map((group_id) => ({ group_id, story_id: storyId }))),
+                );
+              if (uses.overrides.length)
+                must(
+                  await supabase.from('school_story_override').upsert(
+                    uses.overrides.map((o) => ({
+                      user_id: userId,
+                      group_id: o.groupId,
+                      school_id: o.schoolId,
+                      story_id: o.storyId,
+                    })),
+                  ),
+                );
+              return { error: null };
+            } catch (error) {
+              return { error };
+            }
+          });
+        },
+      });
     },
 
     ensureGroups: async () => {

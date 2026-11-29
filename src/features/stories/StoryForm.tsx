@@ -5,22 +5,32 @@
 // until something changed since the last save.
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components';
-import { StoryFields } from './StoryFields';
+import { cn } from '@/lib/cn';
+import { StoryFields, type PictureUploader } from './StoryFields';
 import { canSaveStory, emptyStoryDraft, sameStoryDraft, type StoryDraft } from './storyDraft';
 
 export function StoryForm({
   initial,
   onSave,
+  onUpload,
   saveLabel = 'Save story',
+  saveVariant = 'secondary',
   extraActions,
+  layout = 'columns',
+  stickyActions = false,
 }: {
   /** The saved story (or null for a new one). Re-key the form when it changes. */
   initial: StoryDraft | null;
   /** Resolves true when saved. */
   onSave: (draft: StoryDraft) => Promise<boolean>;
+  onUpload?: PictureUploader;
   saveLabel?: string;
+  saveVariant?: 'primary' | 'secondary';
   /** More buttons next to Save (Cancel in the panel). */
   extraActions?: ReactNode;
+  layout?: 'columns' | 'stacked';
+  /** Side panel: the buttons stick to the bottom of the panel while the fields scroll. */
+  stickyActions?: boolean;
 }) {
   const start = initial ?? emptyStoryDraft;
   const [draft, setDraft] = useState<StoryDraft>(start);
@@ -40,13 +50,19 @@ export function StoryForm({
         if (ok) setSaved(draft);
       }}
     >
-      <StoryFields value={draft} onChange={setDraft} />
-      <div className="flex items-center justify-end gap-3">
-        {!changed && initial && <span className="text-13 text-muted">Saved</span>}
+      <StoryFields value={draft} onChange={setDraft} onUpload={onUpload} layout={layout} />
+      <div
+        className={cn(
+          'flex items-center justify-end gap-3',
+          stickyActions &&
+            'sticky bottom-0 z-10 -mx-7 -mb-6 border-t border-border bg-white px-7 py-4',
+        )}
+      >
+        {!changed && initial && !stickyActions && <span className="text-13 text-muted">Saved</span>}
         {extraActions}
         <Button
           type="submit"
-          variant="secondary"
+          variant={saveVariant}
           disabled={!canSaveStory(draft) || !changed || saving}
         >
           {saving ? 'Saving…' : saveLabel}

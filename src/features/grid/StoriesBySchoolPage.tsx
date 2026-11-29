@@ -5,6 +5,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BottomBar, Page, TextLink } from '@/components';
 import { StepBar } from '@/app/StepBar';
+import { useStudentData } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
 import { defaultSchoolViewId, schoolById } from '@/lib/mock';
 import { StoriesGrid } from './StoriesGrid';
@@ -15,6 +16,7 @@ import { ViewAs } from './ViewAs';
 
 export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
   const navigate = useNavigate();
+  const { ready } = useStudentData();
   const finishSetup = useUserStore((s) => s.finishSetup);
   const [params] = useSearchParams();
   const viewId = params.get('view');
@@ -63,13 +65,19 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
           We couldn't find that school. <TextLink to={gridPath(mode)}>Show all schools</TextLink>
         </p>
       )}
-      <div className="grid grid-cols-[240px_minmax(0,1fr)] gap-6">
-        <StoriesList />
-        <div className="flex flex-col gap-6">
-          {focus && <SchoolViewCard school={focus} />}
-          <StoriesGrid schoolHref={(id) => schoolViewHref(mode, id)} focusSchoolId={focus?.id} />
+      {!ready ? (
+        <p role="status" className="text-14 text-muted">
+          Loading your stories…
+        </p>
+      ) : (
+        <div className="grid grid-cols-[240px_minmax(0,1fr)] gap-6">
+          <StoriesList />
+          <div className="flex flex-col gap-6">
+            {focus && <SchoolViewCard school={focus} />}
+            <StoriesGrid schoolHref={(id) => schoolViewHref(mode, id)} focusSchoolId={focus?.id} />
+          </div>
         </div>
-      </div>
+      )}
     </Page>
   );
 }
