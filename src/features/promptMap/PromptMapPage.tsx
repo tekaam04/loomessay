@@ -131,7 +131,8 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
         </p>
       ) : view === 'essay' ? (
         <>
-          <Tip />
+          {/* The first-use tip belongs to setup; Edit setup shows the finished step. */}
+          {mode !== 'edit' && <Tip />}
           <ByEssayView mode={mode} data={data} highlightId={highlightId} />
         </>
       ) : (

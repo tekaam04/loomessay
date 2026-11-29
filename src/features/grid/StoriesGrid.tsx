@@ -80,6 +80,7 @@ function ColumnHeader({
     <th
       ref={setNodeRef}
       scope="col"
+      data-column-id={column.id}
       className={cn(
         'min-w-[87px] rounded-md px-[3px] pt-1 pb-3 text-left align-top font-normal whitespace-nowrap transition-[opacity,background-color]',
         dropping && 'bg-teal-tint',

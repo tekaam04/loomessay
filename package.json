@@ -15,7 +15,8 @@
     "seed:build": "tsx --tsconfig tsconfig.app.json supabase/seed/build-seed.ts",
     "db:push": "supabase db push --remote=\"$(node --env-file=.env.local -p \"process.env.POSTGRES_URL_NON_POOLING.split('?')[0]\")\"",
     "db:seed": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/seed.ts",
-    "db:test-rls": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/test-rls.ts"
+    "db:test-rls": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/test-rls.ts",
+    "reminders:run": "tsx --env-file=.env.local --tsconfig tsconfig.api.json scripts/reminders.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

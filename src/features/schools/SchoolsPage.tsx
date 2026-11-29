@@ -1,30 +1,32 @@
 // Written with Claude Code
-import { Card, Page, TextLink } from '@/components';
-import { demoProfile, promptsForSchool, studentSchools } from '@/lib/mock';
-import { formatDeadlineTime } from '@/lib/timezone';
+// Schools (Figma "Schools"): the student's schools by deadline in the shared
+// schools table; each row opens the school page. "+ Add a school" opens the
+// finished Schools step under Edit setup.
+import { useNavigate } from 'react-router-dom';
+import { useStudentData } from '@/app/studentStore';
+import { Button, Page } from '@/components';
+import { SchoolTable } from '@/features/daily/SchoolTable';
+import { useEssays } from '@/features/essays/useEssays';
 
 export default function SchoolsPage() {
-  const list = studentSchools();
+  const navigate = useNavigate();
+  const { ready } = useStudentData();
+  const essays = useEssays();
+  const n = essays.schools.length;
   return (
-    <Page title="Schools">
-      {list.length === 0 ? (
-        <Card>No schools yet. Add schools under Edit setup.</Card>
+    <Page
+      title="Schools"
+      subtitle={ready ? `${n} ${n === 1 ? 'school' : 'schools'}, sorted by deadline` : undefined}
+      actions={
+        <Button variant="secondary" onClick={() => navigate('/settings/setup/schools')}>
+          + Add a school
+        </Button>
+      }
+    >
+      {ready ? (
+        <SchoolTable schools={essays.schoolSummaries} timeZone={essays.timeZone} />
       ) : (
-        <Card padded={false}>
-          <ul className="divide-y divide-border">
-            {list.map((s) => (
-              <li key={s.id} className="flex items-center gap-4 px-5 py-3 hover:bg-paper">
-                <TextLink to={`/schools/${s.id}`} className="flex-1">
-                  {s.name}
-                </TextLink>
-                <span className="text-13 text-muted">{promptsForSchool(s.id).length} prompts</span>
-                <span className="w-56 text-right text-13 text-muted-strong">
-                  {formatDeadlineTime(s.deadlineAt, demoProfile.timeZone)}, your time
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Card>
+        <p className="text-muted">Loading your schools…</p>
       )}
     </Page>
   );

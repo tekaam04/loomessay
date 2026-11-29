@@ -1,59 +1,184 @@
 // Written with Claude Code
-import { useParams } from 'react-router-dom';
-import { Card, Page, StatusChip, TextLink } from '@/components';
-import { demoPlacements, demoProfile, groupById, promptsForSchool, schoolById } from '@/lib/mock';
-import { formatDeadlineTime } from '@/lib/timezone';
+// A school page (Figma "Penn (school page)"): what this school learns about
+// the student (the School view card, main essay included) and each of its
+// prompts with its group, limit, words written, status and story. Each prompt
+// opens the version of the essay that school reads.
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useStudentData } from '@/app/studentStore';
+import { BottomBar, Button, EssayStatusChip, Page, StoryPicture, TextLink } from '@/components';
+import { commonAppPrompt } from '@/lib/commonApp';
+import { essayPath, groupEssays, shortAnswerKey, tabBody, versionTabs } from '@/lib/essayVersions';
+import { buildSchoolView } from '@/lib/schoolView';
+import { formatDeadlineFull } from '@/lib/timezone';
+import type { Story } from '@/lib/types';
+import { wordCount } from '@/lib/wordCount';
+import { SchoolViewCard } from '@/features/grid/SchoolViewCard';
+import { useGrid } from '@/features/grid/useGrid';
+import { useEssays } from '@/features/essays/useEssays';
+
+function StoryPill({ story }: { story: Story | undefined }) {
+  if (!story) return <span className="text-13 text-muted">No story yet</span>;
+  return (
+    <span className="flex w-fit items-center gap-2 rounded-[22px] bg-subtle py-1.5 pr-3.5 pl-1.5 text-14">
+      <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={22} />
+      {story.title}
+    </span>
+  );
+}
 
 export default function SchoolPage() {
   const { schoolId } = useParams();
-  const school = schoolById(schoolId);
-  if (!school) {
+  const navigate = useNavigate();
+  const { ready } = useStudentData();
+  const essays = useEssays();
+  const { grid, stories } = useGrid();
+
+  if (!ready) {
+    return (
+      <Page title="School">
+        <p className="text-muted">Loading…</p>
+      </Page>
+    );
+  }
+  const summary = essays.schoolSummaries.find((s) => s.school.id === schoolId);
+  if (!summary) {
     return (
       <Page title="School not found">
-        <p className="mb-4 text-muted">We couldn't find that school.</p>
+        <p className="mb-4 text-muted">That school isn't on your list.</p>
         <TextLink to="/schools">All schools</TextLink>
       </Page>
     );
   }
-  const prompts = promptsForSchool(school.id);
+
+  const { school } = summary;
+  const view = buildSchoolView(grid, school.id, stories);
+  const { input, main } = essays;
+  const storyOf = (id: string | null | undefined) => (id ? essays.storyById.get(id) : undefined);
+  const mainStatus = main.status;
+  const n = view.essayCount;
+
   return (
     <Page
       title={school.shortName}
-      heading={school.name}
+      heading={`What ${school.shortName} sees`}
+      subtitle={`${school.shortName} reads ${n} of your ${n === 1 ? 'essay' : 'essays'}. Closes ${formatDeadlineFull(school.deadlineAt, essays.timeZone, essays.city)}.`}
+      back={
+        <nav
+          aria-label="Breadcrumb"
+          className="text-12 font-semibold tracking-label text-muted-strong"
+        >
+          <Link to="/schools" className="hover:underline">
+            SCHOOLS
+          </Link>{' '}
+          / {school.shortName.toUpperCase()}
+        </nav>
+      }
       actions={
-        <TextLink to={`/stories-by-school?school=${school.id}`}>
-          View as {school.shortName}
+        <TextLink to={`/stories-by-school?view=${school.id}`} className="text-14">
+          View as {school.shortName} in Stories by school
         </TextLink>
       }
+      bottomBar={
+        <BottomBar>
+          <Button variant="secondary" onClick={() => navigate('/schools')}>
+            Back to schools
+          </Button>
+        </BottomBar>
+      }
     >
-      <p className="mb-6 text-muted-strong">
-        {school.city}, {school.state}. Closes{' '}
-        {formatDeadlineTime(school.deadlineAt, demoProfile.timeZone)}, your time
-      </p>
-      <ul className="flex flex-col gap-3">
-        {prompts.map((p) => {
-          const group = groupById(
-            demoPlacements.find((pl) => pl.promptId === p.id)?.groupId ?? undefined,
-          );
-          return (
-            <li key={p.id}>
-              <Card>
-                <div className="mb-2 flex items-center gap-2">
-                  <StatusChip>{p.wordLimit} words</StatusChip>
-                  {group ? (
-                    <TextLink to={`/essays/${group.id}`} className="text-13">
-                      {group.name}
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div>
+          <SchoolViewCard schoolName={school.shortName} view={view} />
+        </div>
+        <section aria-labelledby="prompts-heading" className="flex flex-col gap-3">
+          <h2 id="prompts-heading" className="text-18 font-semibold">
+            {school.shortName}'s prompts ({summary.prompts.length + (summary.readsMain ? 1 : 0)})
+          </h2>
+          <ul className="flex flex-col gap-3">
+            {summary.readsMain && (
+              <li>
+                <Link
+                  to={essayPath(null, 'main')}
+                  className="flex flex-col gap-2 rounded-xl border border-border bg-white px-4 py-3.5 hover:bg-paper"
+                >
+                  <span className="flex items-start gap-3">
+                    <span className="flex-1 text-14 font-semibold">
+                      Main essay, {main.limit} words
+                      {writtenNote(input.drafts.find((d) => d.groupId === null)?.body)}
+                    </span>
+                    <EssayStatusChip status={mainStatus} />
+                  </span>
+                  <span className="line-clamp-2 text-14 text-muted-strong">
+                    {commonAppPrompt(main.commonAppPrompt)?.text ?? 'Common App personal essay'}
+                  </span>
+                  <StoryPill story={storyOf(main.storyId)} />
+                </Link>
+              </li>
+            )}
+            {summary.prompts.map(({ prompt, group, status }) => {
+              if (!group) {
+                return (
+                  <li
+                    key={prompt.id}
+                    className="flex flex-col gap-2 rounded-xl border border-dashed border-edge bg-white px-4 py-3.5"
+                  >
+                    <span className="text-14 font-semibold">
+                      Not grouped, {prompt.wordLimit} words
+                    </span>
+                    <span className="line-clamp-2 text-14 text-muted-strong">{prompt.text}</span>
+                    <TextLink to="/settings/setup/prompt-groups" className="text-13">
+                      Group it in Prompt groups
                     </TextLink>
-                  ) : (
-                    <StatusChip tone="marigold">Not grouped</StatusChip>
-                  )}
-                </div>
-                <p>{p.text}</p>
-              </Card>
-            </li>
-          );
-        })}
-      </ul>
+                  </li>
+                );
+              }
+              const essay = groupEssays(input, group.id).find((e) => e.promptId === prompt.id);
+              const tab = versionTabs(input, group.id).find((t) => t.key === essay?.versionKey);
+              const body = group.needsStory
+                ? tab
+                  ? tabBody(input, group.id, tab).body
+                  : ''
+                : (input.drafts.find(
+                    (d) => d.groupId === group.id && d.versionKey === shortAnswerKey(prompt.id),
+                  )?.body ?? '');
+              const override = essays.overrides.find(
+                (o) => o.groupId === group.id && o.schoolId === school.id,
+              );
+              const story = storyOf(
+                override?.storyId ?? essays.groups.find((g) => g.group.id === group.id)?.storyId,
+              );
+              const to = group.needsStory
+                ? essayPath(group.id, essay?.versionKey)
+                : `/essays?group=${group.id}`;
+              return (
+                <li key={prompt.id}>
+                  <Link
+                    to={to}
+                    className="flex flex-col gap-2 rounded-xl border border-border bg-white px-4 py-3.5 hover:bg-paper"
+                  >
+                    <span className="flex items-start gap-3">
+                      <span className="flex-1 text-14 font-semibold">
+                        {group.name}, {prompt.wordLimit} words{writtenNote(body)}
+                      </span>
+                      <EssayStatusChip status={status} />
+                    </span>
+                    <span className="line-clamp-2 text-14 text-muted-strong">{prompt.text}</span>
+                    {group.needsStory && <StoryPill story={story} />}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          {summary.prompts.length === 0 && !summary.readsMain && (
+            <p className="text-14 text-muted">No essays for {school.shortName}.</p>
+          )}
+        </section>
+      </div>
     </Page>
   );
 }
+
+const writtenNote = (body: string | undefined) => {
+  const n = wordCount(body ?? '');
+  return n > 0 ? ` (${n} written)` : '';
+};

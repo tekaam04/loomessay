@@ -26,20 +26,7 @@ export function json(status: number, body: unknown): Response {
   });
 }
 
-/** Calendar date (YYYY-MM-DD) of `date` in an IANA time zone. */
-export function localDate(date: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(date);
-}
-
-/** Whole days from date string a to date string b (both YYYY-MM-DD). */
-export function daysBetween(a: string, b: string): number {
-  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
-}
+export { daysBetween, localDate } from './reminderPlan.js';
 
 export interface ReminderSchool {
   id: string;

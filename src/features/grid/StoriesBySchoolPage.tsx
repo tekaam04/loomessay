@@ -17,7 +17,7 @@ import {
   type DragEndEvent,
   type DragOverEvent,
 } from '@dnd-kit/core';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BottomBar, Page, StoryPicture, TextLink } from '@/components';
 import { StepBar } from '@/app/StepBar';
@@ -81,6 +81,14 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
     : { ...fullGrid, repeats: [], repeatSchoolIds: new Set<string>() };
 
   const viewId = params.get('view');
+  // "Change" in the essay editor opens the grid at that essay's column.
+  const columnParam = params.get('column');
+  useEffect(() => {
+    if (!ready || !columnParam) return;
+    document
+      .querySelector(`[data-column-id="${CSS.escape(columnParam)}"]`)
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
+  }, [ready, columnParam]);
   const focus = viewId ? schools.find((s) => s.id === viewId) : undefined;
   const schoolView = focus ? buildSchoolView(grid, focus.id, stories) : null;
 
@@ -186,7 +194,7 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
                 stories={stories}
                 storyById={storyById}
                 schoolHref={(id) => schoolViewHref(mode, id)}
-                dropColumnId={dropColumnId}
+                dropColumnId={dropColumnId ?? (dragStory ? null : columnParam)}
                 focusSchoolId={focus?.id}
               />
             </div>

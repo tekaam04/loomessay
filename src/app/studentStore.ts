@@ -2,11 +2,11 @@
 // The signed-in student's setup data from Supabase (BUILD_GUIDE section 7):
 // the schools they can see (seed schools plus the ones they added), every
 // prompt they can see (seed plus their own), their student_schools list,
-// placements, groups, main_essay row and stories. Row level security decides
+// placements, groups, main_essay row, stories and essay drafts. Row level security decides
 // what "can see" means, so nothing here filters by owner. Writes are
 // optimistic where they can be: the store changes at once and the row saves in
 // the background; a failed save shows a toast with Retry (persist). Stories by
-// school and Essays still read the mock data until their steps are built.
+// school, Essays and the editor read from here too.
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { toast } from '@/components/toastStore';
@@ -31,6 +31,7 @@ import { storyUses } from '@/lib/stories';
 import { rememberPictureSrc } from '@/components/useStoryPictureSrc';
 import { supabase } from '@/lib/supabase';
 import type {
+  EssayDraft,
   EssayGroup,
   MainEssay,
   School,
@@ -76,7 +77,15 @@ export interface StudentData {
   groupStory: Record<string, string | null>;
   /** school_story_override rows: one school hears a different story in a group. */
   overrides: SchoolStoryOverride[];
+  /** essay_drafts rows: one per (group, version); groupId null = the main essay. */
+  drafts: Draft[];
 }
+
+/** An essay_drafts row as the app keeps it. */
+export type Draft = Omit<EssayDraft, 'id'>;
+
+/** Fields of a draft that the editor changes. */
+export type DraftPatch = Partial<Pick<Draft, 'body' | 'googleDocUrl' | 'complete'>>;
 
 export type StoryInput = Pick<
   Story,
@@ -124,6 +133,13 @@ interface StudentActions {
   addOwnEssay: (schoolId: string, text: string, wordLimit: number) => Promise<boolean>;
   /** Copies the list's prompts into prompt_placements; returns the counts shown on Finding. */
   findPrompts: () => Promise<{ schools: number; prompts: number }>;
+  /**
+   * Saves one or more drafts (creating rows as needed). The store changes at
+   * once; resolves false if the save failed (a toast with Retry shows).
+   */
+  saveDrafts: (
+    changes: { groupId: string | null; versionKey: string; patch: DraftPatch }[],
+  ) => Promise<boolean>;
   clear: () => void;
 }
 
@@ -139,6 +155,7 @@ const empty: StudentData = {
   stories: [],
   groupStory: {},
   overrides: [],
+  drafts: [],
 };
 
 type Row = Record<string, unknown>;
@@ -181,6 +198,14 @@ const toStory = (r: Row): Story => ({
   tags: (r.tags as string[]) ?? [],
   pictureKey: (r.picture_key as PictureKey | null) ?? null,
   pictureUrl: (r.picture_url as string | null) ?? null,
+});
+
+const toDraft = (r: Row): Draft => ({
+  groupId: (r.group_id as string | null) ?? null,
+  versionKey: r.version_key as string,
+  body: (r.body as string | null) ?? '',
+  googleDocUrl: (r.google_doc_url as string | null) ?? null,
+  complete: (r.complete as boolean) ?? false,
 });
 
 const storyRow = (userId: string, input: StoryInput) => ({
@@ -273,40 +298,54 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     ...empty,
 
     load: async (userId) => {
-      const [schools, prompts, list, placements, groups, main, stories, groupStory, overrides] =
-        await Promise.all([
-          supabase
-            .from('schools')
-            .select(
-              'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
-            ),
-          supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
-          supabase
-            .from('student_schools')
-            .select('school_id, in_main_essay, no_supplement')
-            .eq('user_id', userId),
-          supabase
-            .from('prompt_placements')
-            .select('prompt_id, group_id, second_group_id')
-            .eq('user_id', userId),
-          supabase
-            .from('essay_groups')
-            .select('id, name, color_key, needs_story, position')
-            .eq('user_id', userId)
-            .order('position'),
-          supabase
-            .from('main_essay')
-            .select('common_app_prompt, word_limit, story_id')
-            .eq('user_id', userId)
-            .maybeSingle(),
-          supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
-          // RLS limits group_story to the student's own groups.
-          supabase.from('group_story').select('group_id, story_id'),
-          supabase
-            .from('school_story_override')
-            .select('group_id, school_id, story_id')
-            .eq('user_id', userId),
-        ]);
+      const [
+        schools,
+        prompts,
+        list,
+        placements,
+        groups,
+        main,
+        stories,
+        groupStory,
+        overrides,
+        drafts,
+      ] = await Promise.all([
+        supabase
+          .from('schools')
+          .select(
+            'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
+          ),
+        supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
+        supabase
+          .from('student_schools')
+          .select('school_id, in_main_essay, no_supplement')
+          .eq('user_id', userId),
+        supabase
+          .from('prompt_placements')
+          .select('prompt_id, group_id, second_group_id')
+          .eq('user_id', userId),
+        supabase
+          .from('essay_groups')
+          .select('id, name, color_key, needs_story, position')
+          .eq('user_id', userId)
+          .order('position'),
+        supabase
+          .from('main_essay')
+          .select('common_app_prompt, word_limit, story_id')
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase.from('stories').select('*').eq('user_id', userId).order('created_at'),
+        // RLS limits group_story to the student's own groups.
+        supabase.from('group_story').select('group_id, story_id'),
+        supabase
+          .from('school_story_override')
+          .select('group_id, school_id, story_id')
+          .eq('user_id', userId),
+        supabase
+          .from('essay_drafts')
+          .select('group_id, version_key, body, google_doc_url, complete')
+          .eq('user_id', userId),
+      ]);
       const error =
         schools.error ??
         prompts.error ??
@@ -316,7 +355,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         main.error ??
         stories.error ??
         groupStory.error ??
-        overrides.error;
+        overrides.error ??
+        drafts.error;
       if (error) {
         console.error('Loading your schools failed', error);
         set({ loadError: true });
@@ -361,6 +401,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           schoolId: r.school_id as string,
           storyId: r.story_id as string,
         })),
+        drafts: (drafts.data ?? []).map(toDraft),
       });
     },
 
@@ -1073,6 +1114,49 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       return { schools: schoolIds.length, prompts: promptRefs.length };
     },
 
+    saveDrafts: async (changes) => {
+      const userId = uid();
+      if (!userId || changes.length === 0) return false;
+      const same = (d: Draft, c: (typeof changes)[number]) =>
+        d.groupId === c.groupId && d.versionKey === c.versionKey;
+      let drafts = get().drafts;
+      const rows: Draft[] = changes.map((c) => {
+        const old = drafts.find((d) => same(d, c));
+        const next: Draft = {
+          groupId: c.groupId,
+          versionKey: c.versionKey,
+          body: '',
+          googleDocUrl: null,
+          complete: false,
+          ...old,
+          ...c.patch,
+        };
+        drafts = old ? drafts.map((d) => (d === old ? next : d)) : [...drafts, next];
+        return next;
+      });
+      set({ drafts });
+      const save = () =>
+        supabase.from('essay_drafts').upsert(
+          rows.map((r) => ({
+            user_id: userId,
+            group_id: r.groupId,
+            version_key: r.versionKey,
+            body: r.body,
+            google_doc_url: r.googleDocUrl,
+            complete: r.complete,
+            updated_at: new Date().toISOString(),
+          })),
+          { onConflict: 'user_id,group_id,version_key' },
+        );
+      const { error } = await save();
+      if (!error) return true;
+      console.error('Saving your draft failed', error);
+      toast("Couldn't save your draft.", {
+        action: { label: 'Retry', onClick: () => persist('draft', save) },
+      });
+      return false;
+    },
+
     clear: () => set(empty),
   };
 });
@@ -1080,7 +1164,19 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 // ---------- Derived values ----------
 
 /** What lib/repeats needs from the store (Stories by school, School view). */
-export const gridInputOf = (s: StudentData): GridInput => ({
+export const gridInputOf = (
+  s: Pick<
+    StudentData,
+    | 'catalog'
+    | 'list'
+    | 'groups'
+    | 'prompts'
+    | 'placements'
+    | 'mainEssay'
+    | 'groupStory'
+    | 'overrides'
+  >,
+): GridInput => ({
   schools: listSchools(s),
   list: s.list,
   groups: s.groups,

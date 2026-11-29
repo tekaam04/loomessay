@@ -16,7 +16,10 @@ export interface OverlayProps {
   footer?: ReactNode;
   /** A text link ("Close") in place of the × button (Figma "Overlay / Add a story 1"). */
   closeLabel?: string;
-  /** Side panel width: 'thin' (440 px, default) or 'wide' (480 px, Add a story). */
+  /**
+   * Side panel width: 'thin' (440 px, default) or 'wide' (480 px, Add a story).
+   * A centered dialog is 512 px, or 560 px when 'wide' (the essay group pop-up).
+   */
   size?: 'thin' | 'wide';
 }
 
@@ -55,7 +58,7 @@ export function Overlay({
         className={cn(
           'flex flex-col bg-white shadow-xl outline-none',
           placement === 'center'
-            ? 'max-h-full w-full max-w-lg rounded-card'
+            ? cn('max-h-full w-full rounded-card', size === 'wide' ? 'max-w-[560px]' : 'max-w-lg')
             : cn(
                 'h-full max-w-full border-l border-border',
                 size === 'wide' ? 'w-[480px]' : 'w-[440px]',
