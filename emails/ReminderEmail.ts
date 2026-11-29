@@ -1,6 +1,6 @@
 // Written with Claude Code
 // React Email template for deadline reminders (BUILD_GUIDE section 15a).
-// Used by api/reminders/test.ts now and api/cron/reminders.ts later.
+// Used by api/reminders/test.ts and the daily job in api/_lib/reminders.ts.
 // Written with createElement (no JSX) because Vercel's function bundler only
 // compiles .ts files that api/ imports, not .tsx.
 import { createElement as h } from 'react';
@@ -19,8 +19,8 @@ import {
 
 export interface ReminderEmailProps {
   firstName: string;
-  /** Each school with its "Closes … your time in …" line. */
-  schools: { name: string; closes: string }[];
+  /** Each school with its "Closes … your time in …" line and its unfinished essays. */
+  schools: { name: string; closes: string; essays?: string[] }[];
   appUrl: string;
   /** Test emails from Profile say so at the top. */
   isTest?: boolean;
@@ -100,6 +100,11 @@ export function ReminderEmail({ firstName, schools, appUrl, isTest }: ReminderEm
               h('strong', null, s.name),
               h('br'),
               h('span', { style: { color: colors.muted } }, s.closes),
+              ...(s.essays?.length
+                ? [h('br'), h('span', null, `Still to finish: ${s.essays.join(', ')}`)]
+                : s.essays
+                  ? [h('br'), h('span', null, 'Every essay is marked complete.')]
+                  : []),
             ),
           ),
         ),
@@ -127,7 +132,7 @@ export function ReminderEmail({ firstName, schools, appUrl, isTest }: ReminderEm
           h(
             Link,
             { href: `${appUrl}/profile`, style: { color: colors.teal } },
-            'Turn reminders off on your Profile',
+            'Unsubscribe: turn reminders off on your Profile',
           ),
           '.',
         ),
@@ -143,11 +148,18 @@ export function reminderText({ firstName, schools, appUrl, isTest }: ReminderEma
     `Hi ${firstName || 'there'},`,
     '',
     'These deadlines are coming up:',
-    ...schools.map((s) => `- ${s.name}: ${s.closes}`),
+    ...schools.flatMap((s) => [
+      `- ${s.name}: ${s.closes}`,
+      ...(s.essays?.length
+        ? [`  Still to finish: ${s.essays.join(', ')}`]
+        : s.essays
+          ? ['  Every essay is marked complete.']
+          : []),
+    ]),
     '',
     `Open Loom: ${appUrl}/home`,
     '',
-    `Turn reminders off on your Profile: ${appUrl}/profile`,
+    `Unsubscribe: turn reminders off on your Profile: ${appUrl}/profile`,
   ].join('\n');
 }
 
