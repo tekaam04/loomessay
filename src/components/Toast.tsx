@@ -8,13 +8,14 @@ function Toast({ item }: { item: ToastItem }) {
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    const fade = window.setTimeout(() => setLeaving(true), TOAST_MS);
-    const remove = window.setTimeout(() => dismiss(item.id), TOAST_MS + TOAST_FADE_MS);
+    const ms = item.durationMs ?? TOAST_MS;
+    const fade = window.setTimeout(() => setLeaving(true), ms);
+    const remove = window.setTimeout(() => dismiss(item.id), ms + TOAST_FADE_MS);
     return () => {
       window.clearTimeout(fade);
       window.clearTimeout(remove);
     };
-  }, [item.id, dismiss]);
+  }, [item.id, item.durationMs, dismiss]);
 
   const act = (fn: () => void) => () => {
     fn();

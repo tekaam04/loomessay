@@ -5,7 +5,7 @@
 // chips, and a sticky bar with the word count, Saving… / Saved just now and
 // Mark complete. /essays/main is the main essay's one 650-word draft.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useStudentData, useStudentStore } from '@/app/studentStore';
 import {
   BottomBar,
@@ -13,20 +13,22 @@ import {
   EssayStatusChip,
   Page,
   StatusChip,
+  ClampedText,
   StoryPicture,
   TextLink,
+  toast,
   WordLimitChip,
 } from '@/components';
 import { cn } from '@/lib/cn';
 import { commonAppPrompt } from '@/lib/commonApp';
 import {
   anyTabOver,
-  BASE_KEY,
   essayPath,
   essaySummary,
   essayTitle,
   groupStatus,
   MAIN_ESSAY_ROUTE,
+  pasteSummary,
   tabBody,
   tabStatus,
   versionKeyFromSlug,
@@ -37,8 +39,8 @@ import {
 import { formatDeadlineDate } from '@/lib/timezone';
 import type { Story } from '@/lib/types';
 import { wordCount } from '@/lib/wordCount';
-import { DocLinkDialog, PasteDialog } from './GoogleDocsDialogs';
-import { insertPlainPaste } from './paste';
+import { DocLinkDialog } from './GoogleDocsDialogs';
+import { cleanPaste, PASTE_TOAST_MS, PASTE_TOAST_WORDS, placeCaret } from './paste';
 import { saveStateLabel, useAutosave } from './useAutosave';
 import { useEssays } from './useEssays';
 
@@ -68,6 +70,12 @@ export default function EssayEditorPage() {
 
   const key = isMain ? 'main' : versionKeyFromSlug(slug);
   const tabs = isMain ? essays.main.tabs : summary!.tabs;
+  // Old links to a word limit ("/150") open that limit's first school.
+  if (key.startsWith('limit:')) {
+    const limit = Number(key.slice('limit:'.length));
+    const first = tabs.find((t) => t.kind !== 'base' && t.limit === limit);
+    if (first) return <Navigate to={essayPath(groupId!, first.key)} replace />;
+  }
   const tab = tabs.find((t) => t.key === key);
   if (!tab) {
     return (
@@ -81,7 +89,7 @@ export default function EssayEditorPage() {
   const story = (id: string | null | undefined) => (id ? essays.storyById.get(id) : undefined);
   const overrideFor = (schoolId: string) =>
     essays.overrides.find((o) => o.groupId === groupId && o.schoolId === schoolId);
-  const ownSchool = tab.kind === 'school' ? tab.schoolIds[0] : undefined;
+  const ownSchool = tab.kind === 'own' ? tab.schoolIds[0] : undefined;
   const assigned = isMain
     ? story(essays.main.storyId)
     : story(ownSchool ? overrideFor(ownSchool)?.storyId : summary!.storyId);
@@ -151,9 +159,23 @@ function EditorView({
   const initial = tabBody(input, groupId, tab);
   const [text, setText] = useState(initial.body);
   const [touched, setTouched] = useState(false);
-  const [pasteOpen, setPasteOpen] = useState(false);
+  // A school tab opened for the first time starts as a saved copy of the base.
+  const [copiedOnOpen] = useState(initial.copiedFromBase);
   const [linkOpen, setLinkOpen] = useState(false);
   const textRef = useRef<HTMLTextAreaElement>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (tab.kind === 'school' && !initial.saved && initial.body)
+      void saveDrafts([{ groupId, versionKey: tab.key, patch: { body: initial.body } }]);
+    // Only on first open of this version.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const saveBody = (body: string) =>
     saveDrafts([{ groupId, versionKey: tab.key, patch: { body } }]);
@@ -180,8 +202,7 @@ function EditorView({
       },
     ],
   };
-  // A limit tab nobody has edited still follows the base draft.
-  const liveInput = tab.kind === 'limit' && !initial.saved && !touched ? input : live;
+  const liveInput = live;
 
   const count = wordCount(text);
   const over = anyTabOver(liveInput, groupId, tabs);
@@ -190,8 +211,27 @@ function EditorView({
   const docUrl =
     input.drafts.find((d) => d.groupId === groupId && d.versionKey === tab.key)?.googleDocUrl ??
     null;
-  const limits = tabs.flatMap((t) => (t.limit ? [t.limit] : []));
-  const baseKey = groupId === null ? 'main' : BASE_KEY;
+  // The versions a paste here is counted against: every school from the base, else this one.
+  const pasteVersions = (tab.kind === 'base' ? tabs.filter((t) => t.limit) : [tab]).map((t) => ({
+    label: t.short,
+    limit: t.limit!,
+  }));
+
+  const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pasted = cleanPaste(e);
+    if (!pasted) return;
+    const before = text;
+    edit(pasted.value);
+    placeCaret(textRef.current, pasted.caret);
+    if (wordCount(pasted.inserted) <= PASTE_TOAST_WORDS) return;
+    toast(pasteSummary(wordCount(pasted.value), pasteVersions), {
+      durationMs: PASTE_TOAST_MS,
+      onUndo: () => {
+        if (mounted.current) edit(before);
+        else void saveDrafts([{ groupId, versionKey: tab.key, patch: { body: before } }]);
+      },
+    });
+  };
 
   // Grow the text area with its text.
   useLayoutEffect(() => {
@@ -204,15 +244,15 @@ function EditorView({
   const footnote = (() => {
     const saving = saveStateLabel(autosave.state);
     if (saving) return saving;
-    if (tab.kind === 'limit' && initial.copiedFromBase && !touched) return 'Copied from base';
+    if (copiedOnOpen && !touched) return 'Copied from base';
     if (!text.trim()) return 'No draft yet';
     return null;
   })();
 
   const markComplete = async (complete: boolean) => {
     await autosave.flush();
-    // Every version is saved with its current text, so limit tabs that
-    // still follow the base get their own copy.
+    // Every version is saved with its current text, so school tabs never
+    // opened yet get their own copy of the base.
     const ok = await saveDrafts(
       tabs.map((t) => ({
         groupId,
@@ -231,7 +271,7 @@ function EditorView({
   const nameOf = (id: string) =>
     prompts?.find((p) => p.school.id === id)?.school.shortName ?? 'This school';
   const versionNote =
-    tab.kind === 'limit' || tab.kind === 'school'
+    tab.kind === 'school' || tab.kind === 'own'
       ? `Only ${listNames(tab.schoolIds.map(nameOf))} see${
           tab.schoolIds.length === 1 ? 's' : ''
         } this version.`
@@ -338,7 +378,6 @@ function EditorView({
           <div className="flex flex-col gap-3 border-b border-border px-6 pt-4 pb-0">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <h2 className="flex-1 text-16 font-semibold">Your draft</h2>
-              <LinkButton onClick={() => setPasteOpen(true)}>Paste from Google Docs</LinkButton>
               {docUrl ? (
                 <span className="flex items-center gap-3">
                   <a
@@ -369,9 +408,21 @@ function EditorView({
           {versionNote && (
             <div className="flex flex-wrap items-center gap-3 bg-teal-tint px-6 py-2.5 text-13">
               <p className="flex-1 text-teal-dark">{versionNote}</p>
-              {tab.kind === 'limit' && (
+              {tab.kind === 'school' && (
                 <LinkButton onClick={copyFromBase}>Copy from base again</LinkButton>
               )}
+            </div>
+          )}
+          {tab.prompts.length > 0 && (
+            <div className="flex flex-col gap-2 border-b border-border px-6 py-3">
+              {tab.prompts.map((p, i) => (
+                <div key={i} className="text-14">
+                  <p className="text-12 text-muted-strong">
+                    {nameOf(tab.schoolIds[0]!)} asks, {p.wordLimit} words
+                  </p>
+                  <ClampedText text={p.text} className="text-ink" />
+                </div>
+              ))}
             </div>
           )}
 
@@ -384,34 +435,15 @@ function EditorView({
               ref={textRef}
               value={text}
               onChange={(e) => edit(e.target.value)}
-              onPaste={(e) => insertPlainPaste(e, edit)}
+              onPaste={onPaste}
               placeholder="Start writing here…"
               rows={text ? 6 : 1}
               className="block w-full resize-none overflow-hidden bg-transparent font-serif text-draft text-ink outline-none placeholder:text-muted"
             />
-            {!text && (
-              <Button variant="secondary" className="mt-4" onClick={() => setPasteOpen(true)}>
-                Paste from Google Docs
-              </Button>
-            )}
           </div>
         </section>
       </div>
 
-      <PasteDialog
-        open={pasteOpen}
-        onClose={() => setPasteOpen(false)}
-        limits={limits}
-        useLabel={groupId === null ? 'Use as draft' : 'Use as base draft'}
-        onUse={(pasted) => {
-          if (tab.key === baseKey) {
-            edit(pasted);
-            return;
-          }
-          void saveDrafts([{ groupId, versionKey: baseKey, patch: { body: pasted } }]);
-          navigate(essayPath(groupId, baseKey));
-        }}
-      />
       <DocLinkDialog
         open={linkOpen}
         onClose={() => setLinkOpen(false)}
@@ -541,9 +573,7 @@ function PromptList({ prompts, highlight }: { prompts: GroupEssay[]; highlight: 
               </Link>
               , {p.wordLimit} words
             </p>
-            <p className="line-clamp-2 text-14" title={p.text}>
-              {p.text}
-            </p>
+            <ClampedText text={p.text} className="text-14" />
           </li>
         ))}
       </ul>

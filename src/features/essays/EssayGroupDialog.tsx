@@ -1,26 +1,25 @@
 // Written with Claude Code
 // Essay group pop-up (BUILD_GUIDE section 15): opened from a card on
 // /essays, kept in the URL as ?group=<groupId> so back and reload keep it.
-// It lists every essay in the group by version ("150 words: Penn, Rice"),
-// each with its prompt, limit, deadline, version, chip and status, and Edit
-// opens that version in the editor. Short answers are edited right here, and
+// It lists every essay in the group, each school with its own version,
+// prompt, limit, deadline, chip and status; Edit opens that version. Short answers are edited right here, and
 // the main essay lists the schools that read it and the ones that don't.
 import { useState, type KeyboardEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStudentStore } from '@/app/studentStore';
 import {
   Button,
+  ClampedText,
   Dialog,
   EssayStatusChip,
   StoryPicture,
   TextLink,
   WordLimitChip,
 } from '@/components';
-import { cn } from '@/lib/cn';
 import { commonAppPrompt } from '@/lib/commonApp';
 import {
   essayPath,
-  essayRowsByVersion,
+  essayRows,
   essayTitle,
   shortAnswerKey,
   type EssayRow,
@@ -28,6 +27,7 @@ import {
 import { formatDeadlineDate, formatDeadlineFull } from '@/lib/timezone';
 import type { Story } from '@/lib/types';
 import { wordCount } from '@/lib/wordCount';
+import { cleanPaste, placeCaret } from './paste';
 import { saveStateLabel, useAutosave } from './useAutosave';
 import type { GroupSummary, MainSummary } from './useEssays';
 import { useEssays } from './useEssays';
@@ -84,7 +84,7 @@ export function EssayGroupDialog({
     );
   }
 
-  const versions = essayRowsByVersion(essays.input, group);
+  const rows = essayRows(essays.input, group);
   return (
     <Dialog
       open
@@ -104,32 +104,11 @@ export function EssayGroupDialog({
         <StoryLine story={story} changeTo={`/stories-by-school?column=${group.id}`} />
         <p className="text-14 text-muted">{head}</p>
       </div>
-      <div className="flex flex-col gap-5">
-        {versions.map(({ tab, rows }) => (
-          <section key={tab.key} aria-label={tab.label}>
-            <div className="mb-2 flex items-center gap-3">
-              <h3 className="flex-1 text-14 font-semibold">
-                {tab.kind === 'school'
-                  ? `${rows[0]!.school.shortName} (own story)`
-                  : `${tab.limit} words: ${[...new Set(rows.map((r) => r.school.shortName))].join(', ')}`}
-              </h3>
-              <TextLink to={essayPath(group.id, tab.key)} className="text-13">
-                Edit
-              </TextLink>
-            </div>
-            <ul className="flex flex-col gap-2">
-              {rows.map((r) => (
-                <EssayRowItem
-                  key={r.promptId}
-                  row={r}
-                  groupId={group.id}
-                  timeZone={essays.timeZone}
-                />
-              ))}
-            </ul>
-          </section>
+      <ul className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <EssayRowItem key={r.promptId} row={r} groupId={group.id} timeZone={essays.timeZone} />
         ))}
-      </div>
+      </ul>
     </Dialog>
   );
 }
@@ -144,7 +123,6 @@ function EssayRowItem({
   timeZone: string;
 }) {
   const navigate = useNavigate();
-  const [more, setMore] = useState(false);
   const to = essayPath(groupId, row.versionKey);
   const onKey = (e: KeyboardEvent<HTMLLIElement>) => {
     if (e.key === 'Enter' && e.target === e.currentTarget) navigate(to);
@@ -168,20 +146,9 @@ function EssayRowItem({
           <EssayStatusChip status={row.status} />
         </span>
       </div>
-      <p className={cn('mt-1.5 text-13 text-muted-strong', !more && 'line-clamp-2')}>{row.text}</p>
+      <ClampedText text={row.text} className="mt-1.5 text-13 text-muted-strong" />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-12 text-muted">
-        <span title={formatDeadlineFull(row.school.deadlineAt, timeZone)}>
-          Uses the {row.versionLabel === 'Own story' ? 'own story draft' : row.versionLabel}
-        </span>
-        {row.text.length > 110 && (
-          <button
-            type="button"
-            onClick={() => setMore(!more)}
-            className="font-semibold text-teal hover:underline"
-          >
-            {more ? 'Show less' : 'Show more'}
-          </button>
-        )}
+        <span title={formatDeadlineFull(row.school.deadlineAt, timeZone)}>{row.versionLabel}</span>
         <TextLink to={to} className="ml-auto text-13">
           Edit
         </TextLink>
@@ -218,8 +185,8 @@ function ShortAnswer({
         <span className="text-muted">
           , {essay.wordLimit} words, due {formatDeadlineDate(essay.school.deadlineAt, timeZone)}
         </span>
-        <span className="block text-muted-strong">{essay.text}</span>
       </label>
+      <ClampedText text={essay.text} className="text-13 text-muted-strong" />
       <textarea
         id={id}
         value={text}
@@ -227,6 +194,13 @@ function ShortAnswer({
         onChange={(e) => {
           setText(e.target.value);
           autosave.change(e.target.value);
+        }}
+        onPaste={(e) => {
+          const pasted = cleanPaste(e);
+          if (!pasted) return;
+          setText(pasted.value);
+          autosave.change(pasted.value);
+          placeCaret(e.currentTarget, pasted.caret);
         }}
         className="w-full resize-y rounded-lg border border-muted bg-white px-3 py-2 font-serif text-14 leading-6 outline-none focus:border-2 focus:border-teal focus:px-[11px] focus:py-[7px]"
       />

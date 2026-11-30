@@ -1,6 +1,7 @@
 // Written with Claude Code
-import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
+import { ToastViewport, useToastStore } from '@/components';
 import { describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '@/app/AppRoutes';
 import { useStudentStore, type CatalogSchool } from '@/app/studentStore';
@@ -25,6 +26,11 @@ vi.mock('@/lib/supabase', () => {
 });
 vi.mock('@/lib/data', () => ({ fetchHelloRow: async () => null }));
 
+function PathSpy() {
+  const loc = useLocation();
+  return <output data-testid="path">{loc.pathname}</output>;
+}
+
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
 const school = (id: string, deadlineAt: string): CatalogSchool => ({
   id,
@@ -40,6 +46,7 @@ const school = (id: string, deadlineAt: string): CatalogSchool => ({
 
 function start(path: string, base = words(170)) {
   upserts.length = 0;
+  useToastStore.setState({ toasts: [] });
   useUserStore.setState({
     authReady: true,
     signedIn: true,
@@ -50,8 +57,9 @@ function start(path: string, base = words(170)) {
     setupStep: 4,
     setupDone: true,
   });
-  const ids = ['Duke', 'Emory', 'Rice'];
-  const limits = [250, 200, 150];
+  // Penn and Rice share the 150 limit but each gets its own version.
+  const ids = ['Duke', 'Emory', 'Penn', 'Rice'];
+  const limits = [250, 200, 150, 150];
   useStudentStore.setState({
     loadedFor: demoProfile.id,
     loadError: false,
@@ -75,72 +83,98 @@ function start(path: string, base = words(170)) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <AppRoutes />
+      <ToastViewport />
+      <PathSpy />
     </MemoryRouter>,
   );
 }
 
 const versions = () => within(screen.getByRole('navigation', { name: 'Versions' }));
 
+const pasteEvent = (plain: string) => ({
+  clipboardData: {
+    getData: (type: string) => (type === 'text/plain' ? plain : '<b style="color:red">x</b>'),
+  },
+});
+
 describe('essay editor', () => {
-  it('shows Fits at 200, Room for 80 at 250 and Cut 20 at 150 for a 170-word base', () => {
+  it('has one tab per school, even with a shared limit, with its own chip', () => {
     start('/essays/g');
     expect(screen.getByRole('heading', { name: /Community essay/ })).toBeInTheDocument();
-    expect(versions().getByRole('link', { name: /Base draft.*170 words/ })).toBeInTheDocument();
-    expect(versions().getByRole('link', { name: /250: Duke.*Room for 80/ })).toBeInTheDocument();
-    expect(versions().getByRole('link', { name: /200: Emory.*Fits/ })).toBeInTheDocument();
-    expect(versions().getByRole('link', { name: /150: Rice.*Cut 20/ })).toBeInTheDocument();
+    const labels = versions()
+      .getAllByRole('link')
+      .map((a) => a.textContent);
+    expect(labels).toEqual([
+      'Base draft170 words',
+      'Duke 250Room for 80',
+      'Emory 200Fits',
+      'Penn 150Cut 20',
+      'Rice 150Cut 20',
+    ]);
     expect(screen.getByRole('button', { name: 'Mark complete' })).toBeDisabled();
   });
 
-  it('starts a limit tab as a copy of the base and autosaves edits after 800 ms', async () => {
-    start('/essays/g/150');
+  it('saves a copy of the base the first time a school tab opens, then edits it alone', async () => {
+    start('/essays/g/school-Rice');
     expect(screen.getByText('Only Rice sees this version.')).toBeInTheDocument();
+    expect(screen.getByText('Rice asks, 150 words')).toBeInTheDocument();
     expect(screen.getByText('Copied from base')).toBeInTheDocument();
-    const box = screen.getByLabelText('150: Rice');
-    fireEvent.change(box, { target: { value: words(140) } });
+    await waitFor(() =>
+      expect(upserts[0]?.rows).toEqual([
+        expect.objectContaining({ version_key: 'school:Rice', body: words(170) }),
+      ]),
+    );
+    fireEvent.change(screen.getByLabelText('Rice 150'), { target: { value: words(140) } });
     expect(screen.getByText('Saving…')).toBeInTheDocument();
-    expect(upserts).toHaveLength(0);
     await waitFor(() => expect(screen.getByText('Saved just now')).toBeInTheDocument(), {
       timeout: 2000,
     });
-    expect(upserts).toHaveLength(1);
-    expect(upserts[0]!.rows).toEqual([
-      expect.objectContaining({ group_id: 'g', version_key: 'limit:150', body: words(140) }),
+    expect(upserts.at(-1)!.rows).toEqual([
+      expect.objectContaining({ group_id: 'g', version_key: 'school:Rice', body: words(140) }),
     ]);
-    // Every tab fits or has room now, so Mark complete turns on.
-    expect(versions().getByRole('link', { name: /150: Rice.*Fits/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Mark complete' })).toBeEnabled();
+    // Rice fits now; Penn shares the limit but keeps its own (base) copy.
+    expect(versions().getByRole('link', { name: /Rice 150.*Fits/ })).toBeInTheDocument();
+    expect(versions().getByRole('link', { name: /Penn 150.*Cut 20/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mark complete' })).toBeDisabled();
   });
 
-  it('copies from base again', async () => {
-    start('/essays/g/150');
-    fireEvent.change(screen.getByLabelText('150: Rice'), { target: { value: 'short' } });
+  it('copies from base again', () => {
+    start('/essays/g/school-Rice');
+    fireEvent.change(screen.getByLabelText('Rice 150'), { target: { value: 'short' } });
     fireEvent.click(screen.getByRole('button', { name: 'Copy from base again' }));
-    expect(screen.getByLabelText('150: Rice')).toHaveValue(words(170));
+    expect(screen.getByLabelText('Rice 150')).toHaveValue(words(170));
   });
 
-  it('pastes plain text with its paragraphs as the base draft', async () => {
+  it("sends an old word-limit link to that limit's first school", () => {
+    start('/essays/g/150');
+    expect(screen.getByTestId('path')).toHaveTextContent('/essays/g/school-Penn');
+  });
+
+  it('pastes clean text at the cursor, then shows the counts with Undo', async () => {
     start('/essays/g', '');
-    expect(screen.getByText('No draft yet')).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Paste from Google Docs' })[0]!);
-    const dialog = screen.getByRole('dialog', { name: 'Paste from Google Docs' });
-    const area = within(dialog).getByLabelText('Your essay text');
-    fireEvent.paste(area, {
-      clipboardData: {
-        getData: (type: string) =>
-          type === 'text/plain' ? `${words(100)}\r\n${words(70)}` : '<b>x</b>',
-      },
-    });
-    expect(within(dialog).getByText('Counting words…')).toBeInTheDocument();
-    await waitFor(() =>
-      expect(
-        within(dialog).getByText('170 words. 200 fits, 250 has room for 80, 150 needs 20 cut.'),
-      ).toBeInTheDocument(),
-    );
-    await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Use as base draft' }));
-    });
-    expect(screen.getByLabelText('Base draft')).toHaveValue(`${words(100)}\n\n${words(70)}`);
+    expect(screen.queryByRole('button', { name: 'Paste from Google Docs' })).toBeNull();
+    const box = screen.getByLabelText('Base draft') as HTMLTextAreaElement;
+    fireEvent.change(box, { target: { value: 'Start. End.' } });
+    box.setSelectionRange(7, 7);
+    // The draft ends up 170 words: "Start." + 100 + 68 + "End."; the paste's
+    // closing line break keeps "End." in its own paragraph.
+    fireEvent.paste(box, pasteEvent(`${words(100)}\r\n${words(68)}\r\n`));
+    expect(box).toHaveValue(`Start. ${words(100)}\n\n${words(68)}\n\nEnd.`);
+    expect(
+      screen.getByText(
+        '170 words. Duke 250 has room for 80, Emory 200 fits, Penn 150 needs 20 cut, Rice 150 needs 20 cut.',
+      ),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(box).toHaveValue('Start. End.');
+  });
+
+  it('shows no counts for a short paste', () => {
+    start('/essays/g', '');
+    const box = screen.getByLabelText('Base draft');
+    fireEvent.paste(box, pasteEvent('just a few words'));
+    expect(box).toHaveValue('just a few words');
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
   });
 
   it('opens the main essay with one 650-word draft', () => {

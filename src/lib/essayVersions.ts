@@ -3,9 +3,13 @@
 // Never stored; recomputed from the store.
 //
 // - The essays in a group are its prompts (one per prompt, sorted by deadline).
-// - Version tabs: Base draft, one tab per distinct word limit (schools that use
-//   the group story), and one "own story" tab per school with an override.
-// - A limit tab with no saved draft shows the base draft ("Copied from base").
+// - Version tabs: Base draft, then one tab per school in the group, even when
+//   schools share a word limit ("Penn 150", "Rice 150"), in deadline order.
+//   Every version is a 'school:<id>' draft.
+// - A school tab with no saved draft shows the base draft ("Copied from base");
+//   the editor saves that copy the first time the tab is opened, and from then
+//   on it is edited separately. A school with its own story (an override)
+//   gets an own-story tab instead, which never copies the base.
 // - Status: Complete when the draft is marked complete, Drafting when it has
 //   words, otherwise Not started.
 import { byDeadline } from './schoolSearch';
@@ -30,15 +34,20 @@ export interface EssayInput {
 }
 
 export interface VersionTab {
-  /** 'base', 'limit:150' or 'school:<schoolId>' ('main' for the main essay). */
+  /** 'base', 'school:<schoolId>' or 'main'. */
   key: string;
-  kind: 'base' | 'limit' | 'school' | 'main';
-  /** "Base draft", "150: Penn, Rice", "Penn (own story)". */
+  /** 'school' copies the base; 'own' is an own-story draft that doesn't. */
+  kind: 'base' | 'school' | 'own' | 'main';
+  /** "Base draft", "Penn 150", "Penn (own story)". */
   label: string;
+  /** "Penn 150" or "Main essay 650", for the counts after a paste; '' for the base. */
+  short: string;
   /** null for the base draft (it shows a plain word count). */
   limit: number | null;
-  /** Schools that read this version, soonest deadline first. */
+  /** The school that reads this version (none for the base draft). */
   schoolIds: string[];
+  /** That school's own prompts in this group, so the version can answer its wording. */
+  prompts: { text: string; wordLimit: number }[];
 }
 
 export interface GroupEssay {
@@ -46,11 +55,15 @@ export interface GroupEssay {
   school: EssaySchool;
   text: string;
   wordLimit: number;
+  /** Always the school's version: 'school:<schoolId>'. */
   versionKey: string;
+  /** The school tells its own story here. */
+  ownStory: boolean;
 }
 
-export const limitKey = (limit: number) => `limit:${limit}`;
 export const schoolKey = (schoolId: string) => `school:${schoolId}`;
+/** Old one-version-per-word-limit key, kept only to redirect old links. */
+export const limitKey = (limit: number) => `limit:${limit}`;
 
 /** The prompts whose first group (group_id) is this one, soonest deadline first. */
 export function groupEssays(input: EssayInput, groupId: string): GroupEssay[] {
@@ -68,45 +81,43 @@ export function groupEssays(input: EssayInput, groupId: string): GroupEssay[] {
       school: schools.get(p.schoolId)!,
       text: p.text,
       wordLimit: p.wordLimit,
-      versionKey: overridden.has(p.schoolId) ? schoolKey(p.schoolId) : limitKey(p.wordLimit),
+      versionKey: schoolKey(p.schoolId),
+      ownStory: overridden.has(p.schoolId),
     }))
     .sort((a, b) => byDeadline(a.school, b.school) || b.wordLimit - a.wordLimit);
 }
 
 const uniq = <T>(list: T[]) => [...new Set(list)];
 
-/** Base draft, then one tab per word limit (largest first), then own-story tabs. */
+/** Base draft, then one tab per school in deadline order. */
 export function versionTabs(input: EssayInput, groupId: string): VersionTab[] {
   const essays = groupEssays(input, groupId);
-  const limits = uniq(
-    essays.filter((e) => e.versionKey.startsWith('limit:')).map((e) => e.wordLimit),
-  ).sort((a, b) => b - a);
-  const shared = limits.map((limit): VersionTab => {
-    const schools = uniq(
-      essays.filter((e) => e.versionKey === limitKey(limit)).map((e) => e.school),
-    );
-    return {
-      key: limitKey(limit),
-      kind: 'limit',
-      label: `${limit}: ${schools.map((s) => s.shortName).join(', ')}`,
-      limit,
-      schoolIds: schools.map((s) => s.id),
-    };
-  });
-  const own = uniq(
-    essays.filter((e) => e.versionKey.startsWith('school:')).map((e) => e.school),
-  ).map((school): VersionTab => ({
-    key: schoolKey(school.id),
-    kind: 'school',
-    label: `${school.shortName} (own story)`,
-    // A school with two prompts here writes to the stricter limit.
-    limit: Math.min(...essays.filter((e) => e.school.id === school.id).map((e) => e.wordLimit)),
-    schoolIds: [school.id],
-  }));
+  const schools = uniq(essays.map((e) => e.school));
   return [
-    { key: BASE_KEY, kind: 'base', label: 'Base draft', limit: null, schoolIds: [] },
-    ...shared,
-    ...own,
+    {
+      key: BASE_KEY,
+      kind: 'base',
+      label: 'Base draft',
+      short: '',
+      limit: null,
+      schoolIds: [],
+      prompts: [],
+    },
+    ...schools.map((school): VersionTab => {
+      const mine = essays.filter((e) => e.school.id === school.id);
+      // A school with two prompts in this group writes to the stricter limit.
+      const limit = Math.min(...mine.map((e) => e.wordLimit));
+      const own = mine[0]!.ownStory;
+      return {
+        key: schoolKey(school.id),
+        kind: own ? 'own' : 'school',
+        label: own ? `${school.shortName} (own story)` : `${school.shortName} ${limit}`,
+        short: `${school.shortName} ${limit}`,
+        limit,
+        schoolIds: [school.id],
+        prompts: mine.map((e) => ({ text: e.text, wordLimit: e.wordLimit })),
+      };
+    }),
   ];
 }
 
@@ -115,14 +126,16 @@ export const mainEssayTab = (limit: number, schoolIds: string[]): VersionTab => 
   key: MAIN_KEY,
   kind: 'main',
   label: `Main essay, ${limit} words`,
+  short: `Main essay ${limit}`,
   limit,
   schoolIds,
+  prompts: [],
 });
 
 const findDraft = (input: Pick<EssayInput, 'drafts'>, groupId: string | null, key: string) =>
   input.drafts.find((d) => d.groupId === groupId && d.versionKey === key);
 
-/** The text a tab shows: its own draft, or for a limit tab with none yet, the base draft. */
+/** The text a tab shows: its own draft, or for a school tab with none yet, the base draft. */
 export function tabBody(
   input: Pick<EssayInput, 'drafts'>,
   groupId: string | null,
@@ -130,7 +143,7 @@ export function tabBody(
 ) {
   const own = findDraft(input, groupId, tab.key);
   if (own) return { body: own.body, copiedFromBase: false, saved: true };
-  if (tab.kind === 'limit') {
+  if (tab.kind === 'school') {
     const base = findDraft(input, groupId, BASE_KEY)?.body ?? '';
     return { body: base, copiedFromBase: base.length > 0, saved: false };
   }
@@ -162,7 +175,7 @@ export function versionStatus(
 ): EssayStatus {
   const own = findDraft(input, groupId, tab.key);
   const base = findDraft(input, groupId, BASE_KEY);
-  if (own?.complete || (!own && tab.kind === 'limit' && base?.complete)) return 'complete';
+  if (own?.complete || (!own && tab.kind === 'school' && base?.complete)) return 'complete';
   return wordCount(tabBody(input, groupId, tab).body) > 0 ? 'drafting' : 'not-started';
 }
 
@@ -177,43 +190,26 @@ export function groupStatus(
   return statuses.some((s) => s !== 'not-started') ? 'drafting' : 'not-started';
 }
 
-/** One row of the essay group pop-up, with its version and chip. */
+/** One row of the essay group pop-up: one school's essay and its own version. */
 export interface EssayRow extends GroupEssay {
+  /** "Penn version" or "Own story". */
   versionLabel: string;
   status: EssayStatus;
   limitStatus: WordLimitStatus;
 }
 
-/** Rows of the pop-up, grouped by version (soonest deadline first), each group by deadline. */
-export function essayRowsByVersion(
-  input: EssayInput,
-  group: Pick<EssayGroup, 'id'>,
-): { tab: VersionTab; rows: EssayRow[] }[] {
-  const tabs = versionTabs(input, group.id);
-  const essays = groupEssays(input, group.id);
-  return (
-    tabs
-      .filter((t) => t.kind !== 'base')
-      .map((tab) => ({
-        tab,
-        rows: essays
-          .filter((e) => e.versionKey === tab.key)
-          .map((e) => ({
-            ...e,
-            versionLabel: tab.kind === 'school' ? 'Own story' : `${tab.limit} version`,
-            status: versionStatus(input, group.id, tab),
-            limitStatus: wordLimitStatus(
-              wordCount(tabBody(input, group.id, tab).body),
-              e.wordLimit,
-            ),
-          })),
-      }))
-      .filter((v) => v.rows.length > 0)
-      // Soonest deadline first; versions due the same day keep tab order.
-      .map((v, i) => ({ v, i }))
-      .sort((a, b) => byDeadline(a.v.rows[0]!.school, b.v.rows[0]!.school) || a.i - b.i)
-      .map(({ v }) => v)
-  );
+/** Every essay in the group, soonest deadline first, each with its school's version. */
+export function essayRows(input: EssayInput, group: Pick<EssayGroup, 'id'>): EssayRow[] {
+  const tabs = new Map(versionTabs(input, group.id).map((t) => [t.key, t]));
+  return groupEssays(input, group.id).map((e) => {
+    const tab = tabs.get(e.versionKey)!;
+    return {
+      ...e,
+      versionLabel: e.ownStory ? 'Own story' : `${e.school.shortName} version`,
+      status: versionStatus(input, group.id, tab),
+      limitStatus: wordLimitStatus(wordCount(tabBody(input, group.id, tab).body), e.wordLimit),
+    };
+  });
 }
 
 /** "5 prompts covering 5 schools, 3 due Nov 15". */
@@ -230,31 +226,32 @@ export function essaySummary(essays: GroupEssay[], formatDate: (iso: string) => 
   return `${head}, ${dueFirst} due ${firstDay}`;
 }
 
-/** "170 words. 200 fits, 250 has room for 80, 150 needs 20 cut." */
-export function pasteSummary(count: number, limits: number[]): string {
+/**
+ * After a paste: "170 words. Penn 150 needs 20 cut, Rice 200 fits, Duke 250
+ * has room for 80." against each version, in tab order.
+ */
+export function pasteSummary(count: number, versions: { label: string; limit: number }[]): string {
   const head = `${count} ${count === 1 ? 'word' : 'words'}.`;
-  // Fits first, then room, then cuts (the guide's order).
-  const order = { fits: 0, room: 1, cut: 2 };
-  const parts = uniq(limits)
-    .map((limit) => ({ limit, s: wordLimitStatus(count, limit) }))
-    .sort((a, b) => order[a.s.kind] - order[b.s.kind] || b.limit - a.limit)
-    .map(({ limit, s }) => {
-      if (s.kind === 'fits') return `${limit} fits`;
-      if (s.kind === 'room') return `${limit} has room for ${s.n}`;
-      return `${limit} needs ${s.n} cut`;
-    });
+  const parts = versions.map(({ label, limit }) => {
+    const s = wordLimitStatus(count, limit);
+    if (s.kind === 'fits') return `${label} fits`;
+    if (s.kind === 'room') return `${label} has room for ${s.n}`;
+    return `${label} needs ${s.n} cut`;
+  });
   return parts.length ? `${head} ${parts.join(', ')}.` : head;
 }
 
-/** URL piece for a version: none for base, "150" for limit:150, "school-<id>" for an own-story draft. */
+/** URL piece for a version: none for base, "school-<id>" for a school's version. */
 export function versionSlug(key: string): string | null {
   if (key === BASE_KEY || key === MAIN_KEY) return null;
-  if (key.startsWith('limit:')) return key.slice('limit:'.length);
   if (key.startsWith('school:')) return `school-${key.slice('school:'.length)}`;
   return key;
 }
 
-/** Reverse of versionSlug; also accepts the raw keys ("limit:150"). */
+/**
+ * Reverse of versionSlug; also accepts raw keys. An old link to a word limit
+ * ("/150") gives 'limit:150', which the editor sends to that limit's first school.
+ */
 export function versionKeyFromSlug(slug: string | undefined): string {
   if (!slug) return BASE_KEY;
   if (/^\d+$/.test(slug)) return limitKey(Number(slug));

@@ -163,7 +163,7 @@ describe('demo grid', () => {
     expect(defaultSchoolViewId()).toBe('columbia');
   });
 
-  it('builds version tabs: base, one per limit, and own-story drafts', () => {
+  it('builds version tabs: base, one per school, and own-story drafts', () => {
     const keys = versionTabs(
       {
         schools: studentSchools(),
@@ -175,7 +175,8 @@ describe('demo grid', () => {
       'g-community',
     ).map((t) => t.key);
     expect(keys[0]).toBe('base');
-    expect(keys).toContain('limit:200');
+    expect(keys).toContain('school:mit');
     expect(keys).toContain('school:penn');
+    expect(keys.some((k) => k.startsWith('limit:'))).toBe(false);
   });
 });

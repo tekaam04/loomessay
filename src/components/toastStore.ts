@@ -11,6 +11,8 @@ export interface ToastItem {
   onUndo?: () => void;
   /** Any other single action, for example "Retry" on a failed save. */
   action?: { label: string; onClick: () => void };
+  /** How long it stays before fading (default TOAST_MS, 4 seconds). */
+  durationMs?: number;
 }
 
 interface ToastState {

@@ -70,7 +70,7 @@ export const icons: {
   { name: 'Search', icon: Search, use: 'School search', source: 'lucide' },
   { name: 'Upload', icon: Upload, use: 'Upload a story picture', source: 'lucide' },
   { name: 'Open externally', icon: ExternalLink, use: 'Open in Google Docs', source: 'lucide' },
-  { name: 'Paste', icon: ClipboardPaste, use: 'Paste from Google Docs', source: 'lucide' },
+  { name: 'Paste', icon: ClipboardPaste, use: 'Pasting into a draft', source: 'lucide' },
   { name: 'Undo', icon: Undo2, use: 'Undo (keyboard hint)', source: 'lucide' },
   { name: 'View as', icon: Eye, use: 'School view', source: 'lucide' },
 ];
