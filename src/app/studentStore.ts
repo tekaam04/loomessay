@@ -89,7 +89,7 @@ export type DraftPatch = Partial<Pick<Draft, 'body' | 'googleDocUrl' | 'complete
 
 export type StoryInput = Pick<
   Story,
-  'title' | 'kind' | 'body' | 'tags' | 'pictureKey' | 'pictureUrl'
+  'title' | 'kind' | 'body' | 'idea' | 'tags' | 'pictureKey' | 'pictureUrl'
 >;
 
 interface StudentActions {
@@ -194,7 +194,8 @@ const toStory = (r: Row): Story => ({
   id: r.id as string,
   title: r.title as string,
   kind: r.kind as Story['kind'],
-  body: r.body as string,
+  body: (r.body as string | null) ?? '',
+  idea: (r.idea as string | null) ?? '',
   tags: (r.tags as string[]) ?? [],
   pictureKey: (r.picture_key as PictureKey | null) ?? null,
   pictureUrl: (r.picture_url as string | null) ?? null,
@@ -213,6 +214,7 @@ const storyRow = (userId: string, input: StoryInput) => ({
   title: input.title.trim(),
   kind: input.kind,
   body: input.body,
+  idea: input.idea,
   tags: input.tags,
   picture_key: input.pictureKey,
   picture_url: input.pictureUrl,

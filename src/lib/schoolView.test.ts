@@ -9,6 +9,7 @@ const story = (id: string, title: string, tags: string[]): Story => ({
   title,
   kind: 'idea',
   body: '',
+  idea: '',
   tags,
   pictureKey: 'shop',
   pictureUrl: null,

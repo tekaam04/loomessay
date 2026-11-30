@@ -8,6 +8,7 @@ const story = (patch: Partial<Story> = {}): Story => ({
   title: 'Running my uncle’s shop ledger',
   kind: 'essay',
   body: '',
+  idea: '',
   tags: ['Family', 'Curiosity'],
   pictureKey: 'shop',
   pictureUrl: null,

@@ -75,6 +75,7 @@ export const demoStories: Story[] = [
       'When our school lost its English teacher, I offered to read the news aloud to my class every morning. Some days I mispronounced half the words. Nobody laughed, because by then everyone was listening for the same thing I was: what was happening outside Mekelle, and what it meant for us.',
       'I still keep the notebook. The first page has the word "forecast" written in pencil, misspelled twice. The last page has a list of questions I want to study in university. The radio taught me that understanding is something you can build one word at a time, if you are willing to sit on the floor every evening and listen.',
     ].join('\n\n'),
+    idea: '',
   },
   {
     id: 's-water',
@@ -89,6 +90,7 @@ export const demoStories: Story[] = [
       'I began writing her stories down in the evenings. By the time she stopped making the walk, I had filled two notebooks. I learned that the walk had never been lost time. It was the one part of the day when someone older than me had time to teach me who we were.',
       'Now I carry the water alone, but I carry the stories too. I want to study history and public health so that the next generation in my city has both: clean water close to home, and someone who remembers how hard it once was to reach.',
     ].join('\n\n'),
+    idea: '',
   },
   {
     id: 's-notebook',
@@ -97,7 +99,8 @@ export const demoStories: Story[] = [
     pictureKey: 'shop',
     pictureUrl: null,
     tags: ['Curiosity'],
-    body: 'I keep a notebook of questions I cannot answer yet, and I cross one out each time I find the answer in a library book or online lecture.',
+    body: '',
+    idea: 'I keep a notebook of questions I cannot answer yet, and I cross one out each time I find the answer in a library book or online lecture.',
   },
   {
     id: 's-chalkboard',
@@ -106,7 +109,8 @@ export const demoStories: Story[] = [
     pictureKey: 'teach',
     pictureUrl: null,
     tags: ['Leadership', 'Family'],
-    body: "When my sister's teacher was out for a month, I taught her class of 40 students math every afternoon, on a chalkboard we painted ourselves.",
+    body: '',
+    idea: "When my sister's teacher was out for a month, I taught her class of 40 students math every afternoon, on a chalkboard we painted ourselves.",
   },
   {
     id: 's-pagume',
@@ -115,7 +119,8 @@ export const demoStories: Story[] = [
     pictureKey: 'pagume',
     pictureUrl: null,
     tags: ['Culture', 'Creativity'],
-    body: 'The Ethiopian calendar has a thirteenth month of five or six days. I wrote a short play about what my family does with that extra time.',
+    body: '',
+    idea: 'The Ethiopian calendar has a thirteenth month of five or six days. I wrote a short play about what my family does with that extra time.',
   },
 ];
 
