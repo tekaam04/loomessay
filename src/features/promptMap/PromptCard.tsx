@@ -7,6 +7,7 @@ import { forwardRef, type KeyboardEvent, type ReactNode } from 'react';
 import { useDraggable } from '@dnd-kit/core';
 import { IconMore } from '@/components';
 import { cn } from '@/lib/cn';
+import { useOpenPromptText } from './promptTextContext';
 
 export interface CardPrompt {
   id: string;
@@ -23,6 +24,8 @@ interface FaceProps {
   highlighted?: boolean;
   lifted?: boolean;
   menu?: ReactNode;
+  /** Clicking the prompt text opens the full prompt (hover shows it too). */
+  onOpenText?: (anchor: HTMLElement) => void;
   className?: string;
 }
 
@@ -30,7 +33,10 @@ interface FaceProps {
 export const PromptCardFace = forwardRef<
   HTMLDivElement,
   FaceProps & React.HTMLAttributes<HTMLDivElement>
->(function PromptCardFace({ prompt, highlighted, lifted, menu, className, ...rest }, ref) {
+>(function PromptCardFace(
+  { prompt, highlighted, lifted, menu, onOpenText, className, ...rest },
+  ref,
+) {
   return (
     <div
       ref={ref}
@@ -51,7 +57,25 @@ export const PromptCardFace = forwardRef<
       <span className="text-12 font-semibold text-muted">
         {prompt.schoolName}, {prompt.wordLimit} words
       </span>
-      <span className="line-clamp-2 text-13 text-ink">{prompt.text}</span>
+      {onOpenText ? (
+        <button
+          type="button"
+          title={prompt.text}
+          aria-label={`Show the full ${prompt.schoolName} prompt`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenText(e.currentTarget);
+          }}
+          onKeyDown={(e) => e.stopPropagation()}
+          className="line-clamp-2 cursor-pointer rounded-sm text-left text-13 text-ink hover:underline hover:decoration-edge"
+        >
+          {prompt.text}
+        </button>
+      ) : (
+        <span title={prompt.text} className="line-clamp-2 text-13 text-ink">
+          {prompt.text}
+        </span>
+      )}
       {menu}
     </div>
   );
@@ -80,6 +104,8 @@ export function PromptCard({
     data: { promptId: prompt.id },
   });
 
+  const openText = useOpenPromptText();
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' && !isDragging) {
       e.preventDefault();
@@ -94,6 +120,7 @@ export function PromptCard({
       ref={setNodeRef}
       prompt={prompt}
       highlighted={highlighted}
+      onOpenText={openText ? (anchor) => openText(anchor, prompt.id) : undefined}
       data-prompt-id={prompt.id}
       {...attributes}
       {...listeners}

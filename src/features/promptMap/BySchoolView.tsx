@@ -6,10 +6,12 @@
 // outline, story picture). Own-application and taken-out schools show a dashed
 // "+ Add {School}'s own essay" row that opens the side panel. A school Loom has
 // no prompts for (or one the student added) opens the school's prompts dialog.
-// Clicking a row switches to By essay and highlights that card.
+// Hovering a row shows the full prompt; clicking it opens the full prompt in a
+// popover with "Show in By essay", which switches views and highlights the card.
 import { useState } from 'react';
 import { GroupDot, StoryPicture, groupClasses } from '@/components';
-import { promptsOf, useStudentStore } from '@/app/studentStore';
+import { useStudentStore } from '@/app/studentStore';
+import { promptsLabel } from '@/lib/promptCounts';
 import { useUserStore } from '@/app/userStore';
 import { cn } from '@/lib/cn';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
@@ -17,6 +19,7 @@ import { mainEssayStatus } from '@/lib/mainEssay';
 import { formatDeadlineDate } from '@/lib/timezone';
 import { SchoolDialog, type SchoolDialogMode } from '@/features/schools/SchoolDialog';
 import { OwnEssayPanel } from './OwnEssayPanel';
+import { PromptPopover } from './PromptPopover';
 import type { PromptGroupsData } from './usePromptGroups';
 
 const SHOWN = 8;
@@ -33,12 +36,17 @@ export function BySchoolView({
   const userId = useUserStore((s) => s.userId);
   const timeZone = useUserStore((s) => s.profile?.timeZone ?? 'America/New_York');
   const list = useStudentStore((s) => s.list);
-  const prompts = useStudentStore((s) => s.prompts);
   const mainEssay = useStudentStore((s) => s.mainEssay);
   const stories = useStudentStore((s) => s.stories);
   const [dialog, setDialog] = useState<SchoolDialogMode | null>(null);
   const [ownFor, setOwnFor] = useState<{ id: string; shortName: string } | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [full, setFull] = useState<{
+    anchor: HTMLElement;
+    promptId: string;
+    school: string;
+  } | null>(null);
+  const fullPrompt = full ? data.cards.get(full.promptId) : undefined;
 
   const { schools, groups, placements } = data;
   const mainStory = stories.find((s) => s.id === mainEssay?.storyId);
@@ -52,7 +60,7 @@ export function BySchoolView({
         {shown.map((s) => {
           const main = mainEssayStatus(s, list);
           const own = !!userId && s.addedBy === userId;
-          const schoolPrompts = promptsOf(prompts, s.id);
+          const schoolPrompts = data.promptsBySchool.get(s.id) ?? [];
           const noSupplement = list.find((x) => x.schoolId === s.id)?.noSupplement ?? false;
           const needsPrompts = schoolPrompts.length === 0 && !noSupplement;
           const dialogMode: SchoolDialogMode | null = own
@@ -62,7 +70,7 @@ export function BySchoolView({
               : null;
           const details = [
             `Due ${formatDeadlineDate(s.deadlineAt, timeZone)}`,
-            `${schoolPrompts.length} ${schoolPrompts.length === 1 ? 'prompt' : 'prompts'}`,
+            promptsLabel(schoolPrompts.length),
             main === 'own'
               ? 'own application'
               : main === 'taken-out'
@@ -123,8 +131,12 @@ export function BySchoolView({
                     <li key={p.id}>
                       <button
                         type="button"
-                        onClick={() => onOpenPrompt(p.id)}
+                        onClick={(e) =>
+                          setFull({ anchor: e.currentTarget, promptId: p.id, school: s.shortName })
+                        }
                         title={p.text}
+                        aria-haspopup="dialog"
+                        aria-label={`${g ? g.name : 'Not grouped'}${g2 ? ` and ${g2.name}` : ''}, ${p.wordLimit} words: ${p.text}`}
                         className={cn(
                           row,
                           'hover:brightness-[0.97]',
@@ -159,6 +171,14 @@ export function BySchoolView({
         </button>
       )}
       <SchoolDialog mode={dialog} onClose={() => setDialog(null)} />
+      {full && fullPrompt && (
+        <PromptPopover
+          anchor={full.anchor}
+          prompt={fullPrompt}
+          action={{ label: 'Show in By essay', onClick: () => onOpenPrompt(full.promptId) }}
+          onClose={() => setFull(null)}
+        />
+      )}
       <OwnEssayPanel school={ownFor} onClose={() => setOwnFor(null)} />
     </>
   );

@@ -1,14 +1,17 @@
 // Written with Claude Code
 // The data both Prompt groups views read: the student's schools (deadline
-// order), their groups, and the placements of prompts whose school is on the
-// list, with the card text for each.
+// order), their groups, and every prompt of those schools with its placement
+// and card text. Built from lib/promptCounts, so the pill, the bottom bar and
+// each school's count agree.
 import { useMemo } from 'react';
 import {
   listSchools,
   useStudentStore,
   type CatalogSchool,
   type Placement,
+  type VisiblePrompt,
 } from '@/app/studentStore';
+import { promptsOnList } from '@/lib/promptCounts';
 import { promptOpenItems, type PromptOpenItems } from '@/lib/openItems';
 import type { EssayGroup } from '@/lib/types';
 import type { CardPrompt } from './PromptCard';
@@ -16,9 +19,15 @@ import type { CardPrompt } from './PromptCard';
 export interface PromptGroupsData {
   schools: CatalogSchool[];
   groups: EssayGroup[];
-  /** Placements of prompts on the list, in school deadline order. */
+  /**
+   * One placement per prompt of the student's schools, in list order (a prompt
+   * with no row yet shows as Not grouped). Every count on the page comes from
+   * this list (lib/promptCounts).
+   */
   placements: Placement[];
   cards: Map<string, CardPrompt>;
+  /** The prompts of each school on the list, seed and student-added alike. */
+  promptsBySchool: Map<string, VisiblePrompt[]>;
   /** Not grouped / in 2 groups counts (lib/openItems). */
   open: PromptOpenItems;
 }
@@ -32,19 +41,17 @@ export function usePromptGroups(): PromptGroupsData {
 
   return useMemo(() => {
     const schools = listSchools({ catalog, list });
-    const order = new Map(schools.map((s, i) => [s.id, i]));
-    const promptById = new Map(prompts.map((p) => [p.id, p]));
     const schoolById = new Map(schools.map((s) => [s.id, s]));
-    const placements = allPlacements
-      .filter((pl) => order.has(promptById.get(pl.promptId)?.schoolId ?? ''))
-      .sort(
-        (a, b) =>
-          order.get(promptById.get(a.promptId)!.schoolId)! -
-          order.get(promptById.get(b.promptId)!.schoolId)!,
-      );
+    const listed = promptsOnList(
+      schools.map((s) => s.id),
+      prompts,
+      allPlacements,
+    );
+    const placements = listed.map((x) => x.placement);
     const cards = new Map<string, CardPrompt>();
-    for (const pl of placements) {
-      const p = promptById.get(pl.promptId)!;
+    const promptsBySchool = new Map<string, VisiblePrompt[]>(schools.map((s) => [s.id, []]));
+    for (const { prompt: p, placement: pl } of listed) {
+      promptsBySchool.get(p.schoolId)!.push(p);
       cards.set(p.id, {
         id: p.id,
         schoolName: schoolById.get(p.schoolId)?.shortName ?? '',
@@ -54,6 +61,13 @@ export function usePromptGroups(): PromptGroupsData {
       });
     }
     const groups = [...storeGroups].sort((a, b) => a.position - b.position);
-    return { schools, groups, placements, cards, open: promptOpenItems(placements) };
+    return {
+      schools,
+      groups,
+      placements,
+      cards,
+      promptsBySchool,
+      open: promptOpenItems(placements),
+    };
   }, [catalog, list, prompts, allPlacements, storeGroups]);
 }

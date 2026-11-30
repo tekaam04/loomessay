@@ -133,12 +133,17 @@ describe('Prompt groups', () => {
         .getState()
         .placements.map((p) => ({ ...p, groupId: null, secondGroupId: null })),
     });
-    const before = useStudentStore.getState().placements.length;
+    const st = useStudentStore.getState();
+    const onList = new Set(st.list.map((l) => l.schoolId));
+    const listed = new Set(st.prompts.filter((p) => onList.has(p.schoolId)).map((p) => p.id));
+    const before = listed.size;
     expect(await screen.findByText('Group a prompt to continue')).toBeInTheDocument();
     expect(continueButton()).toBeDisabled();
     await user.click(screen.getByRole('button', { name: 'Pre-sort for me' }));
     expect(continueButton()).toBeEnabled();
-    const left = useStudentStore.getState().placements.filter((p) => !p.groupId).length;
+    const left = useStudentStore
+      .getState()
+      .placements.filter((p) => listed.has(p.promptId) && !p.groupId).length;
     expect(left).toBeLessThan(before / 5);
     expect(writes.some((w) => w.table === 'prompt_placements' && w.op === 'upsert')).toBe(true);
   });
@@ -243,5 +248,48 @@ describe('Prompt groups', () => {
     await waitFor(() => expect(useStudentStore.getState().groups).toHaveLength(6));
     expect(writes).toContainEqual(expect.objectContaining({ table: 'essay_groups', op: 'insert' }));
     expect(screen.getAllByText('Drop prompts here')).toHaveLength(6);
+  });
+
+  it('shows the full prompt on hover and in a popover from a card or a By school chip', async () => {
+    const user = userEvent.setup();
+    start();
+    setPlacement('rice-1', null);
+    const rice = useStudentStore.getState().prompts.find((p) => p.id === 'rice-1')!;
+    const card = await within(tray()).findByRole('button', { name: /^Rice, 150 words/ });
+    const text = within(card).getByRole('button', { name: 'Show the full Rice prompt' });
+    expect(text).toHaveAttribute('title', rice.text);
+
+    await user.click(text);
+    let pop = screen.getByRole('dialog', { name: 'Rice, 150 words' });
+    expect(within(pop).getByText(rice.text)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(text).toHaveFocus();
+
+    // The top card of a stack opens the popover instead of expanding the stack.
+    const box = screen.getByRole('region', { name: /^Why us\?/ });
+    const top = within(box).getAllByRole('button', { name: /^Show the full/ })[0]!;
+    await user.click(top);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(within(box).getByRole('button', { name: 'Show all' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await user.click(document.body);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    // By school: a chip opens the popover, with "Show in By essay".
+    await user.click(screen.getByRole('radio', { name: 'By school' }));
+    const moreSchools = screen.queryByRole('button', { name: /more schools/ });
+    if (moreSchools) await user.click(moreSchools);
+    const riceBox = await screen.findByRole('region', { name: 'Rice' });
+    const chip = within(riceBox).getByRole('button', {
+      name: new RegExp(`150 words: ${rice.text.slice(0, 20)}`),
+    });
+    expect(chip).toHaveAttribute('title', rice.text);
+    await user.click(chip);
+    pop = screen.getByRole('dialog', { name: 'Rice, 150 words' });
+    await user.click(within(pop).getByRole('button', { name: 'Show in By essay' }));
+    expect(screen.getByRole('radio', { name: 'By essay' })).toBeChecked();
   });
 });
