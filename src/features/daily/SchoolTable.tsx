@@ -1,5 +1,5 @@
 // Written with Claude Code
-// The schools table on Schools and Essays (By school) (Figma "Schools",
+// The schools table on the Schools page (Figma "Schools",
 // "Essays (by school)"): filter chips, then one row per school with its
 // deadline, prompts, essay groups and how many essays are drafted. The first
 // 8 rows show; "+ N more schools" shows the rest. Rows open the school page.

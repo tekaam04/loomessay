@@ -95,12 +95,18 @@ export interface Story {
   tags: string[];
   pictureKey: PictureKey | null;
   pictureUrl: string | null;
+  /**
+   * The colors of another picture, once every picture is used, so no two
+   * stories look the same. null = the picture's own colors.
+   */
+  pictureTint?: PictureKey | null;
 }
 
 export interface SchoolStoryOverride {
   groupId: string;
   schoolId: string;
-  storyId: string;
+  /** null = "No story" for this school. */
+  storyId: string | null;
 }
 
 export interface EssayDraft {

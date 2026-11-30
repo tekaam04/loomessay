@@ -204,6 +204,7 @@ export default function StoriesBySchoolPage({ mode }: { mode: GridMode }) {
                   <StoryPicture
                     pictureKey={dragStory.pictureKey}
                     pictureUrl={dragStory.pictureUrl}
+                    tint={dragStory.pictureTint}
                   />
                   <span className="truncate text-13 font-semibold">{dragStory.title}</span>
                 </div>

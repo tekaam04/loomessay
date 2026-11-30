@@ -76,6 +76,7 @@ export default function HomePage() {
                   <StoryPicture
                     pictureKey={story.pictureKey}
                     pictureUrl={story.pictureUrl}
+                    tint={story.pictureTint}
                     size={22}
                   />
                   {story.title}

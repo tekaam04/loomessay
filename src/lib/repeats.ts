@@ -41,8 +41,8 @@ export interface GridColumn {
   group: EssayGroup | null;
   /** The column's story: the main essay story or the group's story. */
   storyId: string | null;
-  /** How many schools in this group hear a different story ("1 school differs"). */
-  differs: number;
+  /** The stories this column's schools hear, in row order, each once (header pictures). */
+  usedStoryIds: string[];
 }
 
 export type GridCell =
@@ -106,10 +106,9 @@ export function buildGrid(input: GridInput): GridData {
       needsStory: true,
       group: null,
       storyId: mainStory,
-      differs: 0,
+      usedStoryIds: [],
     },
     ...groups.map((g) => {
-      const inGroup = bySchool.get(g.id) ?? new Set<string>();
       const groupStory = input.groupStory[g.id] ?? null;
       return {
         id: g.id,
@@ -118,11 +117,7 @@ export function buildGrid(input: GridInput): GridData {
         needsStory: g.needsStory,
         group: g,
         storyId: g.needsStory ? groupStory : null,
-        differs: g.needsStory
-          ? input.overrides.filter(
-              (o) => o.groupId === g.id && inGroup.has(o.schoolId) && o.storyId !== groupStory,
-            ).length
-          : 0,
+        usedStoryIds: [] as string[],
       };
     }),
   ];
@@ -149,13 +144,14 @@ export function buildGrid(input: GridInput): GridData {
       if (!bySchool.get(g.id)?.has(school.id)) row[g.id] = { kind: 'none' };
       else if (!g.needsStory) row[g.id] = { kind: 'short' };
       else {
-        const own = overrideOf.get(`${g.id}:${school.id}`);
+        // An override with a null story is "No story" for that school.
+        const key = `${g.id}:${school.id}`;
         const groupStory = input.groupStory[g.id] ?? null;
-        const storyId = own ?? groupStory;
+        const storyId = overrideOf.has(key) ? (overrideOf.get(key) ?? null) : groupStory;
         row[g.id] = {
           kind: 'story',
           storyId,
-          override: !!own && own !== groupStory,
+          override: storyId !== groupStory,
           repeat: false,
         };
         hear(g.id, storyId);
@@ -171,6 +167,11 @@ export function buildGrid(input: GridInput): GridData {
       }
     }
     cells[school.id] = row;
+    for (const c of columns) {
+      const cell = row[c.id];
+      if (cell?.kind === 'story' && cell.storyId && !c.usedStoryIds.includes(cell.storyId))
+        c.usedStoryIds.push(cell.storyId);
+    }
   }
 
   return { columns, cells, repeats, repeatSchoolIds: new Set(repeats.map((r) => r.schoolId)) };

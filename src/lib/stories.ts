@@ -1,6 +1,7 @@
 // Written with Claude Code
 // Story rules (BUILD_GUIDE section 13): uploaded pictures, custom tags, the
 // line under each story card, and what deleting a story clears.
+import { pictureKeys, type PictureKey } from '@/styles/tokens';
 import type { MainEssay, SchoolStoryOverride, Story } from './types';
 
 export const PICTURE_MAX_BYTES = 5 * 1024 * 1024;
@@ -63,4 +64,30 @@ export function storyUses(
       .map(([g]) => g),
     overrides: overrides.filter((o) => o.storyId === storyId),
   };
+}
+
+/**
+ * The picture a new story starts with: the next of the five pictures this
+ * student hasn't used, in order. Once all five are used, a picture in another
+ * picture's colors (pictureTint) that no story has yet, so no two look alike.
+ */
+export function nextPicture(stories: Pick<Story, 'pictureKey' | 'pictureUrl' | 'pictureTint'>[]): {
+  pictureKey: PictureKey;
+  pictureTint: PictureKey | null;
+} {
+  const looks = new Set(
+    stories
+      .filter((s) => s.pictureKey && !s.pictureUrl)
+      .map((s) => `${s.pictureKey}:${s.pictureTint ?? s.pictureKey}`),
+  );
+  const n = pictureKeys.length;
+  for (let shift = 0; shift < n; shift++) {
+    for (let i = 0; i < n; i++) {
+      const key = pictureKeys[i]!;
+      const tint = pictureKeys[(i + shift) % n]!;
+      if (!looks.has(`${key}:${tint}`))
+        return { pictureKey: key, pictureTint: shift === 0 ? null : tint };
+    }
+  }
+  return { pictureKey: pictureKeys[0]!, pictureTint: null };
 }

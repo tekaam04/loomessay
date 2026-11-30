@@ -102,7 +102,7 @@ export type DraftPatch = Partial<Pick<Draft, 'body' | 'googleDocUrl' | 'complete
 
 export type StoryInput = Pick<
   Story,
-  'title' | 'kind' | 'body' | 'idea' | 'tags' | 'pictureKey' | 'pictureUrl'
+  'title' | 'kind' | 'body' | 'idea' | 'tags' | 'pictureKey' | 'pictureUrl' | 'pictureTint'
 >;
 
 interface StudentActions {
@@ -129,10 +129,16 @@ interface StudentActions {
   uploadPicture: (file: File) => Promise<string | null>;
   /** Deletes a story; clears it from the main essay, groups and overrides, with Undo. */
   deleteStory: (storyId: string) => void;
-  /** Drop on a grid column: sets the group's story (or the main essay story), with Undo. */
-  setColumnStory: (columnId: string, storyId: string) => void;
-  /** Cell menu: a story for one school only; picking the group's story removes the override. */
-  setSchoolStory: (groupId: string, schoolId: string, storyId: string) => void;
+  /**
+   * Drop on a grid column: sets the group's story (or the main essay story);
+   * null is "Remove from column". With Undo.
+   */
+  setColumnStory: (columnId: string, storyId: string | null) => void;
+  /**
+   * Cell menu: a story for that school only (never the column); null is
+   * "No story". Picking the column's story removes the override. With Undo.
+   */
+  setSchoolStory: (groupId: string, schoolId: string, storyId: string | null) => void;
   /** Prompt groups: creates the six starting boxes if the student has none yet. */
   ensureGroups: () => Promise<void>;
   /** Moves one card (drag or ⋮ menu), saves it and shows the Undo toast. */
@@ -216,6 +222,7 @@ const toStory = (r: Row): Story => ({
   tags: (r.tags as string[]) ?? [],
   pictureKey: (r.picture_key as PictureKey | null) ?? null,
   pictureUrl: (r.picture_url as string | null) ?? null,
+  pictureTint: (r.picture_tint as PictureKey | null) ?? null,
 });
 
 const toDraft = (r: Row): Draft => ({
@@ -235,6 +242,7 @@ const storyRow = (userId: string, input: StoryInput) => ({
   tags: input.tags,
   picture_key: input.pictureKey,
   picture_url: input.pictureUrl,
+  picture_tint: input.pictureTint ?? null,
 });
 
 /** Every school's promptCount from the prompts the student can see, soonest deadline first. */
@@ -446,7 +454,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         overrides: (overrides.data ?? []).map((r) => ({
           groupId: r.group_id as string,
           schoolId: r.school_id as string,
-          storyId: r.story_id as string,
+          storyId: (r.story_id as string | null) ?? null,
         })),
         drafts: (drafts.data ?? []).map(toDraft),
       });
@@ -804,8 +812,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 
     setColumnStory: (columnId, storyId) => {
       const userId = uid();
-      const story = get().stories.find((s) => s.id === storyId);
-      if (!userId || !story) return;
+      const story = storyId ? get().stories.find((s) => s.id === storyId) : null;
+      if (!userId || story === undefined) return;
       const before = gridInputOf(get());
       const prevMain = get().mainEssay;
       const prevStory =
@@ -814,9 +822,9 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           : (get().groupStory[columnId] ?? null);
       if (prevStory === storyId) return;
       // A school-only story that now matches the group's story is no longer needed.
-      const redundant = get().overrides.filter(
-        (o) => o.groupId === columnId && o.storyId === storyId,
-      );
+      const redundant = storyId
+        ? get().overrides.filter((o) => o.groupId === columnId && o.storyId === storyId)
+        : [];
 
       const apply = (
         to: string | null,
@@ -877,9 +885,12 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         columnId === MAIN_COLUMN_ID
           ? 'your main essay'
           : (get().groups.find((g) => g.id === columnId)?.name ?? 'this essay');
-      toast(fixedAfter(before) ?? `${story.title} set for ${column}.`, {
-        onUndo: () => apply(prevStory, [], redundant),
-      });
+      const prevTitle = get().stories.find((s) => s.id === prevStory)?.title ?? 'The story';
+      toast(
+        fixedAfter(before) ??
+          (story ? `${story.title} set for ${column}.` : `${prevTitle} removed from ${column}.`),
+        { onUndo: () => apply(prevStory, [], redundant) },
+      );
     },
 
     setSchoolStory: (groupId, schoolId, storyId) => {
@@ -891,7 +902,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const groupStoryId = get().groupStory[groupId] ?? null;
       const next: SchoolStoryOverride | null =
         storyId === groupStoryId ? null : { groupId, schoolId, storyId };
-      if ((prev?.storyId ?? null) === (next?.storyId ?? null)) return;
+      if (!!prev === !!next && (prev?.storyId ?? null) === (next?.storyId ?? null)) return;
 
       const apply = (row: SchoolStoryOverride | null) => {
         set({ overrides: [...get().overrides.filter((o) => !key(o)), ...(row ? [row] : [])] });
@@ -914,12 +925,16 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
 
       const school = get().catalog.find((s) => s.id === schoolId)?.shortName ?? 'This school';
       const group = get().groups.find((g) => g.id === groupId)?.name ?? 'this group';
-      const title = get().stories.find((s) => s.id === storyId)?.title ?? 'that story';
+      const title = get().stories.find((s) => s.id === storyId)?.title ?? 'That story';
       toast(
         fixedAfter(before) ??
-          (next
-            ? `Only ${school} hears ${title} here.`
-            : `${school} hears the ${group} story again.`),
+          (!next
+            ? groupStoryId
+              ? `${school} hears the ${group} story again.`
+              : `No story for ${school}: ${group}.`
+            : next.storyId
+              ? `${title} set for ${school}: ${group}.`
+              : `No story for ${school}: ${group}.`),
         { onUndo: () => apply(prev) },
       );
     },

@@ -1,31 +1,23 @@
 // Written with Claude Code
-// Essays (BUILD_GUIDE sections 9 and 15; Figma "Essays overview",
-// "Essays (by school)"). By essay: the Main essay first, then one card per
-// essay group with its status, story and first prompts; clicking a card opens
-// its pop-up (?group=<id>, so back and reload keep it). By school: the schools
-// table. Filter chips narrow the cards by status.
+// Essays (BUILD_GUIDE sections 6, 9 and 15; Figma "Essays overview"). One
+// view, by essay: the Main essay first, then one card per essay group with its
+// status, story and first prompts; clicking a card opens its pop-up
+// (?group=<id>, so back and reload keep it). Filter chips narrow the cards by
+// status. A school's essays live on its Schools page, so an old
+// /essays?view=school link goes to /schools.
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStudentData } from '@/app/studentStore';
-import {
-  Button,
-  EssayStatusChip,
-  Page,
-  SegmentedToggle,
-  StoryPicture,
-  TextLink,
-} from '@/components';
+import { Button, EssayStatusChip, Page, StoryPicture, TextLink } from '@/components';
 import { cn } from '@/lib/cn';
 import { commonAppPrompt } from '@/lib/commonApp';
 import { essayPath, essayTitle, MAIN_ESSAY_ROUTE, type EssayStatus } from '@/lib/essayVersions';
 import { formatDeadlineDate } from '@/lib/timezone';
 import type { Story } from '@/lib/types';
 import { FilterChips } from '@/features/daily/FilterChips';
-import { SchoolTable } from '@/features/daily/SchoolTable';
 import { EssayGroupDialog, MainEssayDialog } from './EssayGroupDialog';
 import { useEssays, type GroupSummary } from './useEssays';
 
-type View = 'essay' | 'school';
 type Filter = 'all' | EssayStatus;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -35,18 +27,7 @@ export default function EssaysPage() {
   const { ready } = useStudentData();
   const essays = useEssays();
   const [filter, setFilter] = useState<Filter>('all');
-  const view: View = params.get('view') === 'school' ? 'school' : 'essay';
   const open = params.get('group');
-
-  const setView = (v: View) =>
-    setParams(
-      (p) => {
-        if (v === 'school') p.set('view', 'school');
-        else p.delete('view');
-        return p;
-      },
-      { replace: true },
-    );
   const openGroup = (id: string) =>
     setParams((p) => {
       p.set('group', id);
@@ -64,35 +45,20 @@ export default function EssaysPage() {
   const drafted = statuses.filter((x) => x !== 'not-started').length;
   const prompts = all.reduce((n, g) => n + g.essays.length, 0);
   const subtitle = ready
-    ? view === 'school'
-      ? `${plural(statuses.length, 'essay')} across ${plural(essays.schools.length, 'school')}, sorted by deadline`
-      : `${plural(essays.schools.length, 'school')}, ${plural(prompts, 'prompt')} in ${plural(all.length, 'group')}, ${plural(drafted, 'essay')} drafted`
+    ? `${plural(essays.schools.length, 'school')}, ${plural(prompts, 'prompt')} in ${plural(all.length, 'group')}, ${plural(drafted, 'essay')} drafted`
     : undefined;
   const count = (f: Filter) => statuses.filter((x) => f === 'all' || x === f).length;
   const shown = all.filter((g) => filter === 'all' || g.status === filter);
   const showMain = filter === 'all' || essays.main.status === filter;
   const openSummary = open ? all.find((g) => g.group.id === open) : undefined;
 
+  // The By school view is gone: its schools table is the Schools page.
+  if (params.get('view') === 'school') return <Navigate to="/schools" replace />;
+
   return (
-    <Page
-      title="Essays"
-      subtitle={subtitle}
-      actions={
-        <SegmentedToggle<View>
-          label="Show essays"
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'essay', label: 'By essay' },
-            { value: 'school', label: 'By school' },
-          ]}
-        />
-      }
-    >
+    <Page title="Essays" subtitle={subtitle}>
       {!ready ? (
         <p className="text-muted">Loading your essays…</p>
-      ) : view === 'school' ? (
-        <SchoolTable schools={essays.schoolSummaries} timeZone={essays.timeZone} />
       ) : all.length === 0 && essays.schools.length === 0 ? (
         <p className="rounded-card border border-dashed border-edge bg-white/60 p-6 text-14 text-muted">
           No essays yet. <TextLink to="/settings/setup/schools">Add your schools</TextLink> and
@@ -180,7 +146,12 @@ function CardShell({
 function StoryPill({ story, none }: { story: Story | undefined; none: string }) {
   return story ? (
     <span className="flex w-fit items-center gap-2 rounded-[22px] bg-subtle py-1.5 pr-3.5 pl-1.5 text-14">
-      <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={22} />
+      <StoryPicture
+        pictureKey={story.pictureKey}
+        pictureUrl={story.pictureUrl}
+        tint={story.pictureTint}
+        size={22}
+      />
       {story.title}
     </span>
   ) : (

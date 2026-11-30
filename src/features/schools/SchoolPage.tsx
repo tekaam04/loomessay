@@ -20,7 +20,12 @@ function StoryPill({ story }: { story: Story | undefined }) {
   if (!story) return <span className="text-13 text-muted">No story yet</span>;
   return (
     <span className="flex w-fit items-center gap-2 rounded-[22px] bg-subtle py-1.5 pr-3.5 pl-1.5 text-14">
-      <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={22} />
+      <StoryPicture
+        pictureKey={story.pictureKey}
+        pictureUrl={story.pictureUrl}
+        tint={story.pictureTint}
+        size={22}
+      />
       {story.title}
     </span>
   );

@@ -41,7 +41,12 @@ function StoryLine({ story, changeTo }: { story: Story | undefined; changeTo: st
     <div className="flex flex-wrap items-center gap-3">
       {story ? (
         <span className="flex items-center gap-2 rounded-[22px] bg-subtle py-1.5 pr-3.5 pl-1.5 text-14">
-          <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={24} />
+          <StoryPicture
+            pictureKey={story.pictureKey}
+            pictureUrl={story.pictureUrl}
+            tint={story.pictureTint}
+            size={24}
+          />
           {story.title}
         </span>
       ) : (

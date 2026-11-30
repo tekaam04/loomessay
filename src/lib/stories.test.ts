@@ -1,6 +1,13 @@
 // Written with Claude Code
 import { describe, expect, it } from 'vitest';
-import { customTag, pictureProblem, storyCardLine, storyUses, usedStoryIds } from './stories';
+import {
+  customTag,
+  nextPicture,
+  pictureProblem,
+  storyCardLine,
+  storyUses,
+  usedStoryIds,
+} from './stories';
 import type { Story } from './types';
 
 const story = (patch: Partial<Story> = {}): Story => ({
@@ -72,5 +79,35 @@ describe('usedStoryIds and storyUses', () => {
       overrides: [],
     });
     expect(storyUses('s2', null, groupStory, overrides).overrides).toEqual(overrides);
+  });
+});
+
+describe('nextPicture', () => {
+  const pic = (pictureKey: Story['pictureKey'], pictureTint: Story['pictureTint'] = null) => ({
+    pictureKey,
+    pictureUrl: null,
+    pictureTint,
+  });
+
+  it('starts with the first picture, then the next one not used yet', () => {
+    expect(nextPicture([])).toEqual({ pictureKey: 'water', pictureTint: null });
+    expect(nextPicture([pic('water'), pic('teach')])).toEqual({
+      pictureKey: 'shop',
+      pictureTint: null,
+    });
+  });
+
+  it('ignores uploaded pictures', () => {
+    expect(
+      nextPicture([{ pictureKey: 'water', pictureUrl: 'u/a.png', pictureTint: null }]),
+    ).toEqual({ pictureKey: 'water', pictureTint: null });
+  });
+
+  it('once all five are used, reuses one in new colors, never twice the same look', () => {
+    const all = (['water', 'shop', 'teach', 'pagume', 'radio'] as const).map((k) => pic(k));
+    const sixth = nextPicture(all);
+    expect(sixth).toEqual({ pictureKey: 'water', pictureTint: 'shop' });
+    const seventh = nextPicture([...all, pic(sixth.pictureKey, sixth.pictureTint)]);
+    expect(seventh).toEqual({ pictureKey: 'shop', pictureTint: 'teach' });
   });
 });

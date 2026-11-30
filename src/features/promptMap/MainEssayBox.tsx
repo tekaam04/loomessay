@@ -37,6 +37,7 @@ export function MainEssayBox({ mode }: { mode: StepMode }) {
         <StoryPicture
           pictureKey={story?.pictureKey ?? null}
           pictureUrl={story?.pictureUrl}
+          tint={story?.pictureTint}
           variant="glyph"
           size={20}
         />

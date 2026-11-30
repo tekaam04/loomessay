@@ -88,7 +88,11 @@ export function StoryCard({
           dragHandleProps && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
-        <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} />
+        <StoryPicture
+          pictureKey={story.pictureKey}
+          pictureUrl={story.pictureUrl}
+          tint={story.pictureTint}
+        />
         <div className="flex min-w-0 flex-col gap-0.5 leading-[1.3]">
           <p className="truncate text-13 font-semibold text-ink">{story.title}</p>
           <p className="truncate text-12 text-muted">{line}</p>

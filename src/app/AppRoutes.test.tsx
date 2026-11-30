@@ -67,7 +67,6 @@ describe('every route renders with its <title>', () => {
     ['/setup/stories-by-school?view=rice', at(4), 'School view: Rice | Loom'],
     ['/home', done, 'Home | Loom'],
     ['/essays', done, 'Essays | Loom'],
-    ['/essays?view=school', done, 'Essays | Loom'],
     ['/essays/g-community', done, 'Community essay | Loom'],
     ['/essays/g-community/school-mit', done, 'Community essay | Loom'],
     ['/essays/g-community/school-penn', done, 'Community essay | Loom'],
@@ -126,6 +125,12 @@ describe('guards in the app', () => {
     renderAt(path, user);
     await waitFor(() => expect(currentPath()).toBe(to));
     await waitFor(() => expect(document.title).toMatch(/Prompt groups \| Loom$/));
+  });
+
+  it('sends the old Essays By school link to Schools', async () => {
+    renderAt('/essays?view=school', done);
+    await waitFor(() => expect(currentPath()).toBe('/schools'));
+    await waitFor(() => expect(document.title).toBe('Schools | Loom'));
   });
 
   it.each([
