@@ -27,6 +27,7 @@ import {
   type MoveTarget,
 } from '@/lib/promptGroups';
 import { sortByDeadline } from '@/lib/schoolSearch';
+import { isRound, roundDeadline, withRegular, type Round, type RoundDeadlines } from '@/lib/rounds';
 import { uploadStoryPicture } from '@/lib/storage';
 import { buildGrid, fixedMessage, MAIN_COLUMN_ID, type GridInput } from '@/lib/repeats';
 import { storyUses } from '@/lib/stories';
@@ -120,6 +121,10 @@ interface StudentActions {
    */
   saveSchoolPrompts: (schoolId: string, draft: AddedSchoolDraft) => Promise<boolean>;
   setInMainEssay: (schoolId: string, on: boolean) => void;
+  /** The round the student applies in for one school; clears any date they typed. */
+  setRound: (schoolId: string, round: Round) => void;
+  /** The date the student typed for a round with no date (null clears it). */
+  setOwnDeadline: (schoolId: string, deadlineAt: string | null) => void;
   setCommonAppPrompt: (prompt: number | null) => void;
   /** Saves the main essay story (new row, or updates the current one). Resolves false on failure. */
   saveMainStory: (input: StoryInput) => Promise<boolean>;
@@ -191,7 +196,7 @@ const toSchool = (r: Row): CatalogSchool => ({
   city: (r.city as string) ?? '',
   state: (r.state as string) ?? '',
   application: r.application as School['application'],
-  deadlineAt: new Date(r.deadline_at as string).toISOString(),
+  deadlineAt: r.deadline_at ? new Date(r.deadline_at as string).toISOString() : null,
   addedBy: (r.added_by as string | null) ?? null,
   needsStudentPrompts: (r.needs_student_prompts as boolean) ?? false,
   promptCount: 0,
@@ -249,6 +254,35 @@ const storyRow = (userId: string, input: StoryInput) => ({
 export const withCounts = (catalog: CatalogSchool[], prompts: VisiblePrompt[]): CatalogSchool[] => {
   const n = promptCountBySchool(prompts);
   return sortByDeadline(catalog.map((s) => ({ ...s, promptCount: n.get(s.id) ?? 0 })));
+};
+
+/**
+ * Every row of a select, 1,000 at a time (Supabase returns at most 1,000 rows
+ * per request; the schools table has about 1,900). `page(from, to)` must order
+ * by a unique column so pages never overlap.
+ */
+export async function selectAll<T>(
+  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+  size = 1000,
+): Promise<{ data: T[]; error: unknown }> {
+  const data: T[] = [];
+  for (let from = 0; ; from += size) {
+    const res = await page(from, from + size - 1);
+    if (res.error) return { data, error: res.error };
+    data.push(...(res.data ?? []));
+    if ((res.data ?? []).length < size) return { data, error: null };
+  }
+}
+
+/** school_deadlines rows → school id → round → ISO date. */
+const deadlinesBySchool = (rows: Row[]) => {
+  const out = new Map<string, RoundDeadlines>();
+  for (const r of rows) {
+    if (!isRound(r.round)) continue;
+    const id = r.school_id as string;
+    out.set(id, { ...out.get(id), [r.round]: new Date(r.deadline_at as string).toISOString() });
+  }
+  return out;
 };
 
 /** Throws a Supabase error so one catch can toast it. */
@@ -356,16 +390,21 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         groupStory,
         overrides,
         drafts,
+        deadlines,
       ] = await Promise.all([
-        supabase
-          .from('schools')
-          .select(
-            'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
-          ),
+        selectAll<Row>((from, to) =>
+          supabase
+            .from('schools')
+            .select(
+              'id, name, short_name, aliases, city, state, application, deadline_at, added_by, needs_student_prompts',
+            )
+            .order('id')
+            .range(from, to),
+        ),
         supabase.from('school_prompts').select('id, school_id, text, word_limit, added_by'),
         supabase
           .from('student_schools')
-          .select('school_id, in_main_essay, no_supplement')
+          .select('school_id, in_main_essay, no_supplement, round, custom_deadline_at')
           .eq('user_id', userId),
         supabase
           .from('prompt_placements')
@@ -392,6 +431,14 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           .from('essay_drafts')
           .select('group_id, version_key, body, google_doc_url, complete')
           .eq('user_id', userId),
+        selectAll<Row>((from, to) =>
+          supabase
+            .from('school_deadlines')
+            .select('school_id, round, deadline_at')
+            .order('school_id')
+            .order('round')
+            .range(from, to),
+        ),
       ]);
       const error =
         schools.error ??
@@ -403,7 +450,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         stories.error ??
         groupStory.error ??
         overrides.error ??
-        drafts.error;
+        drafts.error ??
+        deadlines.error;
       if (error) {
         console.error('Loading your schools failed', error);
         set({ loadError: true });
@@ -413,16 +461,27 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         return;
       }
       const visible = (prompts.data ?? []).map(toPrompt);
+      const rounds = deadlinesBySchool(deadlines.data);
       set({
         loadedFor: userId,
         presortBefore: null,
         loadError: false,
-        catalog: withCounts((schools.data ?? []).map(toSchool), visible),
+        catalog: withCounts(
+          schools.data.map((r) => ({
+            ...toSchool(r),
+            deadlines: rounds.get(r.id as string) ?? {},
+          })),
+          visible,
+        ),
         prompts: visible,
         list: (list.data ?? []).map((r) => ({
           schoolId: r.school_id as string,
           inMainEssay: r.in_main_essay as boolean,
           noSupplement: (r.no_supplement as boolean) ?? false,
+          round: isRound(r.round) ? r.round : 'rd',
+          customDeadlineAt: r.custom_deadline_at
+            ? new Date(r.custom_deadline_at as string).toISOString()
+            : null,
         })),
         ...(() => {
           const { active, parked } = splitPlacements(
@@ -511,6 +570,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
                 school_id: schoolId,
                 in_main_essay: removed.inMainEssay,
                 no_supplement: removed.noSupplement ?? false,
+                round: removed.round ?? 'rd',
+                custom_deadline_at: removed.customDeadlineAt ?? null,
               }),
             );
           },
@@ -652,6 +713,40 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         supabase
           .from('student_schools')
           .update({ in_main_essay: on })
+          .eq('user_id', userId)
+          .eq('school_id', schoolId),
+      );
+    },
+
+    setRound: (schoolId, round) => {
+      const userId = uid();
+      if (!userId) return;
+      set({
+        list: get().list.map((s) =>
+          s.schoolId === schoolId ? { ...s, round, customDeadlineAt: null } : s,
+        ),
+      });
+      persist('round', () =>
+        supabase
+          .from('student_schools')
+          .update({ round, custom_deadline_at: null })
+          .eq('user_id', userId)
+          .eq('school_id', schoolId),
+      );
+    },
+
+    setOwnDeadline: (schoolId, deadlineAt) => {
+      const userId = uid();
+      if (!userId) return;
+      set({
+        list: get().list.map((s) =>
+          s.schoolId === schoolId ? { ...s, customDeadlineAt: deadlineAt } : s,
+        ),
+      });
+      persist('deadline', () =>
+        supabase
+          .from('student_schools')
+          .update({ custom_deadline_at: deadlineAt })
           .eq('user_id', userId)
           .eq('school_id', schoolId),
       );
@@ -1223,10 +1318,24 @@ export const gridInputOf = (
   overrides: s.overrides,
 });
 
-/** The student's schools with their catalog data, soonest deadline first. */
+/**
+ * The student's schools with their catalog data, soonest deadline first.
+ * Each school's deadlineAt is the one for the round the student chose
+ * (lib/rounds), so every page that shows or sorts by it follows the round.
+ */
 export const listSchools = (s: Pick<StudentData, 'catalog' | 'list'>): CatalogSchool[] => {
-  const ids = new Set(s.list.map((x) => x.schoolId));
-  return s.catalog.filter((c) => ids.has(c.id));
+  const rows = new Map(s.list.map((x) => [x.schoolId, x]));
+  return sortByDeadline(
+    s.catalog
+      .filter((c) => rows.has(c.id))
+      .map((c) => ({
+        ...c,
+        // Every round's own date, Regular included, so pages can tell which rounds
+        // have none (before deadlineAt becomes the chosen round's date).
+        deadlines: withRegular(c),
+        deadlineAt: roundDeadline(c, rows.get(c.id)),
+      })),
+  );
 };
 
 /** The prompts the student can see for one school, seed prompts first. */

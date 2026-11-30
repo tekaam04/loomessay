@@ -9,6 +9,7 @@ import { useUserStore } from '@/app/userStore';
 import { ToastViewport } from '@/components';
 import { demoProfile } from '@/lib/mock';
 import { seedStudentStore } from '@/test/studentFixture';
+import { formatDeadlineDate } from '@/lib/timezone';
 
 // Every Supabase write succeeds; reads used by Finding return the mock prompts.
 const writes: { table: string; op: string; arg: unknown }[] = [];
@@ -218,5 +219,49 @@ describe('Finding your prompts', () => {
     const insert = writes.find((w) => w.table === 'prompt_placements' && w.op === 'upsert');
     expect((insert?.arg as unknown[]).length).toBe(70);
     expect(useUserStore.getState().setupStep).toBe(3);
+  });
+
+  it('a round dropdown offers only the rounds a school has, and Early Decision moves its deadline', async () => {
+    const user = userEvent.setup();
+    start('/setup/schools', { fresh: false });
+    const ed = '2026-11-02T04:59:00.000Z';
+    useStudentStore.setState((st) => ({
+      catalog: st.catalog.map((c) => (c.id === 'penn' ? { ...c, deadlines: { ed1: ed } } : c)),
+    }));
+    const round = await screen.findByRole('combobox', { name: 'Round for Penn' });
+    expect(
+      within(round)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Early Decision I', 'Regular']);
+    expect(round).toHaveValue('rd');
+    await user.selectOptions(round, 'ed1');
+    const row = round.closest('li')!;
+    expect(row).toHaveTextContent(`Due ${formatDeadlineDate(ed, demoProfile.timeZone)}`);
+    expect(useStudentStore.getState().list.find((x) => x.schoolId === 'penn')).toMatchObject({
+      round: 'ed1',
+      customDeadlineAt: null,
+    });
+    expect(writes).toContainEqual({
+      table: 'student_schools',
+      op: 'update',
+      arg: { round: 'ed1', custom_deadline_at: null },
+    });
+    // Penn is now the first school on the list (sorted by the chosen round).
+    const list = screen.getByRole('list', { name: 'Your schools' });
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('Penn');
+  });
+
+  it('a round with no date lets the student type one (11:59 pm Eastern)', async () => {
+    const user = userEvent.setup();
+    start('/setup/schools', { fresh: false });
+    useStudentStore.setState((st) => ({
+      catalog: st.catalog.map((c) => (c.id === 'bates' ? { ...c, deadlineAt: null } : c)),
+    }));
+    const date = await screen.findByLabelText('Regular deadline for Bates');
+    await user.type(date, '2027-03-01');
+    expect(useStudentStore.getState().list.find((x) => x.schoolId === 'bates')).toMatchObject({
+      customDeadlineAt: '2027-03-02T04:59:00.000Z',
+    });
   });
 });

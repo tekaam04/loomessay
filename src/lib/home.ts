@@ -34,10 +34,11 @@ export const numberWord = (n: number) => NUMBER_WORDS[n] ?? String(n);
 
 type DeadlineSchool = Pick<School, 'id' | 'shortName' | 'deadlineAt'>;
 
-/** Schools grouped by their local deadline day, soonest first. */
+/** Schools grouped by their local deadline day, soonest first (schools with no date are left out). */
 export function byDeadlineDay<T extends DeadlineSchool>(schools: T[], timeZone: string) {
   const days: { day: string; deadlineAt: string; schools: T[] }[] = [];
-  for (const s of [...schools].sort((a, b) => a.deadlineAt.localeCompare(b.deadlineAt))) {
+  const dated = schools.filter((s): s is T & { deadlineAt: string } => !!s.deadlineAt);
+  for (const s of dated.sort((a, b) => a.deadlineAt.localeCompare(b.deadlineAt))) {
     const day = formatDeadlineDate(s.deadlineAt, timeZone);
     const last = days.at(-1);
     if (last && last.day === day) last.schools.push(s);
@@ -61,7 +62,7 @@ export function nextDeadline<T extends DeadlineSchool>(
   timeZone: string,
   now: Date = new Date(),
 ): NextDeadline<T> | null {
-  const ahead = schools.filter((s) => Date.parse(s.deadlineAt) > now.getTime());
+  const ahead = schools.filter((s) => !!s.deadlineAt && Date.parse(s.deadlineAt) > now.getTime());
   const [first, ...rest] = byDeadlineDay(ahead, timeZone);
   if (!first) return null;
   const later = rest.slice(0, 3).map((d) => {

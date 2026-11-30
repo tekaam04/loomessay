@@ -17,7 +17,7 @@ import { AnchoredMenu, IconMore, StoryPicture, menuItemClass, storyTintClass } f
 import { useStudentStore } from '@/app/studentStore';
 import { cn } from '@/lib/cn';
 import { openItems } from '@/lib/openItems';
-import { formatDeadlineDate } from '@/lib/timezone';
+import { dueLabel } from '@/lib/timezone';
 import { useUserStore } from '@/app/userStore';
 import type { GridCell, GridColumn, GridData } from '@/lib/repeats';
 import type { Story } from '@/lib/types';
@@ -340,7 +340,7 @@ export function StoriesGrid({
                           {s.shortName}
                         </span>
                         <span className="text-12 text-muted">
-                          Due {formatDeadlineDate(s.deadlineAt, timeZone)}
+                          {dueLabel(s.deadlineAt, timeZone)}
                         </span>
                       </Link>
                       {repeat && (

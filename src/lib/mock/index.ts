@@ -13,6 +13,7 @@ import {
   demoStudentSchools,
 } from './demo';
 import { schoolPrompts, schools } from './schools';
+import { byDeadline } from '@/lib/schoolSearch';
 import {
   commonAppSchools as libCommonAppSchools,
   mainEssaySchools as libMainEssaySchools,
@@ -32,9 +33,7 @@ export const promptsForSchool = (schoolId: string) =>
 
 /** The demo student's schools, soonest deadline first (ties by name). */
 export const studentSchools = () =>
-  schools
-    .filter((s) => demoSchoolIds.includes(s.id))
-    .sort((a, b) => a.deadlineAt.localeCompare(b.deadlineAt) || a.name.localeCompare(b.name));
+  schools.filter((s) => demoSchoolIds.includes(s.id)).sort(byDeadline);
 
 export const studentPrompts = () => schoolPrompts.filter((p) => demoSchoolIds.includes(p.schoolId));
 

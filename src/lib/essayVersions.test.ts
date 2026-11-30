@@ -176,7 +176,8 @@ describe('essay pop-up rows', () => {
 
 describe('summaries', () => {
   it('describes the group', () => {
-    const fmt = (iso: string) => (iso.startsWith('2026-11-16') ? 'Nov 15' : iso.slice(0, 10));
+    const fmt = (iso: string | null) =>
+      iso?.startsWith('2026-11-16') ? 'Nov 15' : (iso ?? '').slice(0, 10);
     expect(essaySummary(groupEssays(base, 'g'), fmt)).toBe(
       '5 prompts covering 5 schools, 3 due Nov 15',
     );

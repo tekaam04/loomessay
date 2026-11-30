@@ -209,7 +209,8 @@ function GroupCard({
 }) {
   const navigate = useNavigate();
   const { group, essays, status } = summary;
-  const next = essays[0] && formatDeadlineDate(essays[0].school.deadlineAt, timeZone);
+  const next =
+    essays[0]?.school.deadlineAt && formatDeadlineDate(essays[0].school.deadlineAt, timeZone);
   const more = essays.length - 2;
   return (
     <CardShell highlighted={first} label={group.name} onOpen={onOpen}>

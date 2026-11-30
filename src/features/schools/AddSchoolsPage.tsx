@@ -1,7 +1,7 @@
 // Written with Claude Code
 // Step 1: Add schools (BUILD_GUIDE section 10; Figma "Add schools (empty)",
 // "(typing)", "(Penn added)", "(18 added)"). Search or paste a list; the list
-// is sorted by deadline with Remove (Undo). Saved to student_schools.
+// is sorted by deadline, each row with its round (RoundPicker), and Remove (Undo). Saved to student_schools.
 // "Can't find your school?" adds a school only this student sees; a school Loom
 // has no prompts for shows "Add its prompts" until the student adds them.
 import { useState } from 'react';
@@ -13,12 +13,12 @@ import { listSchools, useStudentData, useStudentStore } from '@/app/studentStore
 import { linkClasses } from '@/components/linkClasses';
 import { cn } from '@/lib/cn';
 import { plural } from '@/lib/schoolSearch';
-import { formatDeadlineDate } from '@/lib/timezone';
 import { promptState } from '@/lib/addedSchools';
 import { removeConfirmText, schoolDraftCount } from '@/lib/schoolRemoval';
 import { SchoolDialog, type SchoolDialogMode } from './SchoolDialog';
 import { PasteListDialog } from './PasteListDialog';
 import { SchoolSearch } from './SchoolSearch';
+import { RoundPicker } from './RoundPicker';
 
 export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
   const navigate = useNavigate();
@@ -145,9 +145,7 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
                           <span className="block truncate text-13 text-muted">{s.name}</span>
                         )}
                       </span>
-                      <span className="w-[90px] text-14 text-muted-strong">
-                        Due {formatDeadlineDate(s.deadlineAt, timeZone)}
-                      </span>
+                      <RoundPicker school={s} row={row} timeZone={timeZone} />
                       {state.kind === 'add-prompts' ? (
                         <button
                           type="button"

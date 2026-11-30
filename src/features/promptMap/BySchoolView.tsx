@@ -16,7 +16,7 @@ import { useUserStore } from '@/app/userStore';
 import { cn } from '@/lib/cn';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
 import { mainEssayStatus } from '@/lib/mainEssay';
-import { formatDeadlineDate } from '@/lib/timezone';
+import { dueLabel } from '@/lib/timezone';
 import { SchoolDialog, type SchoolDialogMode } from '@/features/schools/SchoolDialog';
 import { OwnEssayPanel } from './OwnEssayPanel';
 import { PromptPopover } from './PromptPopover';
@@ -69,7 +69,7 @@ export function BySchoolView({
               ? { kind: 'prompts', schoolId: s.id }
               : null;
           const details = [
-            `Due ${formatDeadlineDate(s.deadlineAt, timeZone)}`,
+            dueLabel(s.deadlineAt, timeZone),
             promptsLabel(schoolPrompts.length),
             main === 'own'
               ? 'own application'

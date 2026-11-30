@@ -16,7 +16,9 @@
     "db:push": "supabase db push --remote=\"$(node --env-file=.env.local -p \"process.env.POSTGRES_URL_NON_POOLING.split('?')[0]\")\"",
     "db:seed": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/seed.ts",
     "db:test-rls": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/test-rls.ts",
-    "reminders:run": "tsx --env-file=.env.local --tsconfig tsconfig.api.json scripts/reminders.ts"
+    "reminders:run": "tsx --env-file=.env.local --tsconfig tsconfig.api.json scripts/reminders.ts",
+    "schools:scorecard": "tsx --env-file=.env.local --tsconfig tsconfig.app.json scripts/fetch-scorecard.ts",
+    "schools:grid": "tsx --tsconfig tsconfig.app.json scripts/parse-commonapp-grid.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -51,6 +53,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "jsdom": "^29.1.1",
+    "pdfjs-dist": "^4.10.38",
     "postgres": "^4.1.1",
     "prettier": "^3.10.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
