@@ -37,6 +37,7 @@ export function seedStudentStore({ fresh = false, userId = demoProfile.id } = {}
       addedBy: null,
     })),
     placements: fresh ? [] : demoPlacements.map((pl) => ({ ...pl })),
+    parkedPlacements: [],
     groups: fresh ? [] : demoGroups.map((g) => ({ ...g })),
     mainEssay: fresh ? null : { ...demoMainEssay },
     stories: fresh ? [] : demoStories.map((s) => ({ ...s })),

@@ -6,7 +6,7 @@
 // has no prompts for shows "Add its prompts" until the student adds them.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Card, IconCheck, Page, StatusChip } from '@/components';
+import { Button, Card, Dialog, IconCheck, Page, StatusChip } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
 import { useUserStore } from '@/app/userStore';
 import { listSchools, useStudentData, useStudentStore } from '@/app/studentStore';
@@ -15,6 +15,7 @@ import { cn } from '@/lib/cn';
 import { plural } from '@/lib/schoolSearch';
 import { formatDeadlineDate } from '@/lib/timezone';
 import { promptState } from '@/lib/addedSchools';
+import { removeConfirmText, schoolDraftCount } from '@/lib/schoolRemoval';
 import { SchoolDialog, type SchoolDialogMode } from './SchoolDialog';
 import { PasteListDialog } from './PasteListDialog';
 import { SchoolSearch } from './SchoolSearch';
@@ -31,6 +32,17 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [added, setAdded] = useState<number | null>(null);
   const [dialog, setDialog] = useState<SchoolDialogMode | null>(null);
+  /** A school with drafts waiting for "Remove" to be confirmed. */
+  const [confirming, setConfirming] = useState<{ id: string; name: string; text: string } | null>(
+    null,
+  );
+  const drafts = useStudentStore((s) => s.drafts);
+  /** Remove at once (Undo in the toast), or ask first when the school has drafts. */
+  const askRemove = (id: string, name: string) => {
+    const text = removeConfirmText(name, schoolDraftCount(drafts, id));
+    if (text) setConfirming({ id, name, text });
+    else removeSchool(id);
+  };
   const userId = useUserStore((s) => s.userId);
 
   const list = listSchools({ catalog, list: studentList });
@@ -166,7 +178,7 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
                       <button
                         type="button"
                         aria-label={`Remove ${s.shortName}`}
-                        onClick={() => removeSchool(s.id)}
+                        onClick={() => askRemove(s.id, s.shortName)}
                         className="h-hit rounded-md px-1 text-13 text-muted hover:text-terracotta hover:underline"
                       >
                         Remove
@@ -188,6 +200,28 @@ export default function AddSchoolsPage({ mode }: { mode: StepMode }) {
         onAdd={(schools) => setAdded(addSchools(schools.map((s) => s.id)))}
       />
       <SchoolDialog mode={dialog} onClose={() => setDialog(null)} onAdded={() => setAdded(null)} />
+      <Dialog
+        open={!!confirming}
+        onClose={() => setConfirming(null)}
+        title={confirming ? `Remove ${confirming.name}?` : ''}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirming(null)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (confirming) removeSchool(confirming.id);
+                setConfirming(null);
+              }}
+            >
+              Remove
+            </Button>
+          </>
+        }
+      >
+        <p className="text-14 text-ink">{confirming?.text}</p>
+      </Dialog>
     </Page>
   );
 }

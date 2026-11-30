@@ -2,20 +2,10 @@
 // Profile answer fields shared by the pre-setup questions (/welcome/about/:step)
 // and the Profile page, so both edit the same values the same way.
 import { useId, useState, type KeyboardEvent } from 'react';
-import { Switch, TagToggle, fieldLabelClass, textFieldClass } from '@/components';
+import { Switch, fieldLabelClass, textFieldClass } from '@/components';
 import { cn } from '@/lib/cn';
 import { searchCities, timeZoneLabel, type City } from '@/lib/cities';
-import {
-  ABOUT_YOU,
-  REMIND_MAX,
-  REMIND_MIN,
-  gradYearOptions,
-  startTermOptions,
-  type AboutYouKey,
-  type PlaceAnswer,
-} from '@/lib/profileQuestions';
-
-const selectClass = cn(textFieldClass, 'appearance-none pr-10');
+import { REMIND_MAX, REMIND_MIN, type PlaceAnswer } from '@/lib/profileQuestions';
 
 // ---------- Name ----------
 
@@ -169,78 +159,6 @@ export function PlaceFields({
       <p className="text-13 text-muted">
         Deadlines show in your time zone: {timeZoneLabel(timeZone)}.
       </p>
-    </div>
-  );
-}
-
-// ---------- Start college ----------
-
-export function StartFields({
-  gradYear,
-  startTerm,
-  onGradYear,
-  onStartTerm,
-}: {
-  gradYear: number | null;
-  startTerm: string | null;
-  onGradYear: (y: number | null) => void;
-  onStartTerm: (t: string) => void;
-}) {
-  const years = gradYearOptions();
-  if (gradYear && !years.includes(gradYear)) years.unshift(gradYear);
-  return (
-    <div className="flex flex-col gap-4">
-      <label className={cn(fieldLabelClass, 'flex max-w-60 flex-col gap-1.5')}>
-        High school graduation year
-        <select
-          className={selectClass}
-          value={gradYear ?? ''}
-          onChange={(e) => onGradYear(e.target.value ? Number(e.target.value) : null)}
-        >
-          <option value="">Choose a year</option>
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
-      </label>
-      {gradYear && (
-        <fieldset className="flex flex-col gap-2">
-          <legend className={cn(fieldLabelClass, 'mb-2')}>Start college</legend>
-          <div className="flex flex-wrap gap-2">
-            {startTermOptions(gradYear).map((t) => (
-              <TagToggle key={t} pressed={startTerm === t} onToggle={() => onStartTerm(t)}>
-                {t}
-              </TagToggle>
-            ))}
-          </div>
-        </fieldset>
-      )}
-    </div>
-  );
-}
-
-// ---------- About you ----------
-
-export function AboutYouChips({
-  value,
-  onChange,
-}: {
-  value: Partial<Record<AboutYouKey, boolean | null>>;
-  onChange: (v: Partial<Record<AboutYouKey, boolean | null>>) => void;
-}) {
-  return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label="About you">
-      {ABOUT_YOU.map(({ key, label }) => (
-        <TagToggle
-          key={key}
-          pressed={value[key] === true}
-          onToggle={(on) => onChange({ ...value, [key]: on })}
-        >
-          {label}
-        </TagToggle>
-      ))}
     </div>
   );
 }

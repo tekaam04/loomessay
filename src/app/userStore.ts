@@ -37,11 +37,6 @@ type ProfilePatch = Partial<{
   city: string | null;
   country: string | null;
   time_zone: string;
-  grad_year: number | null;
-  start_term: string | null;
-  is_international: boolean | null;
-  is_first_gen: boolean | null;
-  needs_aid: boolean | null;
   remind_days_before: number;
   email_reminders: boolean;
   warn_on_repeat: boolean;
@@ -199,11 +194,6 @@ function toProfile(r: ProfileRow): Profile {
     city: (r.city as string | null) ?? null,
     country: (r.country as string | null) ?? null,
     timeZone: (r.time_zone as string) ?? 'America/New_York',
-    gradYear: (r.grad_year as number | null) ?? null,
-    startTerm: (r.start_term as string | null) ?? null,
-    isInternational: (r.is_international as boolean | null) ?? null,
-    isFirstGen: (r.is_first_gen as boolean | null) ?? null,
-    needsAid: (r.needs_aid as boolean | null) ?? null,
     remindDaysBefore: (r.remind_days_before as number) ?? 7,
     emailReminders: (r.email_reminders as boolean) ?? false,
     warnOnRepeat: (r.warn_on_repeat as boolean) ?? true,

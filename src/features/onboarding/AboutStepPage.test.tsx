@@ -22,11 +22,6 @@ const fresh: Profile = {
   ...demoProfile,
   city: null,
   country: null,
-  gradYear: null,
-  startTerm: null,
-  isInternational: null,
-  isFirstGen: null,
-  needsAid: null,
   emailReminders: false,
   onboardingDone: false,
 };
@@ -70,12 +65,12 @@ describe('pre-setup questions', () => {
   it('a Google user only confirms their name', async () => {
     const user = userEvent.setup();
     start('/welcome/about/1', fresh);
-    expect(await screen.findByText('1 of 5')).toBeInTheDocument();
+    expect(await screen.findByText('1 of 3')).toBeInTheDocument();
     expect(screen.getByLabelText('First name')).toHaveValue('Hiwot');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(saveAbout).toHaveBeenCalledWith(1, { first_name: 'Hiwot', last_name: 'Berhe' });
     await waitFor(() => expect(currentPath()).toBe('/welcome/about/2'));
-    expect(screen.getByText('2 of 5')).toBeInTheDocument();
+    expect(screen.getByText('2 of 3')).toBeInTheDocument();
   });
 
   it('an email user cannot continue without both names', async () => {
@@ -117,34 +112,43 @@ describe('pre-setup questions', () => {
 
   it('"Skip for now" leaves answers empty and moves on', async () => {
     const user = userEvent.setup();
-    start('/welcome/about/4', fresh, 4);
+    start('/welcome/about/2', fresh, 2);
     await user.click(await screen.findByRole('button', { name: 'Skip for now' }));
-    expect(saveAbout).toHaveBeenCalledWith(4, {});
-    await waitFor(() => expect(currentPath()).toBe('/welcome/about/5'));
+    expect(saveAbout).toHaveBeenCalledWith(2, {
+      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    });
+    await waitFor(() => expect(currentPath()).toBe('/welcome/about/3'));
+    expect(screen.getByRole('heading', { name: 'Reminders' })).toBeInTheDocument();
   });
 
-  it('saves the about-you chips, off ones as false', async () => {
-    const user = userEvent.setup();
-    start('/welcome/about/4', fresh, 4);
-    await user.click(await screen.findByRole('button', { name: 'First-generation student' }));
-    await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(saveAbout).toHaveBeenCalledWith(4, {
-      is_international: false,
-      is_first_gen: true,
-      needs_aid: false,
-    });
+  it('there are only three screens: name, city and country, reminders', async () => {
+    start('/welcome/about/3', fresh, 3);
+    expect(await screen.findByText('3 of 3')).toBeInTheDocument();
+    expect(screen.queryByText(/graduation year/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'First-generation student' }),
+    ).not.toBeInTheDocument();
   });
+
+  it.each(['/welcome/about/4', '/welcome/about/5'])(
+    'an old %s link lands on Reminders',
+    async (path) => {
+      start(path, fresh, 3);
+      await waitFor(() => expect(currentPath()).toBe('/welcome/about/3'));
+      expect(screen.getByRole('heading', { name: 'Reminders' })).toBeInTheDocument();
+    },
+  );
 
   it('the last question saves reminders and finishes onboarding', async () => {
     const user = userEvent.setup();
-    start('/welcome/about/5', fresh, 5);
+    start('/welcome/about/3', fresh, 3);
     const days = await screen.findByRole('spinbutton');
     await user.clear(days);
     expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
     await user.type(days, '10');
     await user.click(screen.getByRole('switch', { name: /Email reminders/ }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(saveAbout).toHaveBeenCalledWith(5, {
+    expect(saveAbout).toHaveBeenCalledWith(3, {
       remind_days_before: 10,
       email_reminders: true,
       onboarding_done: true,
@@ -154,9 +158,9 @@ describe('pre-setup questions', () => {
   });
 
   it('resumes at the furthest question after a reload', async () => {
-    start('/welcome/about/5', fresh, 3);
-    await waitFor(() => expect(currentPath()).toBe('/welcome/about/3'));
-    expect(screen.getByText('3 of 5')).toBeInTheDocument();
+    start('/welcome/about/3', fresh, 2);
+    await waitFor(() => expect(currentPath()).toBe('/welcome/about/2'));
+    expect(screen.getByText('2 of 3')).toBeInTheDocument();
   });
 });
 
@@ -173,10 +177,10 @@ describe('Profile', () => {
     openProfile('/profile', { ...demoProfile, email: 'someone@example.com' });
     expect(await screen.findByLabelText('First name')).toHaveValue('Hiwot');
     expect(screen.getByRole('combobox', { name: 'City' })).toHaveValue('Mekelle');
-    expect(screen.getByRole('button', { name: 'Need financial aid' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    );
+    // The removed questions are gone from Profile too.
+    expect(screen.queryByText('WHEN YOU START COLLEGE')).not.toBeInTheDocument();
+    expect(screen.queryByText('ABOUT YOU')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Need financial aid' })).not.toBeInTheDocument();
     expect(
       screen.getByRole('switch', { name: /Warn me when one school hears a story twice/ }),
     ).toHaveAttribute('aria-checked', 'true');

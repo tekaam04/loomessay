@@ -1,8 +1,9 @@
 // Written with Claude Code
 // Pre-setup profile questions, one per screen (BUILD_GUIDE section 8). Each
 // screen saves on Continue and moves profiles.about_step forward, so a reload
-// (or coming back later) resumes at the same question. Screens 2-5 can be
-// skipped; screen 2 also has "Skip the rest". Finishing or skipping the rest
+// (or coming back later) resumes at the same question. Three screens: name,
+// city and country, reminders. Screens 2-3 can be skipped; screen 2 also has
+// "Skip the rest". An old link to a removed screen (/4, /5) lands on Reminders. Finishing or skipping the rest
 // sets onboarding_done and opens /welcome.
 import { useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
@@ -13,22 +14,13 @@ import {
   ABOUT_QUESTIONS,
   ABOUT_STEP_COUNT,
   aboutPath,
-  aboutYouPatch,
-  defaultStartTerm,
   namesComplete,
   parseRemindDays,
   placePatch,
   skippedPlacePatch,
-  type AboutYouKey,
   type PlaceAnswer,
 } from '@/lib/profileQuestions';
-import {
-  AboutYouChips,
-  NameFields,
-  PlaceFields,
-  ReminderFields,
-  StartFields,
-} from '@/features/profile/ProfileFields';
+import { NameFields, PlaceFields, ReminderFields } from '@/features/profile/ProfileFields';
 
 const skipClass = 'min-h-hit font-semibold text-teal hover:underline disabled:opacity-60';
 
@@ -47,23 +39,16 @@ export default function AboutStepPage() {
     country: profile?.country ?? '',
     picked: profile?.city ? (findCity(profile.city, profile.country) ?? null) : null,
   }));
-  const [gradYear, setGradYear] = useState<number | null>(profile?.gradYear ?? null);
-  const [startTerm, setStartTerm] = useState<string | null>(profile?.startTerm ?? null);
-  const [aboutYou, setAboutYou] = useState<Partial<Record<AboutYouKey, boolean | null>>>({
-    is_international: profile?.isInternational,
-    is_first_gen: profile?.isFirstGen,
-    needs_aid: profile?.needsAid,
-  });
   const [days, setDays] = useState(String(profile?.remindDaysBefore ?? 7));
   const [emailOn, setEmailOn] = useState(profile?.emailReminders ?? false);
   const [saving, setSaving] = useState(false);
 
-  const title = ABOUT_QUESTIONS[step - 1] ?? 'About you';
+  const title = ABOUT_QUESTIONS[step - 1] ?? 'Reminders';
   useDocumentTitle(title);
 
-  if (!Number.isInteger(step) || step < 1 || step > ABOUT_STEP_COUNT) {
-    return <Navigate to={aboutPath(1)} replace />;
-  }
+  if (!Number.isInteger(step) || step < 1) return <Navigate to={aboutPath(1)} replace />;
+  // Old links to the removed screens (/4, /5) land on the last question.
+  if (step > ABOUT_STEP_COUNT) return <Navigate to={aboutPath(ABOUT_STEP_COUNT)} replace />;
 
   const browserTz = browserTimeZone();
   const daysValue = parseRemindDays(days);
@@ -83,10 +68,6 @@ export default function AboutStepPage() {
         return { first_name: first.trim(), last_name: last.trim() };
       case 2:
         return placePatch(place, browserTz);
-      case 3:
-        return { grad_year: gradYear, start_term: startTerm ?? defaultStartTerm(gradYear!) };
-      case 4:
-        return aboutYouPatch(aboutYou);
       default:
         return { remind_days_before: daysValue!, email_reminders: emailOn };
     }
@@ -95,10 +76,7 @@ export default function AboutStepPage() {
   const skipPatch = () => (step === 2 ? skippedPlacePatch(browserTz) : {});
 
   const canContinue =
-    !saving &&
-    (step !== 1 || namesComplete(first, last)) &&
-    (step !== 3 || gradYear !== null) &&
-    (step !== 5 || daysValue !== null);
+    !saving && (step !== 1 || namesComplete(first, last)) && (step !== 3 || daysValue !== null);
   const last_ = step === ABOUT_STEP_COUNT;
 
   return (
@@ -130,18 +108,6 @@ export default function AboutStepPage() {
         />
       )}
       {step === 3 && (
-        <StartFields
-          gradYear={gradYear}
-          startTerm={startTerm}
-          onGradYear={(y) => {
-            setGradYear(y);
-            setStartTerm(y ? defaultStartTerm(y) : null);
-          }}
-          onStartTerm={setStartTerm}
-        />
-      )}
-      {step === 4 && <AboutYouChips value={aboutYou} onChange={setAboutYou} />}
-      {step === 5 && (
         <ReminderFields
           days={days}
           onDays={setDays}

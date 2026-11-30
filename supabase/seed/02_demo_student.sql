@@ -18,11 +18,10 @@ begin
 
   delete from public.profiles where id = uid;
 
-  insert into public.profiles (id, first_name, last_name, email, city, country, time_zone, grad_year, start_term,
-    is_international, is_first_gen, needs_aid, remind_days_before, email_reminders, warn_on_repeat, onboarding_done)
+  insert into public.profiles (id, first_name, last_name, email, city, country, time_zone,
+    remind_days_before, email_reminders, warn_on_repeat, onboarding_done, about_step)
   values (uid, 'Hiwot', 'Berhe', demo_email, 'Mekelle', 'Ethiopia', 'Africa/Addis_Ababa',
-    2027, 'Fall 2027', true, true, true,
-    7, true, true, true);
+    7, true, true, true, 3);
 
   insert into public.setup_state (user_id, step, done) values (uid, 4, true);
 

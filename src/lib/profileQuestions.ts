@@ -1,21 +1,15 @@
 // Written with Claude Code
-// The five pre-setup questions (BUILD_GUIDE section 8) as pure logic: titles,
+// The three pre-setup questions (BUILD_GUIDE section 8) as pure logic: titles,
 // where to resume, answer options and the profile columns each screen writes.
 import { browserTimeZone, findCity, type City } from './cities';
 
-export const ABOUT_QUESTIONS = [
-  'Your name',
-  'Where are you applying from?',
-  'When do you start college?',
-  'About you',
-  'Reminders',
-] as const;
+export const ABOUT_QUESTIONS = ['Your name', 'Where are you applying from?', 'Reminders'] as const;
 
 export const ABOUT_STEP_COUNT = ABOUT_QUESTIONS.length;
 
 export const aboutPath = (step: number) => `/welcome/about/${step}`;
 
-/** Keep a stored step inside 1..5 (bad or missing data restarts at 1). */
+/** Keep a stored step inside 1..3 (bad or missing data restarts at 1; an old 4 or 5 becomes 3). */
 export const clampAboutStep = (step: number | null | undefined): number =>
   Number.isInteger(step) && step! >= 1 ? Math.min(step!, ABOUT_STEP_COUNT) : 1;
 
@@ -66,40 +60,7 @@ export function placePatch(answer: PlaceAnswer, browserTz = browserTimeZone()) {
 /** Skipping screen 2 still sets the time zone, from the browser. */
 export const skippedPlacePatch = (browserTz = browserTimeZone()) => ({ time_zone: browserTz });
 
-// ---------- Screen 3: start college ----------
-
-/** Graduation years offered: this year through four years out. */
-export function gradYearOptions(now = new Date()): number[] {
-  const y = now.getFullYear();
-  return [0, 1, 2, 3, 4].map((n) => y + n);
-}
-
-/** Start terms for a graduation year: Fall that year, then Spring and Fall the next. */
-export function startTermOptions(gradYear: number): string[] {
-  return [`Fall ${gradYear}`, `Spring ${gradYear + 1}`, `Fall ${gradYear + 1}`];
-}
-
-/** The usual start term: Fall of the graduation year. */
-export const defaultStartTerm = (gradYear: number) => `Fall ${gradYear}`;
-
-// ---------- Screen 4: about you ----------
-
-export const ABOUT_YOU = [
-  { key: 'is_international', label: 'International applicant' },
-  { key: 'is_first_gen', label: 'First-generation student' },
-  { key: 'needs_aid', label: 'Need financial aid' },
-] as const;
-
-export type AboutYouKey = (typeof ABOUT_YOU)[number]['key'];
-
-/** Continue saves every chip: on = true, off = false. (Skip leaves them null.) */
-export const aboutYouPatch = (on: Partial<Record<AboutYouKey, boolean | null>>) =>
-  Object.fromEntries(ABOUT_YOU.map(({ key }) => [key, on[key] === true])) as Record<
-    AboutYouKey,
-    boolean
-  >;
-
-// ---------- Screen 5: reminders ----------
+// ---------- Screen 3: reminders ----------
 
 export const REMIND_MIN = 1;
 export const REMIND_MAX = 30;
