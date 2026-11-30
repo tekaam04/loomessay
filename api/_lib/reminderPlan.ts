@@ -63,9 +63,9 @@ export function dueSchools<T extends Pick<PlanSchool, 'id' | 'deadlineAt'>>(
 
 /**
  * The school's essays not marked complete: "Main essay (650 words)",
- * "Community (150 words)". A prompt uses its group's version for its word
- * limit, the school's own-story draft, or for short answers its own answer;
- * a limit version nobody saved yet follows the base draft.
+ * "Community (150 words)". A prompt uses its school's version of the group
+ * (an own-story draft when it has one), or for short answers its own answer;
+ * a school version nobody opened yet follows the base draft.
  */
 export function unfinishedEssays(school: PlanSchool, data: PlanData): string[] {
   const done = (groupId: string | null, key: string) =>
@@ -84,7 +84,8 @@ export function unfinishedEssays(school: PlanSchool, data: PlanData): string[] {
     if (!group.needsStory) complete = done(group.id, `prompt:${p.id}`);
     else if (data.overrides.some((o) => o.groupId === group.id && o.schoolId === school.id))
       complete = done(group.id, `school:${school.id}`);
-    else complete = done(group.id, `limit:${p.wordLimit}`) ?? done(group.id, 'base');
+    // Each school has its own version; one not opened yet still follows the base.
+    else complete = done(group.id, `school:${school.id}`) ?? done(group.id, 'base');
     if (!complete) out.push(`${group.name} (${p.wordLimit} words)`);
   }
   return out;

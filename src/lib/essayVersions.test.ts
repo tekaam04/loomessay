@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   anyTabOver,
-  essayRowsByVersion,
+  essayRows,
   essaySummary,
   groupEssays,
   groupStatus,
@@ -54,33 +54,49 @@ const base: EssayInput = {
 };
 
 describe('versionTabs', () => {
-  it('makes a base tab and one tab per word limit, largest first', () => {
-    expect(versionTabs(base, 'g').map((t) => t.label)).toEqual([
+  it('makes a base tab and one tab per school, in deadline order, even with shared limits', () => {
+    const tabs = versionTabs(base, 'g');
+    expect(tabs.map((t) => t.label)).toEqual([
       'Base draft',
-      '250: Duke, Brown',
-      '200: Emory',
-      '150: Rice, Penn',
+      'Duke 250',
+      'Emory 200',
+      'Rice 150',
+      'Brown 250',
+      'Penn 150',
+    ]);
+    expect(tabs.slice(1).map((t) => t.key)).toEqual([
+      'school:duke',
+      'school:emory',
+      'school:rice',
+      'school:brown',
+      'school:penn',
+    ]);
+    // Each school tab carries that school's own prompt.
+    expect(tabs.find((t) => t.key === 'school:rice')!.prompts).toEqual([
+      { text: 'Rice community?', wordLimit: 150 },
     ]);
   });
 
-  it('gives an overridden school its own story tab instead of a limit tab', () => {
+  it('keeps an own-story tab for a school with its own story', () => {
     const input = { ...base, overrides: [{ groupId: 'g', schoolId: 'penn', storyId: 's2' }] };
-    const tabs = versionTabs(input, 'g');
-    expect(tabs.map((t) => t.key)).toEqual([
-      'base',
-      'limit:250',
-      'limit:200',
-      'limit:150',
-      'school:penn',
-    ]);
-    expect(tabs.find((t) => t.key === 'limit:150')!.label).toBe('150: Rice');
-    expect(tabs.at(-1)!.label).toBe('Penn (own story)');
-    expect(tabs.at(-1)!.limit).toBe(150);
+    const penn = versionTabs(input, 'g').at(-1)!;
+    expect(penn).toMatchObject({ key: 'school:penn', kind: 'own', label: 'Penn (own story)' });
+    expect(penn.limit).toBe(150);
+    // An own-story draft never copies the base.
+    expect(tabBody(input, 'g', penn)).toMatchObject({ body: '', copiedFromBase: false });
   });
 
   it('has only a base tab for an empty group', () => {
     expect(versionTabs(base, 'nothing').map((t) => t.key)).toEqual(['base']);
   });
+});
+
+const draft = (versionKey: string, body: string) => ({
+  groupId: 'g',
+  versionKey,
+  body,
+  complete: false,
+  googleDocUrl: null,
 });
 
 describe('chips from a 170-word base', () => {
@@ -92,49 +108,35 @@ describe('chips from a 170-word base', () => {
       tabs.find((t) => t.key === key)!,
     );
 
-  it('shows Fits at 200, Room for 80 at 250 and Cut 20 at 150', () => {
-    expect(label('limit:200')).toEqual({ kind: 'fits' });
-    expect(label('limit:250')).toEqual({ kind: 'room', n: 80 });
-    expect(label('limit:150')).toEqual({ kind: 'cut', n: 20 });
+  it('shows Fits at 200, Room for 80 at 250 and Cut 20 at 150, per school', () => {
+    expect(label('school:emory')).toEqual({ kind: 'fits' });
+    expect(label('school:duke')).toEqual({ kind: 'room', n: 80 });
+    expect(label('school:brown')).toEqual({ kind: 'room', n: 80 });
+    expect(label('school:rice')).toEqual({ kind: 'cut', n: 20 });
+    expect(label('school:penn')).toEqual({ kind: 'cut', n: 20 });
     expect(label('base')).toBeNull();
   });
 
-  it('copies the base into limit tabs until they have their own draft', () => {
-    const t150 = tabs.find((t) => t.key === 'limit:150')!;
-    expect(tabBody(base, 'g', t150)).toMatchObject({ copiedFromBase: true, saved: false });
-    const trimmed = {
-      ...base,
-      drafts: [
-        ...base.drafts,
-        {
-          groupId: 'g',
-          versionKey: 'limit:150',
-          body: words(148),
-          complete: false,
-          googleDocUrl: null,
-        },
-      ],
-    };
-    expect(tabBody(trimmed, 'g', t150)).toMatchObject({ copiedFromBase: false, saved: true });
-    expect(tabStatus(trimmed, 'g', t150)).toEqual({ kind: 'fits' });
+  it('copies the base into a school tab until it has its own draft, then keeps them apart', () => {
+    const rice = tabs.find((t) => t.key === 'school:rice')!;
+    const penn = tabs.find((t) => t.key === 'school:penn')!;
+    expect(tabBody(base, 'g', rice)).toMatchObject({ copiedFromBase: true, saved: false });
+    const trimmed = { ...base, drafts: [...base.drafts, draft('school:rice', words(148))] };
+    expect(tabBody(trimmed, 'g', rice)).toMatchObject({ copiedFromBase: false, saved: true });
+    expect(tabStatus(trimmed, 'g', rice)).toEqual({ kind: 'fits' });
+    // Penn shares the 150 limit but has its own version: still the base copy.
+    expect(tabStatus(trimmed, 'g', penn)).toEqual({ kind: 'cut', n: 20 });
   });
 
   it('blocks Mark complete while any tab is over', () => {
     expect(anyTabOver(base, 'g', tabs)).toBe(true);
-    const fixed = {
+    const oneFixed = { ...base, drafts: [...base.drafts, draft('school:rice', words(140))] };
+    expect(anyTabOver(oneFixed, 'g', tabs)).toBe(true);
+    const bothFixed = {
       ...base,
-      drafts: [
-        ...base.drafts,
-        {
-          groupId: 'g',
-          versionKey: 'limit:150',
-          body: words(140),
-          complete: false,
-          googleDocUrl: null,
-        },
-      ],
+      drafts: [...oneFixed.drafts, draft('school:penn', words(145))],
     };
-    expect(anyTabOver(fixed, 'g', tabs)).toBe(false);
+    expect(anyTabOver(bothFixed, 'g', tabs)).toBe(false);
   });
 });
 
@@ -146,38 +148,29 @@ describe('status', () => {
     expect(groupStatus(base, 'g', tabs)).toBe('drafting');
     const done = {
       ...base,
-      drafts: tabs.map((t) => ({
-        groupId: 'g',
-        versionKey: t.key,
-        body: words(140),
-        complete: true,
-        googleDocUrl: null,
-      })),
+      drafts: tabs.map((t) => ({ ...draft(t.key, words(140)), complete: true })),
     };
     expect(groupStatus(done, 'g', tabs)).toBe('complete');
   });
 });
 
 describe('essay pop-up rows', () => {
-  it('lists every essay in the group under its version, by deadline', () => {
-    const groups = essayRowsByVersion(base, { id: 'g' });
-    expect(groups.map((g) => [g.tab.key, g.rows.map((r) => r.school.shortName)])).toEqual([
-      ['limit:250', ['Duke', 'Brown']],
-      ['limit:200', ['Emory']],
-      ['limit:150', ['Rice', 'Penn']],
+  it('lists every school with its own version, by deadline', () => {
+    const rows = essayRows(base, { id: 'g' });
+    expect(rows.map((r) => [r.school.shortName, r.versionKey, r.versionLabel])).toEqual([
+      ['Duke', 'school:duke', 'Duke version'],
+      ['Emory', 'school:emory', 'Emory version'],
+      ['Rice', 'school:rice', 'Rice version'],
+      ['Brown', 'school:brown', 'Brown version'],
+      ['Penn', 'school:penn', 'Penn version'],
     ]);
-    expect(groups.flatMap((g) => g.rows)).toHaveLength(5);
-    const rice = groups[2]!.rows[0]!;
-    expect(rice).toMatchObject({ versionLabel: '150 version', status: 'drafting' });
-    expect(rice.limitStatus).toEqual({ kind: 'cut', n: 20 });
+    expect(rows[2]).toMatchObject({ status: 'drafting', limitStatus: { kind: 'cut', n: 20 } });
   });
 
   it('labels an overridden school "Own story"', () => {
     const input = { ...base, overrides: [{ groupId: 'g', schoolId: 'penn', storyId: 's2' }] };
-    const last = essayRowsByVersion(input, { id: 'g' }).at(-1)!;
-    expect(last.tab.key).toBe('school:penn');
-    expect(last.rows[0]!.versionLabel).toBe('Own story');
-    expect(last.rows[0]!.status).toBe('not-started');
+    const penn = essayRows(input, { id: 'g' }).at(-1)!;
+    expect(penn).toMatchObject({ versionLabel: 'Own story', status: 'not-started' });
   });
 });
 
@@ -190,10 +183,14 @@ describe('summaries', () => {
     expect(essaySummary([], fmt)).toBe('0 prompts covering 0 schools');
   });
 
-  it('describes a paste against every limit', () => {
-    expect(pasteSummary(170, [250, 200, 150])).toBe(
-      '170 words. 200 fits, 250 has room for 80, 150 needs 20 cut.',
-    );
+  it('describes a paste against each school version, in tab order', () => {
+    expect(
+      pasteSummary(170, [
+        { label: 'Penn 150', limit: 150 },
+        { label: 'Rice 200', limit: 200 },
+        { label: 'Duke 250', limit: 250 },
+      ]),
+    ).toBe('170 words. Penn 150 needs 20 cut, Rice 200 fits, Duke 250 has room for 80.');
     expect(pasteSummary(1, [])).toBe('1 word.');
   });
 });
@@ -201,10 +198,11 @@ describe('summaries', () => {
 describe('version URLs', () => {
   it('round-trips every kind of version', async () => {
     const { essayPath, versionKeyFromSlug, versionSlug } = await import('./essayVersions');
-    for (const key of ['base', 'limit:150', 'school:abc-123']) {
+    for (const key of ['base', 'school:abc-123']) {
       expect(versionKeyFromSlug(versionSlug(key) ?? undefined)).toBe(key);
     }
-    expect(essayPath('g', 'limit:150')).toBe('/essays/g/150');
+    // Old word-limit links still parse, so the editor can redirect them.
+    expect(versionKeyFromSlug('150')).toBe('limit:150');
     expect(essayPath('g', 'school:penn')).toBe('/essays/g/school-penn');
     expect(essayPath('g')).toBe('/essays/g');
     expect(essayPath(null, 'main')).toBe('/essays/main');

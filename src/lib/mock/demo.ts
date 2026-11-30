@@ -146,7 +146,7 @@ export const demoOverrides: SchoolStoryOverride[] = [
   { groupId: 'g-community', schoolId: 'penn', storyId: 's-chalkboard' },
 ];
 
-/** Essays in different states: complete, drafting with versions, not started. */
+/** Essays in different states: complete, drafting with school versions, not started. */
 export const demoDrafts: EssayDraft[] = [
   {
     id: 'd-main',
@@ -165,9 +165,9 @@ export const demoDrafts: EssayDraft[] = [
     complete: true,
   },
   {
-    id: 'd-community-200',
+    id: 'd-community-mit',
     groupId: 'g-community',
-    versionKey: 'limit:200',
+    versionKey: 'school:mit',
     body: demoStories[1]!.body.split('\n\n').slice(0, 3).join('\n\n'),
     googleDocUrl: null,
     complete: true,
@@ -189,9 +189,17 @@ export const demoDrafts: EssayDraft[] = [
     complete: false,
   },
   {
-    id: 'd-intellectual-250',
+    id: 'd-intellectual-stanford',
     groupId: 'g-intellectual',
-    versionKey: 'limit:250',
+    versionKey: 'school:stanford',
+    body: 'My notebook of questions started with one I asked my physics teacher.',
+    googleDocUrl: null,
+    complete: false,
+  },
+  {
+    id: 'd-intellectual-dartmouth',
+    groupId: 'g-intellectual',
+    versionKey: 'school:dartmouth',
     body: 'My notebook of questions started with one I asked my physics teacher.',
     googleDocUrl: null,
     complete: false,

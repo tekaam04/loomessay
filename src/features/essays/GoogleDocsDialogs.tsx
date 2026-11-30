@@ -1,95 +1,11 @@
 // Written with Claude Code
-// "Paste from Google Docs" and "Open in Google Docs" (BUILD_GUIDE section 15).
-// Paste keeps paragraphs and drops all formatting by reading only the
-// text/plain clipboard data. There is no Google Drive access or syncing: the
-// student pastes again after editing in Docs, and saves a Doc link per version.
-import { useEffect, useState } from 'react';
+// "Open in Google Docs" (BUILD_GUIDE section 15): the student saves a Doc
+// link per version and it opens in a new tab. There is no Google Drive access
+// or syncing. Pasting into a draft is handled by the editor itself (paste.ts).
+import { useState } from 'react';
 import { Button, Dialog, fieldLabelClass, textFieldClass } from '@/components';
-import { pasteSummary } from '@/lib/essayVersions';
-import { cleanPastedText, wordCount } from '@/lib/wordCount';
-import { insertPlainPaste } from './paste';
 
 const NOT_LINKED = 'Not linked. Paste again after you edit in Google Docs.';
-
-interface PasteDialogProps {
-  open: boolean;
-  onClose: () => void;
-  /** The word limits to report against ("200 fits, 250 has room for 80"). */
-  limits: number[];
-  onUse: (text: string) => void;
-  useLabel?: string;
-}
-
-/** Mounted only while open, so each opening starts empty. */
-export const PasteDialog = (props: PasteDialogProps) =>
-  props.open ? <PasteDialogBody {...props} /> : null;
-
-function PasteDialogBody({
-  onClose,
-  limits,
-  onUse,
-  useLabel = 'Use as base draft',
-}: PasteDialogProps) {
-  const [text, setText] = useState('');
-  const [counting, setCounting] = useState(false);
-
-  // "Counting words…" for a moment after the text changes, then the summary.
-  const change = (next: string) => {
-    setText(next);
-    setCounting(true);
-  };
-  useEffect(() => {
-    const t = setTimeout(() => setCounting(false), 400);
-    return () => clearTimeout(t);
-  }, [text]);
-
-  const clean = cleanPastedText(text);
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title="Paste from Google Docs"
-      footer={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            disabled={!clean}
-            onClick={() => {
-              onUse(clean);
-              onClose();
-            }}
-          >
-            {useLabel}
-          </Button>
-        </>
-      }
-    >
-      <p className="mb-3 text-14 text-muted">{NOT_LINKED}</p>
-      <label className="sr-only" htmlFor="paste-docs">
-        Your essay text
-      </label>
-      <textarea
-        id="paste-docs"
-        value={text}
-        onChange={(e) => change(e.target.value)}
-        onPaste={(e) => insertPlainPaste(e, change)}
-        placeholder="Paste your essay here"
-        rows={9}
-        className="w-full resize-y rounded-lg border border-muted bg-paper px-3.5 py-3 font-serif text-14 leading-6 text-ink outline-none placeholder:text-muted focus:border-2 focus:border-teal focus:px-[13px] focus:py-[11px]"
-      />
-      {clean && (
-        <p
-          className="mt-3 rounded-lg bg-subtle px-3 py-2 text-13 text-muted-strong"
-          aria-live="polite"
-        >
-          {counting ? 'Counting words…' : pasteSummary(wordCount(clean), limits)}
-        </p>
-      )}
-    </Dialog>
-  );
-}
 
 const isDocsUrl = (url: string) => /^https:\/\/docs\.google\.com\/\S+$/i.test(url.trim());
 

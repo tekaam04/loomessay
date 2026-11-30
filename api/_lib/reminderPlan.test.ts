@@ -77,7 +77,7 @@ describe('unfinishedEssays', () => {
     ],
     overrides: [],
     drafts: [
-      { groupId: 'community', versionKey: 'limit:150', complete: true },
+      { groupId: 'community', versionKey: 'school:Penn', complete: true },
       { groupId: 'intellectual', versionKey: 'base', complete: false },
       { groupId: 'short', versionKey: 'prompt:p3', complete: true },
       { groupId: null, versionKey: 'main', complete: false },
@@ -93,9 +93,29 @@ describe('unfinishedEssays', () => {
     ]);
   });
 
-  it('uses the own-story draft for a school with its own story', () => {
-    const withOverride = { ...data, overrides: [{ groupId: 'community', schoolId: 'Penn' }] };
+  it('uses the own-story draft for a school with its own story, never the base', () => {
+    const withOverride = {
+      ...data,
+      overrides: [{ groupId: 'community', schoolId: 'Penn' }],
+      drafts: [
+        ...data.drafts.filter((d) => d.versionKey !== 'school:Penn'),
+        { groupId: 'community', versionKey: 'base', complete: true },
+      ],
+    };
     expect(unfinishedEssays(school('Penn', NOV15), withOverride)).toContain(
+      'Community (150 words)',
+    );
+  });
+
+  it('follows the base for a school version not opened yet', () => {
+    const notOpened = {
+      ...data,
+      drafts: [
+        ...data.drafts.filter((d) => d.versionKey !== 'school:Penn'),
+        { groupId: 'community', versionKey: 'base', complete: true },
+      ],
+    };
+    expect(unfinishedEssays(school('Penn', NOV15), notOpened)).not.toContain(
       'Community (150 words)',
     );
   });

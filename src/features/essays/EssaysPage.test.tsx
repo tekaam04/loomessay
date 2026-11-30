@@ -84,7 +84,7 @@ describe('Essays', () => {
     expect(rows).toHaveLength(expected.length);
     // Penn tells its own story, so its Edit opens the own-story draft.
     const penn = rows.find((r) => r.getAttribute('aria-label')?.startsWith('Penn'))!;
-    expect(within(penn).getByText('Uses the own story draft')).toBeInTheDocument();
+    expect(within(penn).getByText('Own story')).toBeInTheDocument();
     await userEvent.click(within(penn).getByRole('link', { name: 'Edit' }));
     expect(path()).toBe('/essays/g-community/school-penn');
   });

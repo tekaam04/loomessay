@@ -69,8 +69,7 @@ describe('every route renders with its <title>', () => {
     ['/essays', done, 'Essays | Loom'],
     ['/essays?view=school', done, 'Essays | Loom'],
     ['/essays/g-community', done, 'Community essay | Loom'],
-    ['/essays/g-community/200', done, 'Community essay | Loom'],
-    ['/essays/g-community/limit:200', done, 'Community essay | Loom'],
+    ['/essays/g-community/school-mit', done, 'Community essay | Loom'],
     ['/essays/g-community/school-penn', done, 'Community essay | Loom'],
     ['/essays/main', done, 'Main essay | Loom'],
     ['/essays/g-community/999', done, 'Version not found | Loom'],
@@ -127,6 +126,15 @@ describe('guards in the app', () => {
     renderAt(path, user);
     await waitFor(() => expect(currentPath()).toBe(to));
     await waitFor(() => expect(document.title).toMatch(/Prompt groups \| Loom$/));
+  });
+
+  it.each([
+    ['/essays/g-community/200', '/essays/g-community/school-mit'],
+    ['/essays/g-community/limit:200', '/essays/g-community/school-mit'],
+  ])('sends the old word-limit link %s to its first school, %s', async (path, to) => {
+    renderAt(path, done);
+    await waitFor(() => expect(currentPath()).toBe(to));
+    expect(document.title).toBe('Community essay | Loom');
   });
 
   it('redirects /setup/* to Edit setup after setup, keeping School view', async () => {
