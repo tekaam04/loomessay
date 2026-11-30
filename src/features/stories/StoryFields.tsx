@@ -61,21 +61,32 @@ function PicturePicker({
     <fieldset className="flex flex-col gap-2">
       <legend className={cn(fieldLabelClass, 'mb-2')}>Picture</legend>
       <div className="flex flex-wrap items-center gap-2.5">
-        {pictureKeys.map((k: PictureKey) => (
-          <button
-            key={k}
-            type="button"
-            aria-pressed={!uploaded && value.pictureKey === k}
-            aria-label={pictureName(k)}
-            onClick={() => onChange({ pictureKey: k, pictureUrl: null })}
-            className={pickClass(!uploaded && value.pictureKey === k)}
-          >
-            <StoryPicture pictureKey={k} />
-          </button>
-        ))}
+        {pictureKeys.map((k: PictureKey) => {
+          const on = !uploaded && value.pictureKey === k;
+          // The chosen picture keeps its tint (new colors once all five are used).
+          const tint = on ? (value.pictureTint ?? null) : null;
+          return (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={on}
+              aria-label={pictureName(k)}
+              onClick={() =>
+                onChange({ pictureKey: k, pictureUrl: null, pictureTint: on ? tint : null })
+              }
+              className={pickClass(on)}
+            >
+              <StoryPicture pictureKey={k} tint={tint} />
+            </button>
+          );
+        })}
         {uploaded && (
           <button type="button" aria-pressed aria-label="Your picture" className={pickClass(true)}>
-            <StoryPicture pictureKey={value.pictureKey} pictureUrl={value.pictureUrl} />
+            <StoryPicture
+              pictureKey={value.pictureKey}
+              pictureUrl={value.pictureUrl}
+              tint={value.pictureTint}
+            />
           </button>
         )}
         {onUpload && (

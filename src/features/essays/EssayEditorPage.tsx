@@ -339,6 +339,7 @@ function EditorView({
                 <StoryPicture
                   pictureKey={story.pictureKey}
                   pictureUrl={story.pictureUrl}
+                  tint={story.pictureTint}
                   size={28}
                 />
                 <span>{story.title}</span>

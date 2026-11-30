@@ -113,6 +113,7 @@ describe('Main essay', () => {
   });
 
   it('a new story: Save stays off until a tag is picked, then writes stories and main_essay', async () => {
+    // No stories yet, so the first picture (water) is preselected.
     const user = userEvent.setup();
     start({ noStory: true });
     await user.type(await screen.findByLabelText('Story name'), 'Carrying water');
@@ -124,7 +125,13 @@ describe('Main essay', () => {
     await waitFor(() => expect(useStudentStore.getState().mainEssay?.storyId).toBe('story-new'));
     expect(writes.find((w) => w.table === 'stories')).toMatchObject({
       op: 'insert',
-      arg: { title: 'Carrying water', kind: 'essay', tags: ['Family'], picture_key: 'radio' },
+      arg: {
+        title: 'Carrying water',
+        kind: 'essay',
+        tags: ['Family'],
+        picture_key: 'water',
+        picture_tint: null,
+      },
     });
     expect(writes.find((w) => w.table === 'main_essay')?.arg).toMatchObject({
       story_id: 'story-new',

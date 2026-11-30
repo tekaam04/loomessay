@@ -170,7 +170,7 @@ describe('same story twice', () => {
     expect(grid.repeats).toEqual([]);
   });
 
-  it('giving Penn its own story clears it, and the header says 1 school differs', () => {
+  it('giving Penn its own story clears it, and the header shows both pictures', () => {
     const shop = { why: 'water', community: 'shop', intellectual: 'shop' };
     const before = buildGrid(demo({ groupStory: shop }));
     const after = buildGrid(
@@ -181,7 +181,9 @@ describe('same story twice', () => {
     );
     expect(after.repeats).toEqual([]);
     expect(after.cells.penn!.community).toMatchObject({ storyId: 'teach', override: true });
-    expect(after.columns.find((c) => c.id === 'community')!.differs).toBe(1);
+    const used = after.columns.find((c) => c.id === 'community')!.usedStoryIds;
+    expect(used).toEqual(expect.arrayContaining(['shop', 'teach']));
+    expect(used).toHaveLength(2);
     expect(fixedMessage(before, after, (id) => (id === 'penn' ? 'Penn' : id))).toBe(
       'Fixed. Penn now hears two different stories.',
     );
@@ -200,7 +202,18 @@ describe('same story twice', () => {
       demo({ overrides: [{ groupId: 'community', schoolId: 'penn', storyId: 'teach' }] }),
     );
     expect(grid.cells.penn!.community).toMatchObject({ override: false });
-    expect(grid.columns.find((c) => c.id === 'community')!.differs).toBe(0);
+    expect(grid.columns.find((c) => c.id === 'community')!.usedStoryIds).toEqual(['teach']);
+  });
+
+  it('a null override is "No story" for that school only', () => {
+    const grid = buildGrid(
+      demo({
+        groupStory: { community: 'shop' },
+        overrides: [{ groupId: 'community', schoolId: 'penn', storyId: null }],
+      }),
+    );
+    expect(grid.cells.penn!.community).toMatchObject({ storyId: null, override: true });
+    expect(grid.columns.find((c) => c.id === 'community')!.storyId).toBe('shop');
   });
 });
 

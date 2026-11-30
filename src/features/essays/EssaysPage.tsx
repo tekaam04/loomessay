@@ -146,7 +146,12 @@ function CardShell({
 function StoryPill({ story, none }: { story: Story | undefined; none: string }) {
   return story ? (
     <span className="flex w-fit items-center gap-2 rounded-[22px] bg-subtle py-1.5 pr-3.5 pl-1.5 text-14">
-      <StoryPicture pictureKey={story.pictureKey} pictureUrl={story.pictureUrl} size={22} />
+      <StoryPicture
+        pictureKey={story.pictureKey}
+        pictureUrl={story.pictureUrl}
+        tint={story.pictureTint}
+        size={22}
+      />
       {story.title}
     </span>
   ) : (

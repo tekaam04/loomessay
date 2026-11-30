@@ -141,7 +141,7 @@ lines.push(
     demoOverrides
       .map(
         (o) =>
-          `    (uid, ${uidKey('group', o.groupId)}, ${sid(o.schoolId)}, ${uidKey('story', o.storyId)})`,
+          `    (uid, ${uidKey('group', o.groupId)}, ${sid(o.schoolId)}, ${o.storyId ? uidKey('story', o.storyId) : 'null'})`,
       )
       .join(',\n') +
     ';',

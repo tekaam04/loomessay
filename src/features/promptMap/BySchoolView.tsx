@@ -92,6 +92,7 @@ export function BySchoolView({
                     <StoryPicture
                       pictureKey={mainStory?.pictureKey ?? null}
                       pictureUrl={mainStory?.pictureUrl}
+                      tint={mainStory?.pictureTint}
                       variant="glyph"
                       size={18}
                     />

@@ -2,12 +2,14 @@
 // The story form shared by the Main essay step and the Add a story panel
 // (BUILD_GUIDE sections 10a and 13): the StoryFields plus Save. Save stays off
 // until there is a story name and at least one tag (no extra message), and
-// until something changed since the last save.
+// until something changed since the last save. A new story starts on the
+// next picture this student hasn't used (newStoryDraft).
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components';
+import { useStudentStore } from '@/app/studentStore';
 import { cn } from '@/lib/cn';
 import { StoryFields, type PictureUploader } from './StoryFields';
-import { canSaveStory, emptyStoryDraft, sameStoryDraft, type StoryDraft } from './storyDraft';
+import { canSaveStory, newStoryDraft, sameStoryDraft, type StoryDraft } from './storyDraft';
 
 export function StoryForm({
   initial,
@@ -32,7 +34,9 @@ export function StoryForm({
   /** Side panel: the buttons stick to the bottom of the panel while the fields scroll. */
   stickyActions?: boolean;
 }) {
-  const start = initial ?? emptyStoryDraft;
+  const stories = useStudentStore((s) => s.stories);
+  // Worked out once, when the form opens.
+  const [start] = useState<StoryDraft>(() => initial ?? newStoryDraft(stories));
   const [draft, setDraft] = useState<StoryDraft>(start);
   const [saved, setSaved] = useState<StoryDraft>(start);
   const [saving, setSaving] = useState(false);
