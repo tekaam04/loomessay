@@ -13,23 +13,21 @@ describe('placementChanges', () => {
   it('adds every prompt of the student’s schools the first time', () => {
     expect(placementChanges(['penn', 'rice'], prompts, [])).toEqual({
       add: ['penn-1', 'penn-2', 'rice-1'],
-      remove: [],
     });
   });
 
   it('keeps placements already there (and their groups)', () => {
     expect(placementChanges(['penn'], prompts, [{ id: 'penn-1', schoolId: 'penn' }])).toEqual({
       add: ['penn-2'],
-      remove: [],
     });
   });
 
-  it('removes placements of schools taken off the list', () => {
+  it('keeps placements of schools taken off the list (re-adding restores their groups)', () => {
     expect(
       placementChanges(['penn'], prompts, [
         { id: 'penn-1', schoolId: 'penn' },
         { id: 'duke-1', schoolId: 'duke' },
       ]),
-    ).toEqual({ add: ['penn-2'], remove: ['duke-1'] });
+    ).toEqual({ add: ['penn-2'] });
   });
 });

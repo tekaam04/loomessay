@@ -11,23 +11,14 @@ import { useUserStore } from '@/app/userStore';
 import { browserTimeZone, findCity, timeZoneLabel } from '@/lib/cities';
 import { demoProfile } from '@/lib/mock';
 import {
-  aboutYouPatch,
-  defaultStartTerm,
   namesComplete,
   parseRemindDays,
   placePatch,
-  type AboutYouKey,
   type PlaceAnswer,
 } from '@/lib/profileQuestions';
 import { accessToken } from '@/lib/supabase';
 import type { Profile } from '@/lib/types';
-import {
-  AboutYouChips,
-  NameFields,
-  PlaceFields,
-  ReminderFields,
-  StartFields,
-} from './ProfileFields';
+import { NameFields, PlaceFields, ReminderFields } from './ProfileFields';
 import { resetSetupData, showResetDemo } from './resetSetup';
 
 async function sendTestReminder(): Promise<string> {
@@ -66,13 +57,6 @@ function formFrom(p: Profile) {
       country: p.country ?? '',
       picked: p.city ? (findCity(p.city, p.country) ?? null) : null,
     } as PlaceAnswer,
-    gradYear: p.gradYear,
-    startTerm: p.startTerm,
-    aboutYou: {
-      is_international: p.isInternational,
-      is_first_gen: p.isFirstGen,
-      needs_aid: p.needsAid,
-    } as Partial<Record<AboutYouKey, boolean | null>>,
     days: String(p.remindDaysBefore),
     emailOn: p.emailReminders,
     warn: p.warnOnRepeat,
@@ -85,18 +69,12 @@ type Form = ReturnType<typeof formFrom>;
 function patchFrom(f: Form, saved: Profile) {
   // A city not in the list keeps the saved time zone (the button below can change it).
   const place = placePatch(f.place, saved.timeZone);
-  const answeredAboutYou = Object.values(f.aboutYou).some((v) => v != null);
   return {
     first_name: f.first.trim(),
     last_name: f.last.trim(),
     ...(f.place.city.trim() || f.place.country.trim()
       ? place
       : { city: null, country: null, time_zone: saved.timeZone }),
-    grad_year: f.gradYear,
-    start_term: f.gradYear ? (f.startTerm ?? defaultStartTerm(f.gradYear)) : null,
-    ...(answeredAboutYou
-      ? aboutYouPatch(f.aboutYou)
-      : { is_international: null, is_first_gen: null, needs_aid: null }),
     remind_days_before: parseRemindDays(f.days) ?? saved.remindDaysBefore,
     email_reminders: f.emailOn,
     warn_on_repeat: f.warn,
@@ -189,21 +167,6 @@ export default function ProfilePage() {
               Use this computer’s time zone ({timeZoneLabel(browserTimeZone())})
             </button>
           )}
-        </Section>
-
-        <Section label="WHEN YOU START COLLEGE">
-          <StartFields
-            gradYear={form.gradYear}
-            startTerm={form.startTerm}
-            onGradYear={(gradYear) =>
-              update({ gradYear, startTerm: gradYear ? defaultStartTerm(gradYear) : null })
-            }
-            onStartTerm={(startTerm) => update({ startTerm })}
-          />
-        </Section>
-
-        <Section label="ABOUT YOU">
-          <AboutYouChips value={form.aboutYou} onChange={(aboutYou) => update({ aboutYou })} />
         </Section>
 
         <Section label="REMINDERS">

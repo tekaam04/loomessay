@@ -171,9 +171,22 @@ describe("Can't find your school?", () => {
       arg: { text: 'Why Hogwarts?', word_limit: 300 },
     });
 
+    // Remove takes it off the list only: the school and its prompt stay saved.
     await user.click(screen.getByRole('button', { name: 'Remove Hogwarts' }));
-    expect(writes.find((w) => w.table === 'schools' && w.op === 'delete')).toBeTruthy();
     expect(screen.getByText('No schools yet')).toBeInTheDocument();
+    expect(writes.some((w) => w.table === 'schools' && w.op === 'delete')).toBe(false);
+    expect(writes.some((w) => w.table === 'school_prompts' && w.op === 'delete')).toBe(false);
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+    // It stays in search as "Added by you"; adding it back brings its prompt back.
+    await user.type(screen.getByRole('combobox', { name: 'Search schools' }), 'Hogwarts');
+    const option = screen.getByRole('option', { name: /Hogwarts/ });
+    expect(option).toHaveTextContent('Added by you');
+    expect(option).toHaveTextContent('1 prompt');
+    await user.keyboard('{Enter}');
+    const row = within(schoolsList()).getByText('Hogwarts').closest('li')!;
+    expect(within(row).getByText('1 prompt')).toBeInTheDocument();
+    expect(within(row).getByText('Added by you')).toBeInTheDocument();
   });
 });
 

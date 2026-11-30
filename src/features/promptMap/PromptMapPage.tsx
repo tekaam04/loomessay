@@ -3,12 +3,15 @@
 // Header with the live count pill and the By essay / By school toggle (the
 // view lives in ?view=school, so switching never reloads). The bottom bar says
 // "37 prompts → 6 essays" plus how many are not grouped or in 2 groups.
+// "Pre-sort for me" sits next to the title: the main button while any prompt
+// is not grouped, a quiet link once all are. After a pre-sort it becomes
+// "Undo pre-sort" until the student moves a card themselves.
 // "Continue to stories" turns on once one prompt is in a group; with prompts
 // still open it asks first (section 11, "Leaving with prompts not grouped").
 // Every change saves to Supabase through the student store.
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Page, SegmentedToggle, StatusChip } from '@/components';
+import { Button, Page, SegmentedToggle, StatusChip } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
 import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { useUserStore } from '@/app/userStore';
@@ -45,6 +48,31 @@ function Tip() {
         </button>
       </p>
     </div>
+  );
+}
+
+const quietLink = 'min-h-9 text-13 font-semibold text-teal hover:underline';
+
+function PresortControl({ notGrouped }: { notGrouped: number }) {
+  const presortAll = useStudentStore((s) => s.presortAll);
+  const undoPresort = useStudentStore((s) => s.undoPresort);
+  const canUndo = useStudentStore((s) => !!s.presortBefore);
+  if (canUndo)
+    return (
+      <button type="button" onClick={undoPresort} className={quietLink}>
+        Undo pre-sort
+      </button>
+    );
+  if (notGrouped > 0)
+    return (
+      <Button onClick={presortAll}>
+        Pre-sort for me
+      </Button>
+    );
+  return (
+    <button type="button" onClick={presortAll} className={quietLink}>
+      Pre-sort for me
+    </button>
   );
 }
 
@@ -102,6 +130,7 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
           )}
         </span>
       }
+      titleActions={ready && <PresortControl notGrouped={open.notGrouped} />}
       actions={
         <SegmentedToggle<View>
           label="Show prompts"

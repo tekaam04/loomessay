@@ -11,11 +11,6 @@ export interface Profile {
   city: string | null;
   country: string | null;
   timeZone: string;
-  gradYear: number | null;
-  startTerm: string | null;
-  isInternational: boolean | null;
-  isFirstGen: boolean | null;
-  needsAid: boolean | null;
   remindDaysBefore: number;
   emailReminders: boolean;
   warnOnRepeat: boolean;

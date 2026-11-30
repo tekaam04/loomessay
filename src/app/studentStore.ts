@@ -13,6 +13,7 @@ import { toast } from '@/components/toastStore';
 import { promptChanges, promptRows, schoolRow, type AddedSchoolDraft } from '@/lib/addedSchools';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
 import { placementChanges, type PromptRef } from '@/lib/placements';
+import { splitPlacements } from '@/lib/schoolRemoval';
 import { notGrouped, promptCountBySchool, promptsOnList } from '@/lib/promptCounts';
 import {
   applyMove,
@@ -70,7 +71,18 @@ export interface StudentData {
   catalog: CatalogSchool[];
   list: StudentSchool[];
   prompts: VisiblePrompt[];
+  /** Placements of prompts of schools on the list. */
   placements: Placement[];
+  /**
+   * Placements of schools the student removed, kept (and still saved) so adding
+   * the school back restores its groups. Never shown.
+   */
+  parkedPlacements: Placement[];
+  /**
+   * Where the last "Pre-sort for me" found the cards it moved, so "Undo
+   * pre-sort" can put them all back. Cleared once the student moves a card.
+   */
+  presortBefore: Placement[] | null;
   groups: EssayGroup[];
   mainEssay: MainEssay | null;
   stories: Story[];
@@ -97,7 +109,7 @@ interface StudentActions {
   load: (userId: string) => Promise<void>;
   /** Adds schools not already on the list; returns how many were new. */
   addSchools: (schoolIds: string[]) => number;
-  /** Removes a school from the list (and deletes it if the student added it), with Undo. */
+  /** Takes a school off the list, with Undo. Its prompts, placements and drafts stay saved. */
   removeSchool: (schoolId: string) => void;
   /** "Can't find your school?": saves the school and its prompts and adds it to the list. Resolves its id. */
   saveAddedSchool: (draft: AddedSchoolDraft) => Promise<string | null>;
@@ -127,6 +139,8 @@ interface StudentActions {
   movePrompt: (promptId: string, target: MoveTarget) => void;
   /** "Pre-sort for me": the keyword rule on every ungrouped prompt; returns how many moved. */
   presortAll: () => number;
+  /** "Undo pre-sort": every card the last pre-sort moved goes back where it was. */
+  undoPresort: () => void;
   /** "+ New group": adds a box at the end and returns its id. */
   createGroup: (name?: string) => string | null;
   renameGroup: (groupId: string, name: string) => void;
@@ -151,6 +165,8 @@ const empty: StudentData = {
   list: [],
   prompts: [],
   placements: [],
+  parkedPlacements: [],
+  presortBefore: null,
   groups: [],
   mainEssay: null,
   stories: [],
@@ -258,6 +274,16 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       });
   };
 
+  /** Shows the placements of schools on the list and parks the rest (after the list changes). */
+  const unpark = () => {
+    const { active, parked } = splitPlacements(
+      [...get().placements, ...get().parkedPlacements],
+      get().prompts,
+      get().list.map((x) => x.schoolId),
+    );
+    set({ placements: active, parkedPlacements: parked });
+  };
+
   const setPrompts = (prompts: VisiblePrompt[]) =>
     set({ prompts, catalog: withCounts(get().catalog, prompts) });
 
@@ -278,30 +304,33 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     second_group_id: p.secondGroupId,
   });
 
+  /** Swaps in changed placements and saves them. */
+  const applyPlacements = (rows: Placement[]) => {
+    const userId = uid();
+    if (!userId || rows.length === 0) return;
+    const byId = new Map(rows.map((r) => [r.promptId, r]));
+    const current = get().placements;
+    const have = new Set(current.map((p) => p.promptId));
+    // A prompt with no row yet (still Not grouped) gets one.
+    set({
+      placements: [
+        ...current.map((p) => byId.get(p.promptId) ?? p),
+        ...rows.filter((r) => !have.has(r.promptId)),
+      ],
+    });
+    persist('prompt groups', () =>
+      supabase.from('prompt_placements').upsert(
+        rows.map((r) => placementRow(userId, r)),
+        { onConflict: 'user_id,prompt_id' },
+      ),
+    );
+  };
+
   /** Swaps in changed placements, saves them, and offers Undo back to `before`. */
   const savePlacements = (changed: Placement[], before: Placement[], message: string) => {
-    const userId = uid();
-    if (!userId || changed.length === 0) return;
-    const apply = (rows: Placement[]) => {
-      const byId = new Map(rows.map((r) => [r.promptId, r]));
-      const current = get().placements;
-      const have = new Set(current.map((p) => p.promptId));
-      // A prompt with no row yet (still Not grouped) gets one.
-      set({
-        placements: [
-          ...current.map((p) => byId.get(p.promptId) ?? p),
-          ...rows.filter((r) => !have.has(r.promptId)),
-        ],
-      });
-      persist('prompt groups', () =>
-        supabase.from('prompt_placements').upsert(
-          rows.map((r) => placementRow(userId, r)),
-          { onConflict: 'user_id,prompt_id' },
-        ),
-      );
-    };
-    apply(changed);
-    toast(message, { onUndo: () => apply(before) });
+    if (!uid() || changed.length === 0) return;
+    applyPlacements(changed);
+    toast(message, { onUndo: () => applyPlacements(before) });
   };
 
   return {
@@ -378,6 +407,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const visible = (prompts.data ?? []).map(toPrompt);
       set({
         loadedFor: userId,
+        presortBefore: null,
         loadError: false,
         catalog: withCounts((schools.data ?? []).map(toSchool), visible),
         prompts: visible,
@@ -386,11 +416,18 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           inMainEssay: r.in_main_essay as boolean,
           noSupplement: (r.no_supplement as boolean) ?? false,
         })),
-        placements: (placements.data ?? []).map((r) => ({
-          promptId: r.prompt_id as string,
-          groupId: (r.group_id as string | null) ?? null,
-          secondGroupId: (r.second_group_id as string | null) ?? null,
-        })),
+        ...(() => {
+          const { active, parked } = splitPlacements(
+            (placements.data ?? []).map((r) => ({
+              promptId: r.prompt_id as string,
+              groupId: (r.group_id as string | null) ?? null,
+              secondGroupId: (r.second_group_id as string | null) ?? null,
+            })),
+            visible,
+            (list.data ?? []).map((r) => r.school_id as string),
+          );
+          return { placements: active, parkedPlacements: parked };
+        })(),
         groups: (groups.data ?? []).map(toGroup),
         mainEssay: main.data
           ? {
@@ -426,6 +463,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           ...fresh.map((schoolId) => ({ schoolId, inMainEssay: true, noSupplement: false })),
         ],
       });
+      unpark();
       persist('schools', () =>
         supabase.from('student_schools').upsert(
           fresh.map((school_id) => ({ user_id: userId, school_id })),
@@ -442,20 +480,15 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const removed = get().list.find((s) => s.schoolId === schoolId);
       const school = get().catalog.find((s) => s.id === schoolId);
       if (!userId || !removed || !school) return;
-      const own = school.addedBy === userId;
-      const ownPrompts = own ? get().prompts.filter((p) => p.schoolId === schoolId) : [];
 
+      // Only the list row goes. The school (even one the student added), its
+      // prompts, placements and drafts all stay saved: a school they added stays
+      // in their search, and adding any school back restores it as it was.
       set({ list: get().list.filter((s) => s.schoolId !== schoolId) });
-      if (own) {
-        // Deleting the school takes its prompts, list row and placements with it.
-        set({ catalog: get().catalog.filter((s) => s.id !== schoolId) });
-        setPrompts(get().prompts.filter((p) => p.schoolId !== schoolId));
-        persist('schools', () => supabase.from('schools').delete().eq('id', schoolId));
-      } else {
-        persist('schools', () =>
-          supabase.from('student_schools').delete().eq('user_id', userId).eq('school_id', schoolId),
-        );
-      }
+      unpark();
+      persist('schools', () =>
+        supabase.from('student_schools').delete().eq('user_id', userId).eq('school_id', schoolId),
+      );
 
       toast(`${school.shortName} removed.`, {
         action: {
@@ -463,52 +496,15 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           onClick: () => {
             if (get().list.some((s) => s.schoolId === schoolId)) return;
             set({ list: [...get().list, removed] });
-            const listRow = {
-              user_id: userId,
-              school_id: schoolId,
-              in_main_essay: removed.inMainEssay,
-              no_supplement: removed.noSupplement ?? false,
-            };
-            if (!own) {
-              persist('schools', () => supabase.from('student_schools').upsert(listRow));
-              return;
-            }
-            set({ catalog: withCounts([...get().catalog, school], get().prompts) });
-            setPrompts([...get().prompts, ...ownPrompts]);
-            persist('schools', async () => {
-              try {
-                must(
-                  await supabase.from('schools').insert({
-                    id: school.id,
-                    name: school.name,
-                    short_name: school.shortName,
-                    aliases: school.aliases,
-                    city: school.city || null,
-                    state: school.state || null,
-                    application: school.application,
-                    deadline_at: school.deadlineAt,
-                    added_by: userId,
-                  }),
-                );
-                if (ownPrompts.length)
-                  must(
-                    await supabase.from('school_prompts').insert(
-                      ownPrompts.map((p) => ({
-                        id: p.id,
-                        school_id: p.schoolId,
-                        text: p.text,
-                        word_limit: p.wordLimit,
-                        added_by: userId,
-                      })),
-                    ),
-                  );
-                must(await supabase.from('student_schools').insert(listRow));
-                syncPlacements();
-                return { error: null };
-              } catch (error) {
-                return { error };
-              }
-            });
+            unpark();
+            persist('schools', () =>
+              supabase.from('student_schools').upsert({
+                user_id: userId,
+                school_id: schoolId,
+                in_main_essay: removed.inMainEssay,
+                no_supplement: removed.noSupplement ?? false,
+              }),
+            );
           },
         },
       });
@@ -963,6 +959,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const before = get().placements.find((p) => p.promptId === promptId) ?? notGrouped(promptId);
       const after = applyMove(before, target);
       if (sameSpot(before, after)) return;
+      // The student moved a card themselves: the pre-sort can't be undone as one step.
+      set({ presortBefore: null });
       const school = get().catalog.find((s) => s.id === prompt.schoolId);
       const groupName = (id: string) => get().groups.find((g) => g.id === id)?.name ?? 'a group';
       savePlacements([after], [before], moveToast(school?.shortName ?? 'The', target, groupName));
@@ -987,17 +985,31 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         };
       });
       if (changes.length === 0) {
-        toast('No prompt matched a group. Drag them in, or use ⋮.');
+        toast(
+          placements.some((p) => !p.groupId)
+            ? 'No prompt matched a group. Drag them in, or use ⋮.'
+            : 'Every prompt already has a group.',
+        );
         return 0;
       }
       const ids = new Set(changes.map((c) => c.promptId));
       const before = placements.filter((p) => ids.has(p.promptId));
-      savePlacements(
-        changes,
-        before,
-        `${changes.length} ${changes.length === 1 ? 'prompt' : 'prompts'} sorted.`,
-      );
+      applyPlacements(changes);
+      set({ presortBefore: before });
+      toast(`Sorted ${changes.length} ${changes.length === 1 ? 'prompt' : 'prompts'}`, {
+        onUndo: () => {
+          set({ presortBefore: null });
+          applyPlacements(before);
+        },
+      });
       return changes.length;
+    },
+
+    undoPresort: () => {
+      const before = get().presortBefore;
+      if (!before) return;
+      set({ presortBefore: null });
+      applyPlacements(before);
     },
 
     createGroup: (name) => {
@@ -1103,7 +1115,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         id: p.prompt_id as string,
         schoolId: (p.school_prompts as unknown as { school_id: string } | null)?.school_id ?? '',
       }));
-      const { add, remove } = placementChanges(schoolIds, promptRefs, placedRefs);
+      const { add } = placementChanges(schoolIds, promptRefs, placedRefs);
       if (add.length) {
         const { error } = await supabase.from('prompt_placements').upsert(
           add.map((prompt_id) => ({ user_id: userId, prompt_id })),
@@ -1111,19 +1123,10 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         );
         if (error) throw error;
       }
-      if (remove.length) {
-        const { error } = await supabase
-          .from('prompt_placements')
-          .delete()
-          .eq('user_id', userId)
-          .in('prompt_id', remove);
-        if (error) throw error;
-      }
-      const gone = new Set(remove);
       const have = new Set(get().placements.map((pl) => pl.promptId));
       set({
         placements: [
-          ...get().placements.filter((pl) => !gone.has(pl.promptId)),
+          ...get().placements,
           ...add
             .filter((id) => !have.has(id))
             .map((promptId) => ({ promptId, groupId: null, secondGroupId: null })),

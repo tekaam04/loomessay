@@ -160,6 +160,52 @@ describe('Add schools', () => {
       noSupplement: false,
     });
   });
+
+  it('asks first when the school has drafts; adding it back restores its groups and drafts', async () => {
+    const user = userEvent.setup();
+    start('/setup/schools', { fresh: false });
+    const before = useStudentStore.getState();
+    const pennPrompts = new Set(
+      before.prompts.filter((p) => p.schoolId === 'penn').map((p) => p.id),
+    );
+    const pennPlacements = before.placements.filter((pl) => pennPrompts.has(pl.promptId));
+    const pennDrafts = before.drafts.filter((d) => d.versionKey === 'school:penn');
+    expect(pennPlacements.some((pl) => pl.groupId)).toBe(true);
+    expect(pennDrafts.length).toBeGreaterThan(0);
+
+    // Cancel keeps it.
+    await user.click(await screen.findByRole('button', { name: 'Remove Penn' }));
+    let dialog = screen.getByRole('dialog', { name: 'Remove Penn?' });
+    expect(dialog).toHaveTextContent(/Penn has \d+ drafts?\. They stay saved/);
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(useStudentStore.getState().list.some((s) => s.schoolId === 'penn')).toBe(true);
+
+    // Remove takes it off the list; nothing is deleted.
+    await user.click(screen.getByRole('button', { name: 'Remove Penn' }));
+    dialog = screen.getByRole('dialog', { name: 'Remove Penn?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Remove' }));
+    let state = useStudentStore.getState();
+    expect(state.list.some((s) => s.schoolId === 'penn')).toBe(false);
+    expect(state.placements.some((pl) => pennPrompts.has(pl.promptId))).toBe(false);
+    expect(state.drafts.filter((d) => d.versionKey === 'school:penn')).toEqual(pennDrafts);
+    expect(writes.some((w) => w.op === 'delete' && w.table !== 'student_schools')).toBe(false);
+    expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument();
+
+    // Adding it back later (from search) puts its prompts back in the same groups.
+    await user.type(screen.getByRole('combobox', { name: 'Search schools' }), 'Penn');
+    await user.keyboard('{Enter}');
+    state = useStudentStore.getState();
+    expect(state.placements.filter((pl) => pennPrompts.has(pl.promptId))).toEqual(pennPlacements);
+    expect(state.drafts.filter((d) => d.versionKey === 'school:penn')).toEqual(pennDrafts);
+  });
+
+  it('a school without drafts is removed at once', async () => {
+    const user = userEvent.setup();
+    start('/setup/schools', { fresh: false });
+    await user.click(await screen.findByRole('button', { name: 'Remove Bates' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(await screen.findByText('Bates removed.')).toBeInTheDocument();
+  });
 });
 
 describe('Finding your prompts', () => {

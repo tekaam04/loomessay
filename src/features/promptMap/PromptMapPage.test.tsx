@@ -4,7 +4,7 @@
 // MIT card in Not grouped, and a student with no groups gets the six boxes.
 // Every change is written to the Supabase stand-in. (Dragging is checked in the
 // browser; jsdom has no layout for dnd-kit.)
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -86,6 +86,9 @@ beforeEach(() => {
   nextId = 0;
 });
 
+/** The page's own header: the title and the controls beside it. */
+const pageHeader = () => screen.getByRole('heading', { level: 1 }).closest('header') as HTMLElement;
+
 describe('Prompt groups', () => {
   it('moves a card with the ⋮ menu, saves it and offers Undo', async () => {
     const user = userEvent.setup();
@@ -139,13 +142,73 @@ describe('Prompt groups', () => {
     const before = listed.size;
     expect(await screen.findByText('Group a prompt to continue')).toBeInTheDocument();
     expect(continueButton()).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Pre-sort for me' }));
+    await user.click(within(pageHeader()).getByRole('button', { name: 'Pre-sort for me' }));
     expect(continueButton()).toBeEnabled();
     const left = useStudentStore
       .getState()
       .placements.filter((p) => listed.has(p.promptId) && !p.groupId).length;
     expect(left).toBeLessThan(before / 5);
     expect(writes.some((w) => w.table === 'prompt_placements' && w.op === 'upsert')).toBe(true);
+  });
+
+  it('Pre-sort is one undoable step: the toast and "Undo pre-sort" put every card back', async () => {
+    const user = userEvent.setup();
+    start();
+    // Some prompts already grouped by hand, the rest not grouped.
+    const handPlaced = useStudentStore.getState().placements.slice(0, 2);
+    useStudentStore.setState({
+      placements: useStudentStore
+        .getState()
+        .placements.map((p) =>
+          handPlaced.some((h) => h.promptId === p.promptId)
+            ? p
+            : { ...p, groupId: null, secondGroupId: null },
+        ),
+    });
+    const before = useStudentStore.getState().placements;
+    const header = pageHeader;
+
+    // The main button at the top, beside the title.
+    await waitFor(() =>
+      expect(within(header()).getByRole('button', { name: 'Pre-sort for me' })).toHaveClass(
+        'bg-teal',
+      ),
+    );
+    const presort = within(header()).getByRole('button', { name: 'Pre-sort for me' });
+    await user.click(presort);
+    const moved = useStudentStore
+      .getState()
+      .placements.filter(
+        (p) => !p.groupId !== !before.find((b) => b.promptId === p.promptId)?.groupId,
+      ).length;
+    expect(moved).toBeGreaterThan(0);
+    expect(screen.getByText(`Sorted ${moved} prompts`)).toBeInTheDocument();
+    expect(within(header()).queryByRole('button', { name: 'Pre-sort for me' })).toBeNull();
+
+    // The toast's Undo puts every card back where it was, in one click.
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(useStudentStore.getState().placements).toEqual(before);
+    expect(within(header()).getByRole('button', { name: 'Pre-sort for me' })).toBeInTheDocument();
+
+    // "Undo pre-sort" does the same until the student moves a card.
+    await user.click(within(header()).getByRole('button', { name: 'Pre-sort for me' }));
+    await user.click(within(header()).getByRole('button', { name: 'Undo pre-sort' }));
+    expect(useStudentStore.getState().placements).toEqual(before);
+
+    await user.click(within(header()).getByRole('button', { name: 'Pre-sort for me' }));
+    const promptId = useStudentStore.getState().placements.find((p) => p.groupId)!.promptId;
+    act(() => useStudentStore.getState().movePrompt(promptId, { kind: 'tray' }));
+    expect(within(header()).queryByRole('button', { name: 'Undo pre-sort' })).toBeNull();
+
+    // Everything grouped: a quiet link, not the main button.
+    act(() =>
+      useStudentStore.setState((st) => ({
+        placements: st.placements.map((p) => ({ ...p, groupId: p.groupId ?? st.groups[0]!.id })),
+      })),
+    );
+    expect(within(header()).getByRole('button', { name: 'Pre-sort for me' })).not.toHaveClass(
+      'bg-teal',
+    );
   });
 
   it('a card in 2 groups keeps its tag; moving it fully into one box clears the second', async () => {

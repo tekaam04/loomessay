@@ -46,6 +46,24 @@ describe('resolveRedirect', () => {
     expect(go('/sign-in', done)).toBe('/home');
   });
 
+  it('sends a brand-new user to question 1, whatever the sign-in method', () => {
+    // An email (magic link) user starts exactly like a Google user: signed in,
+    // onboarding_done false, about_step 1 (blank names don't change the route).
+    const emailUser: GuardState = { ...newUser, aboutStep: 1 };
+    for (const path of [
+      '/',
+      '/sign-in',
+      '/welcome',
+      '/home',
+      '/setup/schools',
+      '/essays',
+      '/schools',
+    ])
+      expect(go(path, emailUser), path).toBe('/welcome/about/1');
+    expect(go('/welcome/about/1', emailUser)).toBeNull();
+    expect(startPath(emailUser)).toBe('/welcome/about/1');
+  });
+
   it('resumes the profile questions at the furthest one reached', () => {
     const at3 = { ...newUser, aboutStep: 3 };
     expect(startPath(at3)).toBe('/welcome/about/3');

@@ -76,11 +76,10 @@ const lines: string[] = [];
 lines.push(`  -- Start clean: deleting the profile cascades to every row the student owns.`);
 lines.push(`  delete from public.profiles where id = uid;`);
 lines.push(
-  `  insert into public.profiles (id, first_name, last_name, email, city, country, time_zone, grad_year, start_term,\n` +
-    `    is_international, is_first_gen, needs_aid, remind_days_before, email_reminders, warn_on_repeat, onboarding_done)\n` +
+  `  insert into public.profiles (id, first_name, last_name, email, city, country, time_zone,\n` +
+    `    remind_days_before, email_reminders, warn_on_repeat, onboarding_done, about_step)\n` +
     `  values (uid, ${q(p.firstName)}, ${q(p.lastName)}, demo_email, ${q(p.city)}, ${q(p.country)}, ${q(p.timeZone)},\n` +
-    `    ${p.gradYear}, ${q(p.startTerm)}, ${b(p.isInternational)}, ${b(p.isFirstGen)}, ${b(p.needsAid)},\n` +
-    `    ${p.remindDaysBefore}, ${b(p.emailReminders)}, ${b(p.warnOnRepeat)}, ${b(p.onboardingDone)});`,
+    `    ${p.remindDaysBefore}, ${b(p.emailReminders)}, ${b(p.warnOnRepeat)}, ${b(p.onboardingDone)}, 3);`,
 );
 lines.push(`  insert into public.setup_state (user_id, step, done) values (uid, 4, true);`);
 lines.push(

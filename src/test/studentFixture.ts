@@ -27,6 +27,7 @@ export function seedStudentStore({ fresh = false, userId = demoProfile.id } = {}
   useStudentStore.setState({
     loadedFor: userId,
     loadError: false,
+    presortBefore: null,
     catalog: mockCatalog,
     list: fresh ? [] : demoStudentSchools.map((s) => ({ ...s, noSupplement: false })),
     prompts: schoolPrompts.map((p) => ({
@@ -37,6 +38,7 @@ export function seedStudentStore({ fresh = false, userId = demoProfile.id } = {}
       addedBy: null,
     })),
     placements: fresh ? [] : demoPlacements.map((pl) => ({ ...pl })),
+    parkedPlacements: [],
     groups: fresh ? [] : demoGroups.map((g) => ({ ...g })),
     mainEssay: fresh ? null : { ...demoMainEssay },
     stories: fresh ? [] : demoStories.map((s) => ({ ...s })),

@@ -2,17 +2,13 @@
 import { describe, expect, it } from 'vitest';
 import { findCity, searchCities, timeZoneLabel } from './cities';
 import {
-  aboutYouPatch,
   allowedAboutStep,
   clampAboutStep,
-  defaultStartTerm,
-  gradYearOptions,
   namesComplete,
   parseRemindDays,
   placePatch,
   reachedAfter,
   skippedPlacePatch,
-  startTermOptions,
 } from './profileQuestions';
 
 describe('resuming the questions', () => {
@@ -20,20 +16,25 @@ describe('resuming the questions', () => {
     expect(clampAboutStep(3)).toBe(3);
     expect(clampAboutStep(0)).toBe(1);
     expect(clampAboutStep(null)).toBe(1);
-    expect(clampAboutStep(9)).toBe(5);
+    expect(clampAboutStep(9)).toBe(3);
+    // Sign-up is 3 screens now: an old step 4 or 5 is Reminders.
+    expect(clampAboutStep(4)).toBe(3);
+    expect(clampAboutStep(5)).toBe(3);
   });
 
   it('opens earlier questions but never one past the furthest reached', () => {
     expect(allowedAboutStep(2, 3)).toBe(2);
     expect(allowedAboutStep(3, 3)).toBe(3);
-    expect(allowedAboutStep(5, 3)).toBe(3);
+    expect(allowedAboutStep(5, 3)).toBe(3); // an old /welcome/about/5 link
+    expect(allowedAboutStep(4, 3)).toBe(3); // an old /welcome/about/4 link
+    expect(allowedAboutStep(5, 2)).toBe(2); // still never past the furthest reached
     expect(allowedAboutStep(Number.NaN, 3)).toBe(1);
   });
 
   it('moves the furthest step forward only', () => {
     expect(reachedAfter(1, 1)).toBe(2);
-    expect(reachedAfter(2, 4)).toBe(4); // going Back and Continue again keeps 4
-    expect(reachedAfter(5, 5)).toBe(5);
+    expect(reachedAfter(1, 3)).toBe(3); // going Back and Continue again keeps 3
+    expect(reachedAfter(3, 3)).toBe(3);
   });
 });
 
@@ -84,28 +85,7 @@ describe('screen 2: where from', () => {
   });
 });
 
-describe('screen 3: start college', () => {
-  it('offers this year through four years out', () => {
-    expect(gradYearOptions(new Date('2026-11-29'))).toEqual([2026, 2027, 2028, 2029, 2030]);
-  });
-
-  it('offers start terms for the graduation year, Fall first', () => {
-    expect(startTermOptions(2027)).toEqual(['Fall 2027', 'Spring 2028', 'Fall 2028']);
-    expect(defaultStartTerm(2027)).toBe('Fall 2027');
-  });
-});
-
-describe('screen 4: about you', () => {
-  it('saves chips that are off as false', () => {
-    expect(aboutYouPatch({ is_international: true })).toEqual({
-      is_international: true,
-      is_first_gen: false,
-      needs_aid: false,
-    });
-  });
-});
-
-describe('screen 5: reminders', () => {
+describe('screen 3: reminders', () => {
   it('accepts whole days from 1 to 30', () => {
     expect(parseRemindDays('7')).toBe(7);
     expect(parseRemindDays(' 14 ')).toBe(14);

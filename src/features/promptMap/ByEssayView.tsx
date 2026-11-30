@@ -71,7 +71,6 @@ export function ByEssayView({
   const movePrompt = useStudentStore((s) => s.movePrompt);
   const createGroup = useStudentStore((s) => s.createGroup);
   const renameGroup = useStudentStore((s) => s.renameGroup);
-  const presortAll = useStudentStore((s) => s.presortAll);
   const { groups, cards, placements } = data;
 
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -227,7 +226,6 @@ export function ByEssayView({
               cards={tray}
               highlightId={highlightId}
               onOpenMenu={openMenu}
-              onPresort={presortAll}
             />
             <MainEssayBox mode={mode} />
           </div>
