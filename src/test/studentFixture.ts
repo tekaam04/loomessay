@@ -27,6 +27,7 @@ export function seedStudentStore({ fresh = false, userId = demoProfile.id } = {}
   useStudentStore.setState({
     loadedFor: userId,
     loadError: false,
+    presortBefore: null,
     catalog: mockCatalog,
     list: fresh ? [] : demoStudentSchools.map((s) => ({ ...s, noSupplement: false })),
     prompts: schoolPrompts.map((p) => ({

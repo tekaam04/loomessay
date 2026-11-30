@@ -78,6 +78,11 @@ export interface StudentData {
    * the school back restores its groups. Never shown.
    */
   parkedPlacements: Placement[];
+  /**
+   * Where the last "Pre-sort for me" found the cards it moved, so "Undo
+   * pre-sort" can put them all back. Cleared once the student moves a card.
+   */
+  presortBefore: Placement[] | null;
   groups: EssayGroup[];
   mainEssay: MainEssay | null;
   stories: Story[];
@@ -134,6 +139,8 @@ interface StudentActions {
   movePrompt: (promptId: string, target: MoveTarget) => void;
   /** "Pre-sort for me": the keyword rule on every ungrouped prompt; returns how many moved. */
   presortAll: () => number;
+  /** "Undo pre-sort": every card the last pre-sort moved goes back where it was. */
+  undoPresort: () => void;
   /** "+ New group": adds a box at the end and returns its id. */
   createGroup: (name?: string) => string | null;
   renameGroup: (groupId: string, name: string) => void;
@@ -159,6 +166,7 @@ const empty: StudentData = {
   prompts: [],
   placements: [],
   parkedPlacements: [],
+  presortBefore: null,
   groups: [],
   mainEssay: null,
   stories: [],
@@ -296,30 +304,33 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     second_group_id: p.secondGroupId,
   });
 
+  /** Swaps in changed placements and saves them. */
+  const applyPlacements = (rows: Placement[]) => {
+    const userId = uid();
+    if (!userId || rows.length === 0) return;
+    const byId = new Map(rows.map((r) => [r.promptId, r]));
+    const current = get().placements;
+    const have = new Set(current.map((p) => p.promptId));
+    // A prompt with no row yet (still Not grouped) gets one.
+    set({
+      placements: [
+        ...current.map((p) => byId.get(p.promptId) ?? p),
+        ...rows.filter((r) => !have.has(r.promptId)),
+      ],
+    });
+    persist('prompt groups', () =>
+      supabase.from('prompt_placements').upsert(
+        rows.map((r) => placementRow(userId, r)),
+        { onConflict: 'user_id,prompt_id' },
+      ),
+    );
+  };
+
   /** Swaps in changed placements, saves them, and offers Undo back to `before`. */
   const savePlacements = (changed: Placement[], before: Placement[], message: string) => {
-    const userId = uid();
-    if (!userId || changed.length === 0) return;
-    const apply = (rows: Placement[]) => {
-      const byId = new Map(rows.map((r) => [r.promptId, r]));
-      const current = get().placements;
-      const have = new Set(current.map((p) => p.promptId));
-      // A prompt with no row yet (still Not grouped) gets one.
-      set({
-        placements: [
-          ...current.map((p) => byId.get(p.promptId) ?? p),
-          ...rows.filter((r) => !have.has(r.promptId)),
-        ],
-      });
-      persist('prompt groups', () =>
-        supabase.from('prompt_placements').upsert(
-          rows.map((r) => placementRow(userId, r)),
-          { onConflict: 'user_id,prompt_id' },
-        ),
-      );
-    };
-    apply(changed);
-    toast(message, { onUndo: () => apply(before) });
+    if (!uid() || changed.length === 0) return;
+    applyPlacements(changed);
+    toast(message, { onUndo: () => applyPlacements(before) });
   };
 
   return {
@@ -396,6 +407,7 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const visible = (prompts.data ?? []).map(toPrompt);
       set({
         loadedFor: userId,
+        presortBefore: null,
         loadError: false,
         catalog: withCounts((schools.data ?? []).map(toSchool), visible),
         prompts: visible,
@@ -947,6 +959,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
       const before = get().placements.find((p) => p.promptId === promptId) ?? notGrouped(promptId);
       const after = applyMove(before, target);
       if (sameSpot(before, after)) return;
+      // The student moved a card themselves: the pre-sort can't be undone as one step.
+      set({ presortBefore: null });
       const school = get().catalog.find((s) => s.id === prompt.schoolId);
       const groupName = (id: string) => get().groups.find((g) => g.id === id)?.name ?? 'a group';
       savePlacements([after], [before], moveToast(school?.shortName ?? 'The', target, groupName));
@@ -971,17 +985,31 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
         };
       });
       if (changes.length === 0) {
-        toast('No prompt matched a group. Drag them in, or use ⋮.');
+        toast(
+          placements.some((p) => !p.groupId)
+            ? 'No prompt matched a group. Drag them in, or use ⋮.'
+            : 'Every prompt already has a group.',
+        );
         return 0;
       }
       const ids = new Set(changes.map((c) => c.promptId));
       const before = placements.filter((p) => ids.has(p.promptId));
-      savePlacements(
-        changes,
-        before,
-        `${changes.length} ${changes.length === 1 ? 'prompt' : 'prompts'} sorted.`,
-      );
+      applyPlacements(changes);
+      set({ presortBefore: before });
+      toast(`Sorted ${changes.length} ${changes.length === 1 ? 'prompt' : 'prompts'}`, {
+        onUndo: () => {
+          set({ presortBefore: null });
+          applyPlacements(before);
+        },
+      });
       return changes.length;
+    },
+
+    undoPresort: () => {
+      const before = get().presortBefore;
+      if (!before) return;
+      set({ presortBefore: null });
+      applyPlacements(before);
     },
 
     createGroup: (name) => {

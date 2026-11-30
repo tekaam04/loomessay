@@ -1,10 +1,9 @@
 // Written with Claude Code
 // The Not grouped tray (Figma "Not grouped tray"): a count, the ungrouped cards
-// ("+ N more" shows the rest) and "Pre-sort for me". Dropping a card here takes
+// ("+ N more" shows the rest; "Pre-sort for me" is in the page header). Dropping a card here takes
 // it out of its group. Once empty it says "Every prompt has a group."
 import { useState } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { Button } from '@/components';
 import { cn } from '@/lib/cn';
 import { PromptCard, type CardPrompt } from './PromptCard';
 
@@ -15,12 +14,10 @@ export function NotGroupedTray({
   cards,
   highlightId,
   onOpenMenu,
-  onPresort,
 }: {
   cards: CardPrompt[];
   highlightId: string | null;
   onOpenMenu: (anchor: HTMLElement, promptId: string) => void;
-  onPresort: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: TRAY_ID });
   const [showAll, setShowAll] = useState(false);
@@ -71,9 +68,6 @@ export function NotGroupedTray({
               {more > 0 ? `+ ${more} more` : 'Show fewer'}
             </button>
           )}
-          <Button variant="secondary" className="mt-4 w-full" onClick={onPresort}>
-            Pre-sort for me
-          </Button>
         </>
       )}
     </section>

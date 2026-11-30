@@ -45,6 +45,7 @@ export function Page({
   heading = title,
   subtitle,
   actions,
+  titleActions,
   back,
   children,
   bottomBar,
@@ -56,6 +57,8 @@ export function Page({
   heading?: ReactNode;
   subtitle?: ReactNode;
   actions?: ReactNode;
+  /** Controls right beside the title (actions sit at the far right). */
+  titleActions?: ReactNode;
   /** A link above the title ("← All essays"). */
   back?: ReactNode;
   children?: ReactNode;
@@ -72,6 +75,7 @@ export function Page({
             <h1 className="font-serif text-title font-semibold">{heading}</h1>
             {subtitle && <p className="text-16 text-muted">{subtitle}</p>}
           </div>
+          {titleActions && <div className="flex items-center gap-3">{titleActions}</div>}
           {actions && <div className="ml-auto flex items-center gap-3">{actions}</div>}
         </header>
         {children}
