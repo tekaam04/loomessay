@@ -115,11 +115,11 @@ lines.push(
     ';',
 );
 lines.push(
-  `  insert into public.stories (id, user_id, title, kind, body, tags, picture_key, picture_url) values\n` +
+  `  insert into public.stories (id, user_id, title, kind, body, idea, tags, picture_key, picture_url) values\n` +
     demoStories
       .map(
         (s) =>
-          `    (${uidKey('story', s.id)}, uid, ${q(s.title)}, ${q(s.kind)}, ${q(s.body)}, ${arr(s.tags)}, ${q(s.pictureKey)}, ${q(s.pictureUrl)})`,
+          `    (${uidKey('story', s.id)}, uid, ${q(s.title)}, ${q(s.kind)}, ${q(s.body)}, ${q(s.idea)}, ${arr(s.tags)}, ${q(s.pictureKey)}, ${q(s.pictureUrl)})`,
       )
       .join(',\n') +
     ';',
