@@ -13,6 +13,7 @@ import { toast } from '@/components/toastStore';
 import { promptChanges, promptRows, schoolRow, type AddedSchoolDraft } from '@/lib/addedSchools';
 import { MAIN_ESSAY_WORD_LIMIT } from '@/lib/commonApp';
 import { placementChanges, type PromptRef } from '@/lib/placements';
+import { notGrouped, promptCountBySchool, promptsOnList } from '@/lib/promptCounts';
 import {
   applyMove,
   defaultGroups,
@@ -220,8 +221,7 @@ const storyRow = (userId: string, input: StoryInput) => ({
 
 /** Every school's promptCount from the prompts the student can see, soonest deadline first. */
 export const withCounts = (catalog: CatalogSchool[], prompts: VisiblePrompt[]): CatalogSchool[] => {
-  const n = new Map<string, number>();
-  for (const p of prompts) n.set(p.schoolId, (n.get(p.schoolId) ?? 0) + 1);
+  const n = promptCountBySchool(prompts);
   return sortByDeadline(catalog.map((s) => ({ ...s, promptCount: n.get(s.id) ?? 0 })));
 };
 
@@ -282,7 +282,15 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     if (!userId || changed.length === 0) return;
     const apply = (rows: Placement[]) => {
       const byId = new Map(rows.map((r) => [r.promptId, r]));
-      set({ placements: get().placements.map((p) => byId.get(p.promptId) ?? p) });
+      const current = get().placements;
+      const have = new Set(current.map((p) => p.promptId));
+      // A prompt with no row yet (still Not grouped) gets one.
+      set({
+        placements: [
+          ...current.map((p) => byId.get(p.promptId) ?? p),
+          ...rows.filter((r) => !have.has(r.promptId)),
+        ],
+      });
       persist('prompt groups', () =>
         supabase.from('prompt_placements').upsert(
           rows.map((r) => placementRow(userId, r)),
@@ -422,6 +430,8 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
           { onConflict: 'user_id,school_id', ignoreDuplicates: true },
         ),
       );
+      // After setup (or past Finding), the new schools' prompts land in Not grouped.
+      syncPlacements();
       return fresh.length;
     },
 
@@ -946,18 +956,24 @@ export const useStudentStore = create<StudentData & StudentActions>()((set, get)
     },
 
     movePrompt: (promptId, target) => {
-      const before = get().placements.find((p) => p.promptId === promptId);
-      if (!before) return;
+      const prompt = get().prompts.find((p) => p.id === promptId);
+      if (!prompt) return;
+      const before = get().placements.find((p) => p.promptId === promptId) ?? notGrouped(promptId);
       const after = applyMove(before, target);
       if (sameSpot(before, after)) return;
-      const prompt = get().prompts.find((p) => p.id === promptId);
-      const school = get().catalog.find((s) => s.id === prompt?.schoolId);
+      const school = get().catalog.find((s) => s.id === prompt.schoolId);
       const groupName = (id: string) => get().groups.find((g) => g.id === id)?.name ?? 'a group';
       savePlacements([after], [before], moveToast(school?.shortName ?? 'The', target, groupName));
     },
 
     presortAll: () => {
-      const { placements, groups, prompts, catalog } = get();
+      const { groups, prompts, catalog, list } = get();
+      // Every prompt of the student's schools, a prompt with no row yet included.
+      const placements = promptsOnList(
+        listSchools({ catalog, list }).map((s) => s.id),
+        prompts,
+        get().placements,
+      ).map((x) => x.placement);
       const changes = presortChanges(placements, groups, (id) => {
         const p = prompts.find((x) => x.id === id);
         const s = catalog.find((x) => x.id === p?.schoolId);

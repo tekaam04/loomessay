@@ -18,6 +18,7 @@ import {
   openPromptLines,
   promptGroupsStatus,
 } from '@/lib/openItems';
+import { promptsFromSchoolsLabel } from '@/lib/promptCounts';
 import { ContinueDialog } from './ContinueDialog';
 import { ByEssayView } from './ByEssayView';
 import { BySchoolView } from './BySchoolView';
@@ -96,8 +97,7 @@ export default function PromptMapPage({ mode }: { mode: StepMode }) {
           Prompt groups
           {ready && (
             <StatusChip className="border border-border bg-white">
-              {placements.length} {placements.length === 1 ? 'prompt' : 'prompts'} from{' '}
-              {schools.length} {schools.length === 1 ? 'school' : 'schools'}
+              {promptsFromSchoolsLabel(placements.length, schools.length)}
             </StatusChip>
           )}
         </span>

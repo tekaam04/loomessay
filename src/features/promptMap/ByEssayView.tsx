@@ -31,6 +31,7 @@ import { MainEssayBox } from './MainEssayBox';
 import { MoveMenu } from './MoveMenu';
 import { NotGroupedTray, TRAY_ID } from './NotGroupedTray';
 import { PromptCardFace, type CardPrompt } from './PromptCard';
+import { PromptTextProvider } from './PromptPopover';
 import type { PromptGroupsData } from './usePromptGroups';
 
 const CANVAS_ID = 'canvas';
@@ -202,92 +203,94 @@ export function ByEssayView({
   const menuPlacement = menu ? placements.find((p) => p.promptId === menu.promptId) : undefined;
 
   return (
-    <DndContext
-      sensors={sensors}
-      collisionDetection={collision}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-      onDragCancel={() => {
-        setActiveId(null);
-        setKeyboardDrag(false);
-      }}
-      accessibility={{
-        announcements,
-        screenReaderInstructions: {
-          draggable:
-            'To move a prompt, press Space, use the arrow keys to choose a group, then press Space again. Press Enter for the Move menu.',
-        },
-      }}
-    >
-      <div className="grid grid-cols-[236px_minmax(0,1fr)] items-start gap-5">
-        <div className="flex flex-col gap-4">
-          <NotGroupedTray
-            cards={tray}
-            highlightId={highlightId}
-            onOpenMenu={openMenu}
-            onPresort={presortAll}
-          />
-          <MainEssayBox mode={mode} />
+    <PromptTextProvider prompts={cards}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={collision}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={() => {
+          setActiveId(null);
+          setKeyboardDrag(false);
+        }}
+        accessibility={{
+          announcements,
+          screenReaderInstructions: {
+            draggable:
+              'To move a prompt, press Space, use the arrow keys to choose a group, then press Space again. Press Enter for the Move menu.',
+          },
+        }}
+      >
+        <div className="grid grid-cols-[236px_minmax(0,1fr)] items-start gap-5">
+          <div className="flex flex-col gap-4">
+            <NotGroupedTray
+              cards={tray}
+              highlightId={highlightId}
+              onOpenMenu={openMenu}
+              onPresort={presortAll}
+            />
+            <MainEssayBox mode={mode} />
+          </div>
+          <Canvas disabled={keyboardDrag}>
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+              {groups.map((g) => (
+                <GroupBox
+                  key={g.id}
+                  group={g}
+                  cards={byGroup.single.get(g.id) ?? []}
+                  twoCards={byGroup.two.get(g.id) ?? []}
+                  count={
+                    (byGroup.single.get(g.id)?.length ?? 0) + (byGroup.two.get(g.id)?.length ?? 0)
+                  }
+                  expanded={expanded.has(g.id) || highlightGroup === g.id}
+                  onToggle={() =>
+                    setExpanded((s) => {
+                      const n = new Set(s);
+                      if (n.has(g.id)) n.delete(g.id);
+                      else n.add(g.id);
+                      return n;
+                    })
+                  }
+                  editing={editingGroup === g.id}
+                  onStartEdit={() => setEditingGroup(g.id)}
+                  onRename={(name) => {
+                    if (name !== null) renameGroup(g.id, name);
+                    setEditingGroup(null);
+                  }}
+                  highlightId={highlightId}
+                  onOpenMenu={openMenu}
+                />
+              ))}
+              <button
+                type="button"
+                onClick={() => startNewGroup()}
+                className="flex min-h-64 items-center justify-center rounded-[18px] border-[1.5px] border-dashed border-edge bg-white/50 text-14 font-semibold text-teal hover:bg-white"
+              >
+                + New group
+              </button>
+            </div>
+          </Canvas>
         </div>
-        <Canvas disabled={keyboardDrag}>
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-            {groups.map((g) => (
-              <GroupBox
-                key={g.id}
-                group={g}
-                cards={byGroup.single.get(g.id) ?? []}
-                twoCards={byGroup.two.get(g.id) ?? []}
-                count={
-                  (byGroup.single.get(g.id)?.length ?? 0) + (byGroup.two.get(g.id)?.length ?? 0)
-                }
-                expanded={expanded.has(g.id) || highlightGroup === g.id}
-                onToggle={() =>
-                  setExpanded((s) => {
-                    const n = new Set(s);
-                    if (n.has(g.id)) n.delete(g.id);
-                    else n.add(g.id);
-                    return n;
-                  })
-                }
-                editing={editingGroup === g.id}
-                onStartEdit={() => setEditingGroup(g.id)}
-                onRename={(name) => {
-                  if (name !== null) renameGroup(g.id, name);
-                  setEditingGroup(null);
-                }}
-                highlightId={highlightId}
-                onOpenMenu={openMenu}
-              />
-            ))}
-            <button
-              type="button"
-              onClick={() => startNewGroup()}
-              className="flex min-h-64 items-center justify-center rounded-[18px] border-[1.5px] border-dashed border-edge bg-white/50 text-14 font-semibold text-teal hover:bg-white"
-            >
-              + New group
-            </button>
-          </div>
-        </Canvas>
-      </div>
 
-      <DragOverlay dropAnimation={null}>
-        {activeCard ? (
-          <div className="w-[190px]">
-            <PromptCardFace prompt={activeCard} lifted />
-          </div>
-        ) : null}
-      </DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {activeCard ? (
+            <div className="w-[190px]">
+              <PromptCardFace prompt={activeCard} lifted />
+            </div>
+          ) : null}
+        </DragOverlay>
 
-      {menu && menuPlacement && (
-        <MoveMenu
-          anchor={menu.anchor}
-          groups={groups}
-          current={groupsOf(menuPlacement)}
-          onMove={(target) => movePrompt(menu.promptId, target)}
-          onNewGroup={() => startNewGroup(menu.promptId)}
-          onClose={() => setMenu(null)}
-        />
-      )}
-    </DndContext>
+        {menu && menuPlacement && (
+          <MoveMenu
+            anchor={menu.anchor}
+            groups={groups}
+            current={groupsOf(menuPlacement)}
+            onMove={(target) => movePrompt(menu.promptId, target)}
+            onNewGroup={() => startNewGroup(menu.promptId)}
+            onClose={() => setMenu(null)}
+          />
+        )}
+      </DndContext>
+    </PromptTextProvider>
   );
 }
