@@ -104,12 +104,16 @@ describe('Essays', () => {
     expect(within(dialog).getByText('(taken out)')).toBeInTheDocument();
   });
 
-  it('switches to By school and opens a school page', async () => {
+  it('has one view, with no By school toggle', () => {
+    start('/essays');
+    expect(screen.queryByRole('radio', { name: 'By school' })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'Show essays' })).toBeNull();
+  });
+
+  it('sends an old By school link to Schools', () => {
     start('/essays?view=school');
-    await userEvent.click(screen.getByRole('button', { name: /more school/ }));
-    await userEvent.click(screen.getAllByRole('link', { name: 'Penn' })[0]!);
-    expect(path()).toBe('/schools/penn');
-    expect(screen.getByRole('heading', { name: 'What Penn sees' })).toBeInTheDocument();
+    expect(path()).toBe('/schools');
+    expect(screen.getByRole('heading', { name: 'Schools', level: 1 })).toBeInTheDocument();
   });
 });
 
