@@ -12,10 +12,19 @@ export const DEFAULT_TAGS = [
 ];
 
 /** pictureUrl is the uploaded picture's story-pictures path; it wins over pictureKey when set. */
+/**
+ * body (full essay) and idea are kept side by side: switching "Paste a full
+ * essay / Just an idea" only changes kind, never clears either text. kind is
+ * the side showing when the story is saved.
+ */
 export type StoryDraft = Pick<
   Story,
-  'title' | 'kind' | 'body' | 'tags' | 'pictureKey' | 'pictureUrl'
+  'title' | 'kind' | 'body' | 'idea' | 'tags' | 'pictureKey' | 'pictureUrl'
 >;
+
+/** The text field for each side of the switch. */
+export const textKey = (kind: Story['kind']): 'body' | 'idea' =>
+  kind === 'essay' ? 'body' : 'idea';
 
 /** At least one tag is required (School view counts sides from tags; Loom never reads essays with AI). */
 export const canSaveStory = (s: StoryDraft) => s.title.trim() !== '' && s.tags.length > 0;
@@ -25,6 +34,7 @@ export const emptyStoryDraft: StoryDraft = {
   title: '',
   kind: 'essay',
   body: '',
+  idea: '',
   tags: [],
   pictureKey: 'radio',
   pictureUrl: null,
@@ -35,6 +45,7 @@ export const draftFromStory = (s: Story): StoryDraft => ({
   title: s.title,
   kind: s.kind,
   body: s.body,
+  idea: s.idea,
   tags: [...s.tags],
   pictureKey: s.pictureKey,
   pictureUrl: s.pictureUrl,
@@ -44,6 +55,7 @@ export const sameStoryDraft = (a: StoryDraft, b: StoryDraft) =>
   a.title === b.title &&
   a.kind === b.kind &&
   a.body === b.body &&
+  a.idea === b.idea &&
   a.pictureKey === b.pictureKey &&
   a.pictureUrl === b.pictureUrl &&
   a.tags.length === b.tags.length &&

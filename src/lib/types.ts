@@ -91,8 +91,12 @@ export interface PromptPlacement {
 export interface Story {
   id: string;
   title: string;
+  /** The side showing when it was saved. */
   kind: 'essay' | 'idea';
+  /** The full essay text ("Paste a full essay"). */
   body: string;
+  /** The idea text ("Just an idea"). Both are kept so switching never loses work. */
+  idea: string;
   tags: string[];
   pictureKey: PictureKey | null;
   pictureUrl: string | null;

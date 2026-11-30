@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom';
 import { StoryPicture, storyTintClass } from '@/components';
 import { cn } from '@/lib/cn';
+import { openItems } from '@/lib/openItems';
 import { formatDeadlineDate } from '@/lib/timezone';
 import { useUserStore } from '@/app/userStore';
 import type { GridCell, GridColumn, GridData } from '@/lib/repeats';
@@ -23,7 +24,11 @@ import { CellMenu } from './CellMenu';
 const FIRST_ROWS = 8;
 /** Notes under the grid before "and N more". */
 const MAX_NOTES = 3;
-const CELL = 'h-9 w-[81px] rounded-md';
+/** Cells fill their column and are at least 56 px tall (section 12, "Size and signage"). */
+const CELL = 'h-14 w-full min-w-[81px] rounded-lg';
+const SCHOOL_COL = 140;
+/** Narrowest a column gets before the grid scrolls sideways (school column stays put). */
+const MIN_COL = 100;
 
 /** Drop target ids: the column header and every cell carry their column. */
 const columnDropId = (columnId: string) => `col:${columnId}`;
@@ -35,13 +40,14 @@ function useColumnDrop(id: string, column: GridColumn) {
 
 function Pictures({ story }: { story: Story }) {
   return (
-    <span className="flex items-center justify-center gap-1">
+    <span className="flex items-center justify-center gap-1.5">
       {[0, 1, 2].map((i) => (
         <StoryPicture
           key={i}
           pictureKey={story.pictureKey}
           pictureUrl={story.pictureUrl}
           variant="glyph"
+          size={24}
         />
       ))}
     </span>
@@ -72,7 +78,9 @@ function ColumnHeader({
             {column.differs} {column.differs === 1 ? 'school differs' : 'schools differ'}
           </span>
         ) : (
-          <span className="max-w-[64px] truncate">{story.title}</span>
+          <span className="min-w-0 truncate" title={story.title}>
+            {story.title}
+          </span>
         )}
       </>
     );
@@ -82,13 +90,15 @@ function ColumnHeader({
       scope="col"
       data-column-id={column.id}
       className={cn(
-        'min-w-[87px] rounded-md px-[3px] pt-1 pb-3 text-left align-top font-normal whitespace-nowrap transition-[opacity,background-color]',
+        'rounded-md px-1 pt-1 pb-3 text-left align-top font-normal transition-[opacity,background-color]',
         dropping && 'bg-teal-tint',
         faded && 'opacity-35',
       )}
     >
       <span className="block text-13 leading-[1.3] font-semibold text-ink">{column.name}</span>
-      <span className="mt-1 flex items-center gap-1 text-12 leading-[1.1] text-muted">{line}</span>
+      <span className="mt-1 flex min-w-0 items-center gap-1 text-12 leading-[1.1] whitespace-nowrap text-muted">
+        {line}
+      </span>
     </th>
   );
 }
@@ -154,7 +164,7 @@ function Cell({
   }
 
   return (
-    <td ref={setNodeRef} className="px-[3px] py-[3px]">
+    <td ref={setNodeRef} className="px-1 py-1">
       {body ?? (
         // Dashed-free empty slot: the school doesn't ask for this essay.
         <span className={cn(CELL, 'block', dropping && 'bg-teal-tint/50')} />
@@ -204,6 +214,7 @@ export function StoriesGrid({
     const k = grid.cells[focusSchoolId]?.[columnId]?.kind;
     return k === 'story' || k === 'short';
   };
+  const open = openItems(grid);
   const menuSchool = menu && schools.find((s) => s.id === menu.schoolId);
   const menuColumn = menu && grid.columns.find((c) => c.id === menu.columnId);
   const menuCell = menu && grid.cells[menu.schoolId]?.[menu.columnId];
@@ -213,11 +224,20 @@ export function StoriesGrid({
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
+      {open.essaysNeedingStory > 0 && (
+        <p className="text-14 text-muted-strong">
+          Drag a story onto a column, or click a cell to change one school.
+        </p>
+      )}
       <div className="overflow-x-auto pb-2">
-        <table className="border-separate border-spacing-0">
+        {/* Fills the page width; columns share it equally down to MIN_COL, then it scrolls. */}
+        <table
+          className="w-full table-fixed border-separate border-spacing-0"
+          style={{ minWidth: SCHOOL_COL + grid.columns.length * MIN_COL }}
+        >
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 w-[120px] min-w-[120px] bg-paper">
+              <th scope="col" className="sticky left-0 z-10 bg-paper" style={{ width: SCHOOL_COL }}>
                 <span className="sr-only">School</span>
               </th>
               {grid.columns.map((c) => (
@@ -249,7 +269,7 @@ export function StoriesGrid({
                 >
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 rounded-l-[10px] bg-paper py-[3px] pr-2 pl-2.5 text-left font-normal"
+                    className="sticky left-0 z-10 rounded-l-[10px] bg-paper py-1 pr-2 pl-2.5 text-left font-normal"
                   >
                     <span className="flex items-center gap-2">
                       <Link

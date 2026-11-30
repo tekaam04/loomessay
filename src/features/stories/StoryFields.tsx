@@ -22,6 +22,9 @@ import { pictureKeys, pictureName, type PictureKey } from '@/styles/tokens';
 /** Interim count until lib/wordCount.ts (Step 7). */
 const roughCount = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
 
+const textAreaClass =
+  'w-full resize-y rounded-[10px] border-[1.5px] border-muted bg-white px-3.5 py-3 font-serif text-draft text-ink outline-none focus:border-teal';
+
 /** Upload a picture; resolves its story-pictures path, or null on failure. */
 export type PictureUploader = (file: File) => Promise<string | null>;
 
@@ -223,25 +226,36 @@ export function StoryFields({
           { value: 'idea', label: 'Just an idea' },
         ]}
       />
-      <label htmlFor={bodyId} className="sr-only">
-        {value.kind === 'essay' ? 'Your essay' : 'Your idea'}
-      </label>
-      <textarea
-        id={bodyId}
-        value={value.body}
-        onChange={(e) => set({ body: e.target.value })}
-        placeholder={
-          value.kind === 'essay'
-            ? 'Paste your essay here.'
-            : 'Describe the moment in a sentence or two.'
-        }
-        className={cn(
-          'w-full resize-y rounded-[10px] border-[1.5px] border-muted bg-white px-3.5 py-3 font-serif text-draft text-ink outline-none focus:border-teal',
-          value.kind === 'essay' ? 'h-[200px]' : 'h-[110px]',
-        )}
-      />
-      {value.kind === 'essay' && (
-        <p className="text-12 text-muted">{roughCount(value.body)} words</p>
+      {/* One text area per side so switching keeps each side's text (and its undo history). */}
+      {value.kind === 'essay' ? (
+        <>
+          <label htmlFor={bodyId} className="sr-only">
+            Your essay
+          </label>
+          <textarea
+            key="essay"
+            id={bodyId}
+            value={value.body}
+            onChange={(e) => set({ body: e.target.value })}
+            placeholder="Paste your essay here."
+            className={cn(textAreaClass, 'h-[200px]')}
+          />
+          <p className="text-12 text-muted">{roughCount(value.body)} words</p>
+        </>
+      ) : (
+        <>
+          <label htmlFor={bodyId} className="sr-only">
+            Your idea
+          </label>
+          <textarea
+            key="idea"
+            id={bodyId}
+            value={value.idea}
+            onChange={(e) => set({ idea: e.target.value })}
+            placeholder="Describe the moment in a sentence or two."
+            className={cn(textAreaClass, 'h-[110px]')}
+          />
+        </>
       )}
     </div>
   );
