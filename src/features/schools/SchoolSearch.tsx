@@ -143,7 +143,7 @@ export function SchoolSearch({
                       : s.needsStudentPrompts
                         ? 'You add its prompts'
                         : 'No supplement'}
-                    , due {formatDeadlineDate(s.deadlineAt, timeZone)}
+                    {s.deadlineAt ? `, due ${formatDeadlineDate(s.deadlineAt, timeZone)}` : ''}
                   </span>
                 </span>
                 {s.addedBy && <StatusChip tone="teal">Added by you</StatusChip>}

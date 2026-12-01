@@ -24,7 +24,7 @@ import {
   shortAnswerKey,
   type EssayRow,
 } from '@/lib/essayVersions';
-import { formatDeadlineDate, formatDeadlineFull } from '@/lib/timezone';
+import { dueLabel, formatDeadlineFull } from '@/lib/timezone';
 import type { Story } from '@/lib/types';
 import { wordCount } from '@/lib/wordCount';
 import { cleanPaste, placeCaret } from './paste';
@@ -144,7 +144,7 @@ function EssayRowItem({
           {row.school.shortName}
         </Link>
         <span className="text-12 text-muted">
-          {row.wordLimit} words, due {formatDeadlineDate(row.school.deadlineAt, timeZone)}
+          {row.wordLimit} words, {dueLabel(row.school.deadlineAt, timeZone, true)}
         </span>
         <span className="ml-auto flex items-center gap-2">
           <WordLimitChip status={row.limitStatus} />
@@ -153,7 +153,13 @@ function EssayRowItem({
       </div>
       <ClampedText text={row.text} className="mt-1.5 text-13 text-muted-strong" />
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-12 text-muted">
-        <span title={formatDeadlineFull(row.school.deadlineAt, timeZone)}>{row.versionLabel}</span>
+        <span
+          title={
+            row.school.deadlineAt ? formatDeadlineFull(row.school.deadlineAt, timeZone) : undefined
+          }
+        >
+          {row.versionLabel}
+        </span>
         <TextLink to={to} className="ml-auto text-13">
           Edit
         </TextLink>
@@ -188,7 +194,7 @@ function ShortAnswer({
       <label htmlFor={id} className="text-13">
         <span className="font-semibold">{essay.school.shortName}</span>
         <span className="text-muted">
-          , {essay.wordLimit} words, due {formatDeadlineDate(essay.school.deadlineAt, timeZone)}
+          , {essay.wordLimit} words, {dueLabel(essay.school.deadlineAt, timeZone, true)}
         </span>
       </label>
       <ClampedText text={essay.text} className="text-13 text-muted-strong" />
@@ -265,7 +271,7 @@ export function MainEssayDialog({
                 to={`/schools/${s.id}`}
                 className="inline-flex rounded-xl bg-subtle px-2.5 py-1 text-13 hover:underline"
               >
-                {s.shortName}, due {formatDeadlineDate(s.deadlineAt, essays.timeZone)}
+                {s.shortName}, {dueLabel(s.deadlineAt, essays.timeZone, true)}
               </Link>
             </li>
           ))}

@@ -2,8 +2,12 @@
 // Deadline display in the student's time zone (BUILD_GUIDE section 15).
 // formatDeadlineFull gives the "your time in {city} (11:59 pm Eastern)" wording.
 
-/** "Jan 5" style date for lists, in the given IANA time zone. */
-export function formatDeadlineDate(iso: string, timeZone: string): string {
+/** Shown where a deadline would be when the student's round has no date yet. */
+export const NO_DATE = 'No date yet';
+
+/** "Jan 5" style date for lists, in the given IANA time zone ("No date yet" for null). */
+export function formatDeadlineDate(iso: string | null, timeZone: string): string {
+  if (!iso) return NO_DATE;
   return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone }).format(
     new Date(iso),
   );
@@ -20,6 +24,12 @@ export function formatDeadlineTime(iso: string, timeZone: string): string {
 }
 
 const EASTERN = 'America/New_York';
+
+/** "Due Jan 5" (or "due Jan 5" mid-sentence); "No date yet" when there is none. */
+export function dueLabel(iso: string | null, timeZone: string, midSentence = false): string {
+  if (!iso) return midSentence ? NO_DATE.toLowerCase() : NO_DATE;
+  return `${midSentence ? 'due' : 'Due'} ${formatDeadlineDate(iso, timeZone)}`;
+}
 
 /** "7:59 am" in the given time zone. */
 export function formatClock(iso: string, timeZone: string): string {

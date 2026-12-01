@@ -19,7 +19,7 @@ import {
 } from '@/components';
 import { essayPath, essayTitle } from '@/lib/essayVersions';
 import { daysLeftLabel, nextDeadline } from '@/lib/home';
-import { daysUntil, formatDeadlineDate, formatDeadlineFull } from '@/lib/timezone';
+import { daysUntil, dueLabel, formatDeadlineDate, formatDeadlineFull } from '@/lib/timezone';
 import { SegmentBar } from '@/features/daily/Progress';
 import { useEssays } from '@/features/essays/useEssays';
 
@@ -165,7 +165,7 @@ export default function HomePage() {
                   >
                     <span className="truncate font-semibold">{school.shortName}</span>
                     <span className="text-muted-strong">
-                      Due {formatDeadlineDate(school.deadlineAt, timeZone)}
+                      {dueLabel(school.deadlineAt, timeZone)}
                     </span>
                     <SegmentBar progress={progress} />
                     {done ? (

@@ -2,6 +2,7 @@
 // App-side shapes of the Supabase tables in BUILD_GUIDE section 7.
 // Field names are camelCase here; the SQL uses snake_case.
 import type { GroupColorKey, PictureKey } from '@/styles/tokens';
+import type { Round, RoundDeadlines } from './rounds';
 
 export interface Profile {
   id: string;
@@ -29,8 +30,15 @@ export interface School {
   state: string;
   /** 'common_app' schools read the main essay; 'own' = the school's own application (MIT). */
   application: 'common_app' | 'own';
-  /** ISO timestamp in UTC. 11:59 pm Eastern is stored as 04:59 UTC the next day. */
-  deadlineAt: string;
+  /**
+   * ISO timestamp in UTC. 11:59 pm Eastern is stored as 04:59 UTC the next day.
+   * In the catalog: the Regular Decision date (null = rolling or unknown). For a
+   * school on the student's list (listSchools): the chosen round's date, or
+   * null when the student hasn't typed one for a round with no date.
+   */
+  deadlineAt: string | null;
+  /** Dates of the rounds the school offers (school_deadlines). */
+  deadlines?: RoundDeadlines;
   /** null = seed school; a user id = a student added it ("Can't find your school?"). */
   addedBy?: string | null;
   /** Loom couldn't verify this school's prompts: none are seeded, each student adds their own. */
@@ -59,6 +67,10 @@ export interface StudentSchool {
   inMainEssay: boolean;
   /** The student said this school has no supplement (it stops asking for prompts). */
   noSupplement?: boolean;
+  /** The round the student applies in (default Regular). */
+  round?: Round;
+  /** The date the student typed when their round has none (ISO, UTC). */
+  customDeadlineAt?: string | null;
 }
 
 /** main_essay: the Common App personal statement, one per student. */

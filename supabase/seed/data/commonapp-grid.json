@@ -1,0 +1,9916 @@
+{
+ "source": "https://content.commonapp.org/Files/ReqGrid.pdf",
+ "edition": "2026-27",
+ "updated": "09-25-2026",
+ "fetchedOn": "2026-11-30",
+ "rows": [
+  {
+   "name": "Aberystwyth University",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Abilene Christian University",
+   "page": 1,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Adams State University",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Adelphi University",
+   "page": 1,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Agnes Scott College",
+   "page": 1,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Air Force Academy",
+   "page": 1,
+   "dates": {
+    "rd": "2027-03-16"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Alabama State University",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Albany College of Pharmacy and Health Sciences",
+   "page": 1,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Albertus Magnus College",
+   "page": 1,
+   "dates": {
+    "ea": "2026-12-15",
+    "ea2": "2027-02-15",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Albion College",
+   "page": 1,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Albizu University-Miami",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Albright College",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Alfred University",
+   "page": 1,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-07-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Allegheny College",
+   "page": 1,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Allen University",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Alma College",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Alvernia University",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Alverno College",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "AMDA College of the Performing Arts",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "AMDA The American Musical and Dramatic Academy",
+   "page": 1,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "American College of the Mediterranean (ACM)",
+   "page": 1,
+   "dates": {
+    "ea": "2027-01-06",
+    "rd": "2027-05-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "American International College",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "American University",
+   "page": 2,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "American University in Bulgaria",
+   "page": 2,
+   "dates": {
+    "ea": "2027-01-15",
+    "ea2": "2027-03-15",
+    "rd": "2027-05-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "American University of Beirut (AUB)",
+   "page": 2,
+   "dates": {
+    "ea": "2026-10-31",
+    "rd": "2026-12-20"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Amherst College",
+   "page": 2,
+   "dates": {
+    "ed1": "2026-11-09",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Anderson University (IN)",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Anderson University (SC)",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Andrews University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Angelo State University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Anglo-American University in Prague",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Antioch College",
+   "page": 2,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-02"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Appalachian State University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Aquinas College",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Arcadia University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Arizona Christian University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Arizona State University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Art Academy of Cincinnati",
+   "page": 2,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Arts University Bournemouth, UK",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Asbury University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ashland University",
+   "page": 2,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Assumption University",
+   "page": 2,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Auburn University",
+   "page": 3,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Augsburg University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Augusta University",
+   "page": 3,
+   "dates": {
+    "ea": "2026-10-31"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Augustana College (Illinois)",
+   "page": 3,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Augustana University (South Dakota)",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Aurora University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Austin College",
+   "page": 3,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-02-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Austin Peay State University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ave Maria University",
+   "page": 3,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Babson College",
+   "page": 3,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-04",
+    "ea": "2026-11-01",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Baker College",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Baker University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Baldwin Wallace University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ball State University",
+   "page": 3,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bard College",
+   "page": 3,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bard College Berlin",
+   "page": 3,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Barnard College",
+   "page": 3,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Barry University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Barton College",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bates College",
+   "page": 3,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-10",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Batten University",
+   "page": 3,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bay Atlantic University",
+   "page": 4,
+   "dates": {
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bay Path University",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Baylor University",
+   "page": 4,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Beacon College",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Belhaven University",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bellarmine University",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Belmont Abbey College",
+   "page": 4,
+   "dates": {
+    "ea": "2026-10-31",
+    "rd": "2027-07-27"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Belmont University",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Beloit College",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Benedictine College",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Benedictine University",
+   "page": 4,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bennington College",
+   "page": 4,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bentley University",
+   "page": 4,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Berry College",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bethany Lutheran College",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-25"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bethel University (Indiana)",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bethel University (MN)",
+   "page": 4,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bethel University-TN",
+   "page": 4,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Biola University",
+   "page": 4,
+   "dates": {
+    "ea": "2026-11-30",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bishop's University",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Black Hawk College",
+   "page": 4,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Blackburn College",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bluffton University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Boston College",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Boston University",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bowdoin College",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bowling Green State University",
+   "page": 5,
+   "dates": {
+    "ea": "2027-02-18"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bradley University",
+   "page": 5,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Brandeis University",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-02",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Brenau University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Brescia University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Brevard College",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Briar Cliff University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bridgewater College",
+   "page": 5,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bridgewater State University",
+   "page": 5,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Brown University",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bryant University",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bryn Athyn College",
+   "page": 5,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bryn Mawr College",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Bucknell University",
+   "page": 5,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-10",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Buena Vista University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Bushnell University",
+   "page": 5,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Butler University",
+   "page": 6,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cairn University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Caldwell University",
+   "page": 6,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "California Baptist University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "California Institute of Technology (Caltech)",
+   "page": 6,
+   "dates": {
+    "rea": "2026-11-01",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "California Lutheran University",
+   "page": 6,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Calumet College of St. Joseph",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Calvin University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Campbell University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Canisius University",
+   "page": 6,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Capital University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Capitol Technology University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Carl Sandburg College",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Carleton College",
+   "page": 6,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Carlow University",
+   "page": 6,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Carnegie Mellon University",
+   "page": 6,
+   "dates": {
+    "ed1": "2026-11-02",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Carnegie Mellon University in Qatar",
+   "page": 6,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Carroll College (Montana)",
+   "page": 6,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Carroll University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Carson-Newman University",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Carthage College",
+   "page": 6,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Case Western Reserve University",
+   "page": 7,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Catawba College",
+   "page": 7,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cedar Crest College",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cedarville University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Centenary College of Louisiana",
+   "page": 7,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Centenary University",
+   "page": 7,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Central Connecticut State University",
+   "page": 7,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Central Michigan University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Central Washington University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Centre College",
+   "page": 7,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Chaminade University of Honolulu",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Champlain College",
+   "page": 7,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-15",
+    "rd": "2027-01-09"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Chapman University",
+   "page": 7,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Charles R. Drew University of Medicine and Science",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Charleston Southern University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Chatham University",
+   "page": 7,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Chestnut Hill College",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cheyney University of Pennsylvania",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Chicago State University",
+   "page": 7,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Chowan University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Christian Brothers University",
+   "page": 7,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Christopher Newport University",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Claflin University",
+   "page": 8,
+   "dates": {
+    "rd": "2027-04-03"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Claremont McKenna College",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-10",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Clark Atlanta University",
+   "page": 8,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-04-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Clark University",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Clarkson University",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Clayton State University",
+   "page": 8,
+   "dates": {
+    "rd": "2027-07-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Clemson University",
+   "page": 8,
+   "dates": {
+    "ea": "2026-10-15",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cleveland Institute of Art",
+   "page": 8,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cleveland State University",
+   "page": 8,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Coastal Carolina University",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-10-19",
+    "ea": "2026-11-16",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Coe College",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-10",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Coker University",
+   "page": 8,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Colby College",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colby-Sawyer College",
+   "page": 8,
+   "dates": {
+    "ea": "2026-12-15",
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colgate University",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College for Creative Studies",
+   "page": 8,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College of Charleston",
+   "page": 8,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-02",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College of DuPage",
+   "page": 8,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "College of Saint Benedict",
+   "page": 8,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College of Saint Mary",
+   "page": 8,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "College of the Atlantic",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College of the Holy Cross",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "College of Wooster",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colorado College",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colorado School of Mines",
+   "page": 9,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colorado State University",
+   "page": 9,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Colorado State University Pueblo",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Columbia College (SC)",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Columbia College Chicago",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Columbia University",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Columbus College of Art & Design",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Community College of Baltimore County",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concord University",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia College at Moorhead",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia University Chicago",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia University Irvine",
+   "page": 9,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-02-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia University Texas",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia University Wisconsin",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Concordia University, St. Paul",
+   "page": 9,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Connecticut College",
+   "page": 9,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Converse University",
+   "page": 9,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cooper Union for the Advancement of Science & Art",
+   "page": 10,
+   "dates": {
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Coppin State University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Corban University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cornell College",
+   "page": 10,
+   "dates": {
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cornell University",
+   "page": 10,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-02"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Cornerstone University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cottey College",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Covenant College",
+   "page": 10,
+   "dates": {
+    "ea": "2026-11-10",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Creighton University",
+   "page": 10,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Culver-Stockton College",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Cumberland University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "CUNEF Universidad",
+   "page": 10,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Curry College",
+   "page": 10,
+   "dates": {
+    "ea": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "D'Youville University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Daemen University",
+   "page": 10,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dallas Baptist University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dartmouth College",
+   "page": 10,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Davenport University",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Davidson College",
+   "page": 10,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-11"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Dean College",
+   "page": 10,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Defiance College",
+   "page": 10,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Delaware State University",
+   "page": 11,
+   "dates": {
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Delaware Valley University",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Denison University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "DePaul University",
+   "page": 11,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "DePauw University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2026-12-15",
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "DeSales University",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dharma Realm Buddhist University",
+   "page": 11,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Dickinson College",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Dillard University",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dominican University (IL)",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dominican University New York",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dominican University of California",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Drake University",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Drew University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Drexel University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Drury University",
+   "page": 11,
+   "dates": {
+    "ea": "2026-10-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Dublin City University",
+   "page": 11,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Duke Kunshan University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-02",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Duke University",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-02",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Duquesne University",
+   "page": 11,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Earlham College",
+   "page": 11,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "East Carolina University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "East Central University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "East Stroudsburg University of Pennsylvania",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "East Texas A&M University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "East Texas Baptist University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eastern Connecticut State University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eastern Illinois University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eastern Mennonite University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eastern Michigan University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eastern Oregon University",
+   "page": 12,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Eastern Washington University",
+   "page": 12,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Eckerd College",
+   "page": 12,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Edgewood University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Edinburgh Napier University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Elim Bible College",
+   "page": 12,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Elizabeth City State University",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Elizabethtown College",
+   "page": 12,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Elmhurst University",
+   "page": 12,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Elmira College",
+   "page": 12,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Elms College",
+   "page": 12,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Elon University",
+   "page": 12,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Emerson College",
+   "page": 13,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Emmanuel College (MA)",
+   "page": 13,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Emory & Henry University",
+   "page": 13,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-07-13"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Emory University",
+   "page": 13,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Esade Barcelona",
+   "page": 13,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "ESCP Business School",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Eureka College",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Evangel University",
+   "page": 13,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Fairfield University",
+   "page": 13,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Fairleigh Dickinson University",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Faulkner University",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Fei Tian College - Northern Campus",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Felician University",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ferris State University",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ferrum College",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Fisher College",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Fisk University",
+   "page": 13,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-02-01",
+    "rd": "2027-07-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Fitchburg State University",
+   "page": 13,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Flagler College",
+   "page": 13,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida Agricultural & Mechanical University (FAMU)",
+   "page": 13,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida Atlantic University",
+   "page": 13,
+   "dates": {
+    "ea": "2026-10-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Florida Gulf Coast University",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida Institute of Technology",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Florida International University",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-02",
+    "ea2": "2026-12-16",
+    "rd": "2027-03-02"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida Polytechnic University",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida Southern College",
+   "page": 14,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Florida State University",
+   "page": 14,
+   "dates": {
+    "ed1": "2026-10-15",
+    "ea": "2026-10-15",
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Fordham University",
+   "page": 14,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-03",
+    "ea": "2026-11-01",
+    "rd": "2027-01-03"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Fort Lewis College",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Framingham State University",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-06-30"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Franciscan Missionaries of Our Lady University (FranU)",
+   "page": 14,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Franklin & Marshall College",
+   "page": 14,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Franklin College",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Franklin Pierce University",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Franklin Switzerland",
+   "page": 14,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Franklin W. Olin College of Engineering",
+   "page": 14,
+   "dates": {
+    "rd": "2026-12-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Fresno Pacific University",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Frostburg State University",
+   "page": 14,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Furman University",
+   "page": 14,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Gannon University",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Gardner-Webb University",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Geneva College",
+   "page": 14,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "George Fox University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "George Mason University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Georgetown College",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Georgetown University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Georgetown University in Qatar",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Georgia College & State University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-10-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Georgia Institute of Technology",
+   "page": 15,
+   "dates": {
+    "ea": "2026-10-15",
+    "ea2": "2026-11-02",
+    "rd": "2027-01-06"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Georgia Southern University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Georgia State University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Georgian Court University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Gettysburg College",
+   "page": 15,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-20",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Goldey-Beacom College",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Gonzaga University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Gordon College",
+   "page": 15,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Goshen College",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Goucher College",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Governors State University",
+   "page": 15,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Grace College",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Graceland University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Grand Canyon University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Grand Valley State University",
+   "page": 15,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Grand View University",
+   "page": 16,
+   "dates": {
+    "rd": "2027-07-17"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Greensboro College",
+   "page": 16,
+   "dates": {
+    "rd": "2027-07-23"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Greenville University",
+   "page": 16,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Grinnell College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Guilford College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-10",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Gustavus Adolphus College",
+   "page": 16,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Gwynedd Mercy University",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hamilton College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hamline University (MN)",
+   "page": 16,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hampden-Sydney College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-10-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-02",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hampton University",
+   "page": 16,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hanover College",
+   "page": 16,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Harcum College",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hardin-Simmons University",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Harrisburg University of Science and Technology",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hartwick College",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Harvard University",
+   "page": 16,
+   "dates": {
+    "rea": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Harvey Mudd College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hastings College",
+   "page": 16,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Haverford College",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hawaii Pacific University",
+   "page": 16,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Heartland Community College",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Heidelberg University",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hellenic College",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hendrix College",
+   "page": 17,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "High Point University",
+   "page": 17,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hilbert College",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hillsdale College",
+   "page": 17,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hiram College",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hobart and William Smith Colleges",
+   "page": 17,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hofstra University",
+   "page": 17,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Hollins University",
+   "page": 17,
+   "dates": {
+    "ed1": "2026-10-15",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Holy Cross College",
+   "page": 17,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hood College",
+   "page": 17,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hope College",
+   "page": 17,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Houghton University",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Houston Christian University",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Howard University",
+   "page": 17,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Hult International Business School – U.S, U.K, Dubai",
+   "page": 17,
+   "dates": {
+    "rd": "2026-11-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Huntington University",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Husson University",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "IE University - Madrid Campus and Segovia Campus",
+   "page": 17,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Illinois College",
+   "page": 18,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Illinois Eastern Community Colleges",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Illinois Institute of Technology",
+   "page": 18,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Illinois State University",
+   "page": 18,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Illinois Wesleyan University",
+   "page": 18,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Immaculata University",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana State University",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana Tech",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana University Bloomington - Flagship Campus",
+   "page": 18,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Indiana University Indianapolis",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana University Northwest",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana University South Bend",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana University Southeast",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Indiana Wesleyan University (Marion)",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Inter American University of Puerto Rico",
+   "page": 18,
+   "dates": {
+    "rd": "2027-05-31"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Iona University",
+   "page": 18,
+   "dates": {
+    "ed1": "2026-12-01",
+    "ea": "2026-12-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Iowa State University",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ithaca College",
+   "page": 18,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Jack Kent Cooke Foundation",
+   "page": 18,
+   "dates": {
+    "rd": "2026-11-11"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Jackson State University",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Jacksonville University",
+   "page": 18,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "James Madison University",
+   "page": 19,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Jarvis Christian University",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "John Cabot University in Rome",
+   "page": 19,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "John Carroll University",
+   "page": 19,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Johns Hopkins University",
+   "page": 19,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-02",
+    "rd": "2027-01-02"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Johnson & Wales University-Charlotte",
+   "page": 19,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-01-03",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Johnson & Wales University-Providence",
+   "page": 19,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-01-03",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Johnson C Smith University",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Juniata College",
+   "page": 19,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Kalamazoo College",
+   "page": 19,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Kankakee Community College",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kansas City Art Institute",
+   "page": 19,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Kansas State University",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kean University",
+   "page": 19,
+   "dates": {
+    "ea": "2027-01-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Keene State College",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Keiser University Flagship Campus - West Palm Beach Florida",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kennesaw State University",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kent State University",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kentucky College of Art + Design",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kentucky Wesleyan College",
+   "page": 19,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kenyon College",
+   "page": 19,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Kettering University",
+   "page": 20,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Keuka College",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Keystone College",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Kishwaukee College",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Knox College",
+   "page": 20,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Kutztown University of Pennsylvania",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "La Roche University",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "La Salle University",
+   "page": 20,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "La Sierra University",
+   "page": 20,
+   "dates": {
+    "ed1": "2027-01-01",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lafayette College",
+   "page": 20,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Laguna College of Art + Design",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lake Erie College",
+   "page": 20,
+   "dates": {
+    "ea": "2026-11-20"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lake Forest College",
+   "page": 20,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lake Land College",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lake Superior State University",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lamar University",
+   "page": 20,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lander University",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Landmark College",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lasell University",
+   "page": 20,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lawrence Technological University",
+   "page": 20,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lawrence University",
+   "page": 20,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Le Moyne College",
+   "page": 21,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lebanese American University - LAU",
+   "page": 21,
+   "dates": {
+    "rd": "2026-11-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lebanon Valley College",
+   "page": 21,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Leeds Beckett University",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lees-McRae College",
+   "page": 21,
+   "dates": {
+    "ea": "2026-12-15",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lehigh University",
+   "page": 21,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lenoir-Rhyne University",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lesley University",
+   "page": 21,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "LeTourneau University",
+   "page": 21,
+   "dates": {
+    "rd": "2027-07-27"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lewis & Clark College",
+   "page": 21,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lewis University",
+   "page": 21,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Liberty University",
+   "page": 21,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Life University",
+   "page": 21,
+   "dates": {
+    "rd": "2027-06-07"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lincoln Land Community College",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lincoln Memorial University",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lincoln University of Pennsylvania",
+   "page": 21,
+   "dates": {
+    "ea": "2027-02-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lindenwood University",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Linfield University",
+   "page": 21,
+   "dates": {
+    "ea": "2026-11-10",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lipscomb University",
+   "page": 21,
+   "dates": {
+    "ea": "2026-10-15",
+    "ea2": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "List College The Jewish Theological Seminary",
+   "page": 21,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-03",
+    "ea": "2027-01-03",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Livingstone College",
+   "page": 21,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "London Metropolitan University",
+   "page": 22,
+   "dates": {
+    "rd": "2027-01-13"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Long Island University",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Longwood University",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Loras College",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Louisiana State University A&M-Baton Rouge",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Loyola Marymount University",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-08",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Loyola University Chicago",
+   "page": 22,
+   "dates": {
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Loyola University Maryland",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Loyola University New Orleans",
+   "page": 22,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lubbock Christian University",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Luther College",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lycoming College",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Lynn University",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Lyon College",
+   "page": 22,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Macalester College",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Madonna University",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Maine College of Art & Design",
+   "page": 22,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Maine Maritime Academy",
+   "page": 22,
+   "dates": {
+    "ea": "2026-11-30",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Malone University",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Manchester University",
+   "page": 22,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Manhattan University",
+   "page": 22,
+   "dates": {
+    "ed1": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Manhattanville University",
+   "page": 23,
+   "dates": {
+    "ea": "2026-11-17"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Manor College",
+   "page": 23,
+   "dates": {
+    "rd": "2027-07-30"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Marian University - Indiana",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Marian University - Wisconsin",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Marietta College",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Marist University",
+   "page": 23,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Marquette University",
+   "page": 23,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Marshall University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mary Baldwin University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Maryland Institute College of Art",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Marymount University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Maryville University of St. Louis",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Marywood University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Massachusetts College of Art and Design",
+   "page": 23,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Massachusetts College of Liberal Arts",
+   "page": 23,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Massachusetts College of Pharmacy and Health Sciences",
+   "page": 23,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Massachusetts Maritime Academy",
+   "page": 23,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "McDaniel College",
+   "page": 23,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "McKendree University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "McMurry University",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "McPherson College",
+   "page": 23,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Menlo College",
+   "page": 24,
+   "dates": {
+    "ea": "2026-11-30",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Mercer University",
+   "page": 24,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Mercy University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mercyhurst University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Meredith College",
+   "page": 24,
+   "dates": {
+    "ea": "2026-10-30",
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Merrimack College",
+   "page": 24,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Messiah University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Methodist University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Metropolitan College of New York",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Metropolitan State University of Denver (MSU Denver)",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Miami University (Ohio)",
+   "page": 24,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Michigan State University",
+   "page": 24,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Michigan Technological University",
+   "page": 24,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-04-30"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Middlebury College",
+   "page": 24,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Midway University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Midwestern State University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Millersville University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Milligan University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Millikin University",
+   "page": 24,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Millsaps College",
+   "page": 24,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Milwaukee Institute of Art & Design",
+   "page": 24,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Milwaukee School of Engineering",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Minerva University",
+   "page": 25,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Minneapolis College of Art and Design",
+   "page": 25,
+   "dates": {
+    "ea": "2026-12-01",
+    "ea2": "2027-02-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Misericordia University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mississippi Christian University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mississippi State University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Missouri Southern State University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Missouri State University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Missouri University of Science and Technology",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Missouri Western State University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mitchell College",
+   "page": 25,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Molloy University",
+   "page": 25,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Monmouth College (IL)",
+   "page": 25,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Monmouth University",
+   "page": 25,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Montana State University",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Montana State University Billings",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Montclair State University",
+   "page": 25,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Montreat College",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Montserrat College of Art",
+   "page": 25,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Moore College of Art and Design",
+   "page": 25,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Moravian University",
+   "page": 25,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Morehead State University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Morehouse College",
+   "page": 26,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Morgan State University",
+   "page": 26,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Morningside University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Morris Brown College",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount Aloysius College",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount Holyoke College",
+   "page": 26,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Mount Marty University",
+   "page": 26,
+   "dates": {
+    "rd": "2027-07-29"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Mount Mary University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount Saint Mary College",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount Saint Mary's University Los Angeles",
+   "page": 26,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount St. Joseph University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount St. Mary's University",
+   "page": 26,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Mount Vernon Nazarene University",
+   "page": 26,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Muhlenberg College",
+   "page": 26,
+   "dates": {
+    "ed1": "2026-11-16",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Muskingum University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Naropa University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "National Louis University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Nazareth University",
+   "page": 26,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Nebraska Wesleyan University",
+   "page": 26,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Neumann University",
+   "page": 26,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New College of Florida",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "New England College",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New England Institute of Technology",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New Jersey Institute of Technology",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New Mexico Institute of Mining and Technology",
+   "page": 27,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "New Mexico State University",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New York Institute of Technology (NYIT)",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "New York School of Career and Applied Studies of Touro University",
+   "page": 27,
+   "dates": {
+    "rd": "2027-06-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "New York University",
+   "page": 27,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Newberry College",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Newman University",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "NewU University",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Niagara University",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Nichols College",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Norfolk State University",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "North Carolina A&T State University",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "North Carolina Central University",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "North Carolina State University",
+   "page": 27,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "North Carolina Wesleyan University",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "North Central College",
+   "page": 27,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "North Central University",
+   "page": 27,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "North Park University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northeastern Illinois University",
+   "page": 28,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northeastern State University",
+   "page": 28,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northeastern University",
+   "page": 28,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northern Arizona University",
+   "page": 28,
+   "dates": {
+    "rd": "2027-07-27"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northern Illinois University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northern Kentucky University",
+   "page": 28,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northern Michigan University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northwest Missouri State University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northwest Nazarene University",
+   "page": 28,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northwest University",
+   "page": 28,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Northwestern University",
+   "page": 28,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northwestern University in Qatar",
+   "page": 28,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Northwood University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Norwich University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Notre Dame of Maryland University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Nova Southeastern University",
+   "page": 28,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oakland University",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oakton College",
+   "page": 28,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oberlin College of Arts and Sciences",
+   "page": 28,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oberlin Conservatory of Music",
+   "page": 28,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Occidental College",
+   "page": 29,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-10",
+    "ea": "2026-11-01",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oglethorpe University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Ohio Dominican University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ohio Northern University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ohio University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ohio Wesleyan University",
+   "page": 29,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oklahoma Baptist University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oklahoma Christian University",
+   "page": 29,
+   "dates": {
+    "rd": "2027-04-03"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oklahoma City University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oklahoma State University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Old Dominion University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Ole Miss - The University of Mississippi",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oral Roberts University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Oregon State University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-02",
+    "ea2": "2027-02-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Oregon Tech",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Otis College of Art and Design",
+   "page": 29,
+   "dates": {
+    "ea": "2026-12-05"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Otterbein University",
+   "page": 29,
+   "dates": {
+    "ea": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ouachita Baptist University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pace University",
+   "page": 29,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Pacific Lutheran University",
+   "page": 29,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pacific Northwest College of Art",
+   "page": 29,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Pacific University Oregon",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-01-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Palm Beach Atlantic University",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Paul Smith's College",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-16",
+    "rd": "2027-03-11"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Penn State",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pennsylvania College of Art & Design",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pennsylvania College of Technology",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pennsylvania Western University",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pepperdine University",
+   "page": 30,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Pfeiffer University",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Piedmont University",
+   "page": 30,
+   "dates": {
+    "rd": "2027-07-17"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Pitzer College",
+   "page": 30,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-10",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Plymouth State University",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Point Loma Nazarene University",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Point Park University",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Pomona College",
+   "page": 30,
+   "dates": {
+    "ed1": "2026-11-08",
+    "ed2": "2027-01-08",
+    "rd": "2027-01-08"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Portland State University",
+   "page": 30,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Pratt Institute",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Presbyterian College",
+   "page": 30,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Prescott College",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Princeton University",
+   "page": 30,
+   "dates": {
+    "rea": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Principia College",
+   "page": 30,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Providence College",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Purdue University",
+   "page": 31,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Purdue University Fort Wayne",
+   "page": 31,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Purdue University Northwest",
+   "page": 31,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Queens University of Charlotte",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-14"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Quincy University",
+   "page": 31,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Quinnipiac University",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Radford University",
+   "page": 31,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Ramapo College of New Jersey",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Randolph College",
+   "page": 31,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Randolph-Macon College",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-10-18",
+    "ea2": "2026-12-10",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Reed College",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Regent University",
+   "page": 31,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Regis College",
+   "page": 31,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Regis University",
+   "page": 31,
+   "dates": {
+    "ea": "2026-10-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Reinhardt University",
+   "page": 31,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rend Lake College",
+   "page": 31,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rensselaer Polytechnic Institute",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-06",
+    "ea": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rhode Island College",
+   "page": 31,
+   "dates": {
+    "ea": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rhode Island School of Design",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-20"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rhodes College",
+   "page": 31,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rice University",
+   "page": 32,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Richard Bland College",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Richmond The American International University in London",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rider University",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ringling College of Art and Design",
+   "page": 32,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ripon College",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rivier University",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Roanoke College",
+   "page": 32,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Robert Morris University (PA)",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Roberts Wesleyan University",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rochester Christian University",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rochester Institute of Technology",
+   "page": 32,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rockford University",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rockhurst University",
+   "page": 32,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Roger Williams University",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rollins College",
+   "page": 32,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Roosevelt University",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rose-Hulman Institute of Technology",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Rowan University",
+   "page": 32,
+   "dates": {
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Russell Sage College",
+   "page": 32,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Rutgers University",
+   "page": 32,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Sacred Heart University",
+   "page": 33,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "ea2": "2027-02-01",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Anselm College",
+   "page": 33,
+   "dates": {
+    "ed1": "2026-12-01",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Elizabeth University",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Francis University",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint John's University (MN)",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Joseph's College of Maine",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Joseph's University",
+   "page": 33,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Leo University",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Louis University",
+   "page": 33,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Louis University- Madrid",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Martin's University",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Mary's College of California",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Mary's College, Notre Dame, Indiana",
+   "page": 33,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Saint Mary's University of Minnesota",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Mary-of-the- Woods College",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Michael's College",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Peter's University",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Vincent College",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Saint Xavier University",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-07-27"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Salem College",
+   "page": 33,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Salem State University",
+   "page": 33,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Salisbury University",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Salve Regina University",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "ea2": "2027-01-05",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Salzburg College",
+   "page": 34,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Sam Houston State University",
+   "page": 34,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Samford University",
+   "page": 34,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "San Francisco Bay University",
+   "page": 34,
+   "dates": {
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Santa Clara University",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-07",
+    "ea": "2026-11-01",
+    "rd": "2027-01-07"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Sarah Lawrence College",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Sattler College",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Sauk Valley Community College",
+   "page": 34,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Savannah College of Art and Design",
+   "page": 34,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Savannah State University",
+   "page": 34,
+   "dates": {
+    "rd": "2027-05-31"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "School of the Art Institute of Chicago",
+   "page": 34,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "School of Visual Arts",
+   "page": 34,
+   "dates": {
+    "rd": "2027-01-14"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Schreiner University",
+   "page": 34,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Scripps College",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-08",
+    "rd": "2027-01-08"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Seattle Pacific University",
+   "page": 34,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Seattle University",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Seton Hall University",
+   "page": 34,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Seton Hill University",
+   "page": 34,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Sewanee: The University of the South",
+   "page": 34,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Shanghai Jiao Tong University Global College",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Shaw University",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Shawnee State University",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Shenandoah University",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-04"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Shepherd University",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Shippensburg University of Pennsylvania",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Siena University",
+   "page": 35,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-10-15",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Siena University",
+   "page": 35,
+   "dates": {
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Siena University",
+   "page": 35,
+   "dates": {
+    "rd": "2026-11-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Simmons University",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Simon's Rock at Bard College",
+   "page": 35,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Simpson College",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Simpson University",
+   "page": 35,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SKEMA Business School - US Campus",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Skidmore College",
+   "page": 35,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-08",
+    "rd": "2027-01-08"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Smith College",
+   "page": 35,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Soka University of America",
+   "page": 35,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "South Carolina State University",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southeast Missouri State University",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southeastern University",
+   "page": 35,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern California Institute of Architecture",
+   "page": 35,
+   "dates": {
+    "ed1": "2027-01-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Connecticut State University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Illinois University Carbondale",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Illinois University Edwardsville",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Methodist University",
+   "page": 36,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Southern Nazarene University",
+   "page": 36,
+   "dates": {
+    "rd": "2027-06-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Southern New Hampshire University",
+   "page": 36,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Oregon University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern University and A&M College",
+   "page": 36,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Southern University at New Orleans (SUNO)",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southern Utah University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southwest Baptist University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Southwestern University",
+   "page": 36,
+   "dates": {
+    "ed1": "2026-11-03",
+    "ea": "2026-12-01",
+    "rd": "2027-02-02"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Spalding University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Spartanburg Methodist College",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Spelman College",
+   "page": 36,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Spring Arbor University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Spring Hill College",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Springfield College",
+   "page": 36,
+   "dates": {
+    "ed1": "2026-12-01",
+    "ed2": "2027-01-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Ambrose University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Bonaventure University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Catherine University",
+   "page": 36,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Edward's University",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Francis College",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. John Fisher University",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. John's College (MD)",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. John's College (NM)",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. John's University (NY)",
+   "page": 37,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. Joseph's University, New York - Brooklyn Campus",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Joseph’s University, New York - Long Island Campus",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Lawrence University",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-02-01",
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. Mary's College of Maryland",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. Mary's University",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Norbert College",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Olaf College",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "St. Thomas Aquinas College",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Thomas University (FL)",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "St. Thomas University, Canada",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stanford University",
+   "page": 37,
+   "dates": {
+    "rea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Stephen F. Austin State University",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stephens College",
+   "page": 37,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stetson University",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stevens Institute of Technology",
+   "page": 37,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "ea": "2026-12-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Stevenson University",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stockton University",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Stonehill College",
+   "page": 38,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-01",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Suffolk University",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY Alfred State College of Technology",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Binghamton University",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY Buffalo State",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Cobleskill",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY College at Brockport",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY College at Geneseo",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY College at Old Westbury",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY College of Environmental Science & Forestry",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY College of Technology at Canton",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Cortland",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Delhi",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Farmingdale State College",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Fredonia",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Maritime College",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY Morrisville State College",
+   "page": 38,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY New Paltz",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Oneonta",
+   "page": 38,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY Oswego",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Plattsburgh",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Polytechnic Institute",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Potsdam",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Purchase",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "SUNY Stony Brook University",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY University at Buffalo",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "SUNY, University at Albany",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Swarthmore College",
+   "page": 39,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Sweet Briar College",
+   "page": 39,
+   "dates": {
+    "ed1": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Syracuse University",
+   "page": 39,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Tarleton State University",
+   "page": 39,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Taylor University",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Temple University",
+   "page": 39,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Temple University, Japan Campus",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Tennessee State University",
+   "page": 39,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Texas A&M University",
+   "page": 39,
+   "dates": {
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas A&M University at Galveston",
+   "page": 39,
+   "dates": {
+    "rd": "2027-05-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas A&M University- Corpus Christi",
+   "page": 39,
+   "dates": {
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas Christian University",
+   "page": 39,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas College",
+   "page": 39,
+   "dates": {
+    "rd": "2027-07-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas Lutheran University",
+   "page": 40,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-07-27"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Texas State University",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Texas Tech University",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Texas Wesleyan University",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Texas Woman's University",
+   "page": 40,
+   "dates": {
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The American College of Greece",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The American University in Cairo",
+   "page": 40,
+   "dates": {
+    "ea": "2027-02-01",
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The American University of Florence",
+   "page": 40,
+   "dates": {
+    "rd": "2027-06-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The American University of Paris",
+   "page": 40,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-02-01",
+    "rd": "2027-03-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The American University of Rome",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The Catholic University of America",
+   "page": 40,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The Citadel, The Military College of South Carolina",
+   "page": 40,
+   "dates": {
+    "rd": "2027-07-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The College of Idaho",
+   "page": 40,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The College of New Jersey",
+   "page": 40,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The College of St. Scholastica",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The Culinary Institute of America",
+   "page": 40,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-31",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The Evergreen State College",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The George Washington University",
+   "page": 40,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The Master's University",
+   "page": 40,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The New School",
+   "page": 40,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The Ohio State University",
+   "page": 40,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Alabama",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Alabama in Huntsville",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Arizona",
+   "page": 41,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-04-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Findlay",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Hong Kong",
+   "page": 41,
+   "dates": {
+    "rd": "2026-11-25"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Memphis",
+   "page": 41,
+   "dates": {
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Oklahoma",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Olivet",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Scranton",
+   "page": 41,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-11-15",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of South Alabama",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Tennessee Knoxville",
+   "page": 41,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Tennessee- Chattanooga",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Tennessee-Martin",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Tennessee-Southern",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Texas at Arlington",
+   "page": 41,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Texas at Austin",
+   "page": 41,
+   "dates": {
+    "ea": "2026-10-15",
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "The University of Texas at Dallas",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Texas at El Paso",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Texas at San Antonio",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Tulsa",
+   "page": 41,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Utah",
+   "page": 41,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of Virginia's College at Wise",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "The University of West Florida",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Thiel College",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Thomas College",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Thomas Jefferson University",
+   "page": 42,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Thomas More University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Tiffin University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Towson University",
+   "page": 42,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Transylvania University",
+   "page": 42,
+   "dates": {
+    "ed1": "2026-10-31",
+    "ea": "2026-10-31",
+    "ea2": "2026-12-01",
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Trevecca Nazarene University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Trine University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Trinity College",
+   "page": 42,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Trinity College of Jacksonville",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Trinity University",
+   "page": 42,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Trinity Washington University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Triton College",
+   "page": 42,
+   "dates": {
+    "rd": "2027-07-24"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Truman State University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Tufts University",
+   "page": 42,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-04",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Tulane University",
+   "page": 42,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-10",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Tusculum University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Tuskegee University",
+   "page": 42,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "UMBC: University of Maryland, Baltimore County",
+   "page": 43,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Union College",
+   "page": 43,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Universidad del Sagrado Corazon",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University College Dublin",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Aberdeen",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Akron",
+   "page": 43,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Alabama at Birmingham (UAB)",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Alaska Fairbanks",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Arkansas",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Bridgeport",
+   "page": 43,
+   "dates": {
+    "ea": "2026-12-01",
+    "ea2": "2027-02-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Central Arkansas",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Central Florida",
+   "page": 43,
+   "dates": {
+    "ea": "2026-10-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Central Missouri",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Charleston",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Chicago",
+   "page": 43,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-04",
+    "ea": "2026-11-02",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Cincinnati",
+   "page": 43,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Colorado Boulder",
+   "page": 43,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Colorado Colorado Springs",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Colorado Denver",
+   "page": 43,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Connecticut",
+   "page": 43,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Dallas",
+   "page": 43,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Dayton",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Delaware",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Denver",
+   "page": 44,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Detroit Mercy",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Dubuque",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Dundee",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of East London",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Evansville",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Florida",
+   "page": 44,
+   "dates": {
+    "ed1": "2026-10-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Georgia",
+   "page": 44,
+   "dates": {
+    "ea": "2026-10-15",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Guelph",
+   "page": 44,
+   "dates": {
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Hartford",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Holy Cross",
+   "page": 44,
+   "dates": {
+    "rd": "2027-07-24"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Houston",
+   "page": 44,
+   "dates": {
+    "rd": "2027-05-31"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Idaho",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Illinois Chicago",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-02",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Illinois Springfield",
+   "page": 44,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Illinois Urbana-Champaign",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Indianapolis",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Iowa",
+   "page": 44,
+   "dates": {
+    "ea": "2026-11-03",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Kansas",
+   "page": 44,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Kentucky",
+   "page": 45,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of La Verne",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Limerick",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Louisville",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Lynchburg",
+   "page": 45,
+   "dates": {
+    "ed1": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Maine",
+   "page": 45,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Maine at Augusta",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Maine at Farmington",
+   "page": 45,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Maine at Fort Kent",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Maine at Presque Isle",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Mary Hardin-Baylor",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Mary Washington",
+   "page": 45,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Maryland",
+   "page": 45,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-20"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Maryland Eastern Shore",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Massachusetts Amherst",
+   "page": 45,
+   "dates": {
+    "ea": "2026-11-05",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Massachusetts Boston",
+   "page": 45,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-01-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Massachusetts Dartmouth",
+   "page": 45,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Massachusetts Lowell",
+   "page": 45,
+   "dates": {
+    "ea": "2026-11-05",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Miami",
+   "page": 45,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Michigan",
+   "page": 45,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Michigan- Dearborn",
+   "page": 45,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Michigan- Flint",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Minnesota Crookston",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Minnesota Duluth",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Minnesota Morris",
+   "page": 46,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Minnesota Rochester",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Minnesota Twin Cities",
+   "page": 46,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Missouri",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Missouri- Kansas City",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Missouri-St Louis",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Montana",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Mount Saint Vincent",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Mount Union",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Nebraska- Lincoln",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Nevada, Las Vegas (UNLV)",
+   "page": 46,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Nevada- Reno",
+   "page": 46,
+   "dates": {
+    "rd": "2027-04-07"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of New England",
+   "page": 46,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of New Hampshire",
+   "page": 46,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of New Haven",
+   "page": 46,
+   "dates": {
+    "ed1": "2026-12-01",
+    "ea": "2026-12-15",
+    "ea2": "2027-02-15",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of New Mexico",
+   "page": 46,
+   "dates": {
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina Asheville",
+   "page": 46,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina at Chapel Hill",
+   "page": 46,
+   "dates": {
+    "ea": "2026-10-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina at Charlotte",
+   "page": 47,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina at Pembroke",
+   "page": 47,
+   "dates": {
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina Greensboro",
+   "page": 47,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Carolina Wilmington",
+   "page": 47,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Dakota",
+   "page": 47,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of North Florida",
+   "page": 47,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of North Georgia",
+   "page": 47,
+   "dates": {
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of North Texas",
+   "page": 47,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Northern Colorado",
+   "page": 47,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Northern Iowa",
+   "page": 47,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Northwestern-St. Paul",
+   "page": 47,
+   "dates": {
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Notre Dame",
+   "page": 47,
+   "dates": {
+    "rea": "2026-11-01",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Oregon",
+   "page": 47,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Pennsylvania",
+   "page": 47,
+   "dates": {
+    "ed1": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Pittsburgh",
+   "page": 47,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Portland",
+   "page": 47,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Puget Sound",
+   "page": 47,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Redlands",
+   "page": 47,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Rhode Island",
+   "page": 47,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Richmond",
+   "page": 47,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Rochester",
+   "page": 47,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Roehampton, London",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Saint Francis-Fort Wayne Indiana",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Saint Joseph",
+   "page": 48,
+   "dates": {
+    "ed1": "2026-10-15",
+    "ea": "2026-12-15",
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of San Diego",
+   "page": 48,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of San Francisco",
+   "page": 48,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Science and Arts of Oklahoma",
+   "page": 48,
+   "dates": {
+    "rd": "2027-07-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Sioux Falls",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of South Carolina Aiken",
+   "page": 48,
+   "dates": {
+    "rd": "2027-07-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of South Carolina Columbia",
+   "page": 48,
+   "dates": {
+    "ea": "2026-10-15",
+    "rd": "2026-12-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of South Carolina Upstate",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of South Dakota",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of South Florida",
+   "page": 48,
+   "dates": {
+    "ea": "2026-11-02",
+    "rd": "2026-12-16"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Southern California",
+   "page": 48,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-10"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Southern Indiana",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Southern Maine",
+   "page": 48,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Southern Mississippi",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of St Andrews",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of St. Francis (IL)",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of St. Thomas (MN)",
+   "page": 48,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of St. Thomas - Houston",
+   "page": 48,
+   "dates": {
+    "rd": "2027-06-29"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Stirling",
+   "page": 48,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Strathclyde",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Tampa",
+   "page": 49,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Texas Permian Basin",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of the District of Columbia",
+   "page": 49,
+   "dates": {
+    "rd": "2027-07-26"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of the Highlands and Islands",
+   "page": 49,
+   "dates": {
+    "rd": "2027-06-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of the Incarnate Word",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of the Pacific",
+   "page": 49,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of the West of England (UWE), Bristol",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Vermont",
+   "page": 49,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Virginia",
+   "page": 49,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Washington",
+   "page": 49,
+   "dates": {
+    "rd": "2026-11-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Washington Bothell",
+   "page": 49,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Washington Tacoma",
+   "page": 49,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-05-31"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of West Georgia",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin - Parkside",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin - River Falls",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Eau Claire",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Madison",
+   "page": 49,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Milwaukee",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Stevens Point",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Stout Polytechnic",
+   "page": 49,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wisconsin- Whitewater",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Worcester (UK)",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "University of Wyoming",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Upper Iowa University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Ursinus College",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-12-01",
+    "ed2": "2027-02-01",
+    "ea": "2026-11-10",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Ursuline College",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Utah State University",
+   "page": 50,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-07-29"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Utah Tech University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Utica University",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Valdosta State University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Valparaiso University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Vanderbilt University",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Vanguard University of Southern California",
+   "page": 50,
+   "dates": {
+    "ea": "2026-12-01",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-02"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Vassar College",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Vaughn College of Aeronautics and Technology",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Vermont State University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Villa Maria College",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Villanova University",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Vincennes University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Virginia Commonwealth University",
+   "page": 50,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Virginia Military Institute",
+   "page": 50,
+   "dates": {
+    "ed1": "2026-11-15",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Virginia State University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Virginia Tech",
+   "page": 51,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Viterbo University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wabash College",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wagner College",
+   "page": 51,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wake Forest University",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-01",
+    "ea": "2026-11-15",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wake Technical Community College",
+   "page": 51,
+   "dates": {
+    "rd": "2027-03-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Walsh University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Warner Pacific University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Warren Wilson College",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wartburg College",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Washington & Jefferson College",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-12-15",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Washington Adventist University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Washington and Lee University",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Washington College",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ea": "2026-12-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Washington State University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Washington University in St. Louis",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-11-02",
+    "ed2": "2027-01-04",
+    "ea": "2026-11-02",
+    "rd": "2027-01-04"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wayne State University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Waynesburg University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Webb Institute",
+   "page": 51,
+   "dates": {
+    "ed1": "2026-10-16",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Webber International University",
+   "page": 51,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Webster University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wellesley College",
+   "page": 52,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-08"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wentworth Institute of Technology",
+   "page": 52,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-15",
+    "ea2": "2027-01-01",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wesleyan College",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wesleyan University",
+   "page": 52,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-01",
+    "rd": "2027-01-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "West Chester University of Pennsylvania",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "West Texas A&M University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "West Virginia University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "West Virginia Wesleyan College",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Carolina University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Western Colorado University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Connecticut State University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Illinois University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Kentucky University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Michigan University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western New England University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-02-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Oregon University",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Western Washington University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-01-31"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Westfield State University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Westlake University",
+   "page": 52,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2027-01-01",
+    "rd": "2027-04-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Westminster College (Missouri)",
+   "page": 52,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Westminster College (Pennsylvania)",
+   "page": 53,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Westminster University (Utah)",
+   "page": 53,
+   "dates": {
+    "ea": "2026-12-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Westmont College",
+   "page": 53,
+   "dates": {
+    "ea": "2026-10-15",
+    "ea2": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wheaton College (IL)",
+   "page": 53,
+   "dates": {
+    "ea": "2026-10-15",
+    "ea2": "2026-11-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wheaton College, Massachusetts",
+   "page": 53,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-02-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wheeling University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Whitman College",
+   "page": 53,
+   "dates": {
+    "ed1": "2026-11-15",
+    "ed2": "2027-01-05",
+    "ea": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Whittier College",
+   "page": 53,
+   "dates": {
+    "ea": "2026-11-15"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Whitworth University",
+   "page": 53,
+   "dates": {
+    "ea": "2026-11-15",
+    "ea2": "2027-01-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wichita State University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Widener University",
+   "page": 53,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-07-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wilberforce University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wiley University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wilkes University",
+   "page": 53,
+   "dates": {
+    "ea": "2026-11-29"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Willamette University",
+   "page": 53,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-11-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "William & Mary",
+   "page": 53,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "William Jewell College",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "William Paterson University of NJ",
+   "page": 53,
+   "dates": {
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "William Peace University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "William Rainey Harper College",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "William Woods University",
+   "page": 53,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Williams College",
+   "page": 54,
+   "dates": {
+    "ed1": "2026-11-15",
+    "rd": "2027-01-05"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wilmington College",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wilson College",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wingate University",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Winston-Salem State University",
+   "page": 54,
+   "dates": {
+    "rd": "2027-06-28"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Winthrop University",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wisconsin Lutheran College",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wittenberg University",
+   "page": 54,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ea": "2026-12-01"
+   },
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Wofford College",
+   "page": 54,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-15",
+    "ea": "2026-11-15",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Woodbury University – now University of Redlands, Los Angeles",
+   "page": 54,
+   "dates": {
+    "ea": "2026-11-01",
+    "ea2": "2026-12-01",
+    "rd": "2027-01-15"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Worcester Polytechnic Institute",
+   "page": 54,
+   "dates": {
+    "ed1": "2026-11-01",
+    "ed2": "2027-01-05",
+    "ea": "2026-11-01",
+    "ea2": "2027-01-05",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Worcester State University",
+   "page": 54,
+   "dates": {
+    "ea": "2026-11-15",
+    "rd": "2027-03-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Wright State University",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  },
+  {
+   "name": "Xavier University",
+   "page": 54,
+   "dates": {
+    "ea": "2026-11-01",
+    "rd": "2027-02-01"
+   },
+   "rolling": false,
+   "other": []
+  },
+  {
+   "name": "Xavier University of Louisiana",
+   "page": 54,
+   "dates": {},
+   "rolling": true,
+   "other": []
+  }
+ ]
+}

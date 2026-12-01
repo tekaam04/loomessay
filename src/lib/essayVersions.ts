@@ -213,7 +213,10 @@ export function essayRows(input: EssayInput, group: Pick<EssayGroup, 'id'>): Ess
 }
 
 /** "5 prompts covering 5 schools, 3 due Nov 15". */
-export function essaySummary(essays: GroupEssay[], formatDate: (iso: string) => string): string {
+export function essaySummary(
+  essays: GroupEssay[],
+  formatDate: (iso: string | null) => string,
+): string {
   const schools = uniq(essays.map((e) => e.school.id)).length;
   const head = `${essays.length} ${essays.length === 1 ? 'prompt' : 'prompts'} covering ${schools} ${
     schools === 1 ? 'school' : 'schools'

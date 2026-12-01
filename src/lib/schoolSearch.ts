@@ -8,9 +8,10 @@ import { fold } from './cities';
 
 export type SearchableSchool = Pick<School, 'id' | 'name' | 'shortName' | 'aliases' | 'deadlineAt'>;
 
-/** Soonest deadline first; ties by name. */
+/** Soonest deadline first, schools with no date last; ties by name. */
 export const byDeadline = <T extends Pick<School, 'deadlineAt' | 'name'>>(a: T, b: T) =>
-  a.deadlineAt.localeCompare(b.deadlineAt) || a.name.localeCompare(b.name);
+  (a.deadlineAt ?? '\uffff').localeCompare(b.deadlineAt ?? '\uffff') ||
+  a.name.localeCompare(b.name);
 
 export const sortByDeadline = <T extends Pick<School, 'deadlineAt' | 'name'>>(list: T[]) =>
   [...list].sort(byDeadline);
@@ -21,19 +22,36 @@ const words = (s: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
+/** A school's folded names, computed once per school object (search runs on every keystroke). */
+interface SearchKeys {
+  name: string;
+  shorts: string[];
+  words: string[];
+}
+const keyCache = new WeakMap<SearchableSchool, SearchKeys>();
+function keysOf(s: SearchableSchool): SearchKeys {
+  let k = keyCache.get(s);
+  if (!k) {
+    k = {
+      name: fold(s.name),
+      shorts: [s.shortName, ...s.aliases].map(fold),
+      words: [s.name, s.shortName, ...s.aliases].flatMap(words),
+    };
+    keyCache.set(s, k);
+  }
+  return k;
+}
+
 /**
  * How well a school matches a folded query (lower is better), or null:
  * 0 exact short name / alias / name, 1 short name or alias starts with it,
  * 2 full name starts with it, 3 a word starts with it, 4 it appears anywhere.
  */
-function score(s: SearchableSchool, q: string): number | null {
-  const shorts = [s.shortName, ...s.aliases].map(fold);
-  const name = fold(s.name);
-  if (shorts.includes(q) || name === q) return 0;
+function score(s: SearchableSchool, q: string, qWords: string[]): number | null {
+  const { name, shorts, words: all } = keysOf(s);
+  if (name === q || shorts.includes(q)) return 0;
   if (shorts.some((x) => x.startsWith(q))) return 1;
   if (name.startsWith(q)) return 2;
-  const qWords = words(q);
-  const all = [s.name, s.shortName, ...s.aliases].flatMap(words);
   if (qWords.length && qWords.every((w) => all.some((x) => x.startsWith(w)))) return 3;
   if (name.includes(q) || shorts.some((x) => x.includes(q))) return 4;
   return null;
@@ -47,8 +65,9 @@ export function searchSchools<T extends SearchableSchool>(
 ): T[] {
   const q = fold(query).replace(/\s+/g, ' ');
   if (!q) return [];
+  const qWords = words(q);
   return schools
-    .map((s) => ({ s, n: score(s, q) }))
+    .map((s) => ({ s, n: score(s, q, qWords) }))
     .filter((x): x is { s: T; n: number } => x.n !== null)
     .sort((a, b) => a.n - b.n || byDeadline(a.s, b.s))
     .slice(0, limit)
@@ -73,8 +92,9 @@ export function matchSchoolLine<T extends SearchableSchool>(
 ): T | undefined {
   const q = fold(cleanListLine(line)).replace(/^the\s+/, '');
   if (!q) return undefined;
+  const qWords = words(q);
   const scored = schools
-    .map((s) => ({ s, n: score(s, q) }))
+    .map((s) => ({ s, n: score(s, q, qWords) }))
     .filter((x): x is { s: T; n: number } => x.n !== null && x.n <= 2);
   const exact = scored.filter((x) => x.n === 0);
   const pool = exact.length ? exact : scored;

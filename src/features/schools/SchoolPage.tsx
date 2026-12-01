@@ -4,7 +4,7 @@
 // prompts with its group, limit, words written, status and story. Each prompt
 // opens the version of the essay that school reads.
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useStudentData } from '@/app/studentStore';
+import { useStudentData, useStudentStore } from '@/app/studentStore';
 import { BottomBar, Button, EssayStatusChip, Page, StoryPicture, TextLink } from '@/components';
 import { commonAppPrompt } from '@/lib/commonApp';
 import { essayPath, groupEssays, shortAnswerKey, tabBody, versionTabs } from '@/lib/essayVersions';
@@ -15,6 +15,7 @@ import { wordCount } from '@/lib/wordCount';
 import { SchoolViewCard } from '@/features/grid/SchoolViewCard';
 import { useGrid } from '@/features/grid/useGrid';
 import { useEssays } from '@/features/essays/useEssays';
+import { RoundPicker } from './RoundPicker';
 
 function StoryPill({ story }: { story: Story | undefined }) {
   if (!story) return <span className="text-13 text-muted">No story yet</span>;
@@ -37,6 +38,7 @@ export default function SchoolPage() {
   const { ready } = useStudentData();
   const essays = useEssays();
   const { grid, stories } = useGrid();
+  const row = useStudentStore((s) => s.list.find((x) => x.schoolId === schoolId));
 
   if (!ready) {
     return (
@@ -66,7 +68,11 @@ export default function SchoolPage() {
     <Page
       title={school.shortName}
       heading={`What ${school.shortName} sees`}
-      subtitle={`${school.shortName} reads ${n} of your ${n === 1 ? 'essay' : 'essays'}. Closes ${formatDeadlineFull(school.deadlineAt, essays.timeZone, essays.city)}.`}
+      subtitle={`${school.shortName} reads ${n} of your ${n === 1 ? 'essay' : 'essays'}. ${
+        school.deadlineAt
+          ? `Closes ${formatDeadlineFull(school.deadlineAt, essays.timeZone, essays.city)}.`
+          : 'No date yet for your round.'
+      }`}
       back={
         <nav
           aria-label="Breadcrumb"
@@ -79,9 +85,12 @@ export default function SchoolPage() {
         </nav>
       }
       actions={
-        <TextLink to={`/stories-by-school?view=${school.id}`} className="text-14">
-          View as {school.shortName} in Stories by school
-        </TextLink>
+        <div className="flex flex-col items-end gap-2">
+          <RoundPicker school={school} row={row} timeZone={essays.timeZone} />
+          <TextLink to={`/stories-by-school?view=${school.id}`} className="text-14">
+            View as {school.shortName} in Stories by school
+          </TextLink>
+        </div>
       }
       bottomBar={
         <BottomBar>

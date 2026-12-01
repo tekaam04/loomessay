@@ -23,7 +23,7 @@ import {
   type PlanData,
   type PlanSchool,
 } from './reminderPlan.js';
-import { admin, env } from './server.js';
+import { admin, env, listedDeadline, STUDENT_SCHOOL_SELECT } from './server.js';
 
 export interface ReminderResult {
   userId: string;
@@ -79,25 +79,29 @@ export async function runReminders({
     try {
       const [list, log] = await Promise.all([
         must(
-          supa
-            .from('student_schools')
-            .select('in_main_essay, schools(id, name, application, deadline_at)')
-            .eq('user_id', id),
+          supa.from('student_schools').select(STUDENT_SCHOOL_SELECT).eq('user_id', id),
         ) as Promise<Row[]>,
         must(supa.from('reminders_sent').select('school_id, sent_on').eq('user_id', id)) as Promise<
           Row[]
         >,
       ]);
+      // Each school's deadline is the one for the student's round; a school
+      // with no date yet (they haven't typed one) gets no reminder.
       const schools: PlanSchool[] = list
-        .map((r) => ({ r, s: r.schools as Row | null }))
-        .filter((x): x is { r: Row; s: Row } => !!x.s)
-        .map(({ r, s }) => ({
-          id: s.id as string,
-          name: s.name as string,
-          application: s.application as PlanSchool['application'],
-          inMainEssay: (r.in_main_essay as boolean) ?? true,
-          deadlineAt: new Date(s.deadline_at as string).toISOString(),
-        }))
+        .flatMap((r) => {
+          const s = r.schools as Row | null;
+          const deadlineAt = listedDeadline(r);
+          if (!s || !deadlineAt) return [];
+          return [
+            {
+              id: s.id as string,
+              name: s.name as string,
+              application: s.application as PlanSchool['application'],
+              inMainEssay: (r.in_main_essay as boolean) ?? true,
+              deadlineAt,
+            },
+          ];
+        })
         .sort((a, b) => a.deadlineAt.localeCompare(b.deadlineAt));
       const due = dueSchools(schools, {
         timeZone,

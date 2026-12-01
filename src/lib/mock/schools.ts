@@ -202,7 +202,7 @@ export const schools: School[] = [
 ];
 
 /** The official page each school's prompts were checked against. */
-const sourceUrls: Record<string, string> = {
+export const sourceUrls: Record<string, string> = {
   penn: 'https://admissions.upenn.edu/how-to-apply/preparing-your-application/writing',
   duke: 'https://admissions.duke.edu/apply/',
   brown: 'https://admission.brown.edu/apply/how-apply',

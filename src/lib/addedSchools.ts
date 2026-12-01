@@ -186,7 +186,9 @@ export const draftFromSchool = (
   prompts: SavedPrompt[],
   noSupplement: boolean,
 ): AddedSchoolDraft => {
-  const { date, time } = utcToEastern(school.deadlineAt);
+  const { date, time } = school.deadlineAt
+    ? utcToEastern(school.deadlineAt)
+    : { date: '', time: '23:59' };
   return {
     name: school.name,
     date,
