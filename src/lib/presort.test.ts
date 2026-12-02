@@ -1,6 +1,7 @@
 // Written with Claude Code
 import { describe, expect, it } from 'vitest';
 import { schoolPrompts, schools } from './mock/schools';
+import answers from './presort.answers.json';
 import { presortPrompt, scorePrompt, type PresortInput } from './presort';
 
 const penn = ['University of Pennsylvania', 'Penn', 'UPenn'];
@@ -35,11 +36,25 @@ describe('presortPrompt', () => {
     expect(scorePrompt(input('Describe your ideal weekend.')).intellectual).toBe(0);
   });
 
-  it('sets both groups on a tie between two', () => {
-    expect(presortPrompt(input('How will you explore community at Penn?'))).toEqual([
-      'why',
+  it('sets both groups only when the top two are within a point and both have a strong keyword', () => {
+    expect(presortPrompt(input('Describe a setback you faced in a leadership role.'))).toEqual([
       'community',
+      'challenge',
     ]);
+    // An exact tie on weak keywords alone stays Not grouped.
+    expect(presortPrompt(input('What excites you about service?'))).toEqual([]);
+  });
+
+  it('puts a Why us? question in Why us? unless another group scores twice as much', () => {
+    expect(presortPrompt(input('How will you explore community at Penn?'))).toEqual(['why']);
+  });
+
+  it('counts the question double and ignores instruction text', () => {
+    // The intro is about community; the question asks about a challenge.
+    expect(
+      presortPrompt(input('Our community is close-knit. Describe a setback and what you learned.')),
+    ).toEqual(['challenge']);
+    expect(scorePrompt(input('(Optional, 250 words) Please share a challenge.')).challenge).toBe(6);
   });
 
   it('leaves a prompt with no keyword in Not grouped', () => {
@@ -48,7 +63,7 @@ describe('presortPrompt', () => {
 
   it('only counts the school name for Why us? when it is this school', () => {
     const rice = ['Rice University', 'Rice'];
-    expect(scorePrompt(input('Why are you applying to Rice?', 150, rice)).why).toBe(1);
+    expect(scorePrompt(input('Why are you applying to Rice?', 150, rice)).why).toBeGreaterThan(0);
     expect(scorePrompt(input('Why are you applying to Rice?', 150, penn)).why).toBe(0);
   });
 });
@@ -86,5 +101,36 @@ describe('presort on the hand-labeled seed prompts', () => {
 
   it('never picks more than two groups', () => {
     for (const r of results) expect(r.picked.length).toBeLessThanOrEqual(2);
+  });
+});
+
+describe('presort on the answer key (presort.answers.json)', () => {
+  // Every seeded prompt over 50 words, labeled by hand with the group(s) a
+  // student would expect ([] = fits none). Right = every group picked is in the
+  // key; Not grouped is right only for a prompt labeled none.
+  // Raise ACCURACY_FLOOR when the rule improves (92/100 → 90%).
+  const ACCURACY_FLOOR = 0.9;
+
+  it(`stays at or above ${ACCURACY_FLOOR * 100}%`, () => {
+    const wrong: string[] = [];
+    for (const a of answers as { id: string; expected: string[] }[]) {
+      const p = schoolPrompts.find((x) => x.id === a.id)!;
+      const s = schools.find((x) => x.id === p.schoolId)!;
+      const picked = presortPrompt({
+        text: p.text,
+        wordLimit: p.wordLimit,
+        schoolNames: [s.name, s.shortName, ...s.aliases],
+      });
+      const right =
+        a.expected.length === 0
+          ? picked.length === 0
+          : picked.length > 0 && picked.every((g) => a.expected.includes(g));
+      if (!right)
+        wrong.push(
+          `${a.id}: expected ${a.expected.join('+') || 'none'}, got ${picked.join('+') || 'none'}`,
+        );
+    }
+    const accuracy = 1 - wrong.length / answers.length;
+    expect(accuracy, wrong.join('\n')).toBeGreaterThanOrEqual(ACCURACY_FLOOR);
   });
 });
