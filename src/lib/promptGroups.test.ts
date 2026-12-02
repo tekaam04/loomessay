@@ -127,7 +127,11 @@ describe('presortChanges', () => {
   const info: Record<string, { text: string; wordLimit: number; schoolNames: string[] }> = {
     rice: { text: 'Why are you applying to Rice?', wordLimit: 150, schoolNames: ['Rice'] },
     short: { text: 'What inspires you?', wordLimit: 35, schoolNames: ['Yale'] },
-    tie: { text: 'How will you explore community at Penn?', wordLimit: 150, schoolNames: ['Penn'] },
+    tie: {
+      text: 'Describe a setback you faced in a leadership role.',
+      wordLimit: 150,
+      schoolNames: ['Penn'],
+    },
     none: { text: 'What would you fight for?', wordLimit: 100, schoolNames: ['Notre Dame'] },
   };
   it('fills ungrouped prompts, leaves grouped and unmatched ones', () => {
@@ -139,7 +143,7 @@ describe('presortChanges', () => {
       pl('kept', 'g3'),
     ];
     const out = presortChanges(placements, groups, (id) => info[id]);
-    expect(out).toEqual([pl('rice', 'g0'), pl('short', 'g5'), pl('tie', 'g0', 'g1')]);
+    expect(out).toEqual([pl('rice', 'g0'), pl('short', 'g5'), pl('tie', 'g1', 'g4')]);
   });
   it('uses the first group with the color, even if renamed', () => {
     const renamed = groups.map((g) => (g.colorKey === 'why' ? { ...g, name: 'Why them' } : g));
