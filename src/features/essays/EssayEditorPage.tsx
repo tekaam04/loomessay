@@ -43,6 +43,7 @@ import { DocLinkDialog } from './GoogleDocsDialogs';
 import { cleanPaste, PASTE_TOAST_MS, PASTE_TOAST_WORDS, placeCaret } from './paste';
 import { saveStateLabel, useAutosave } from './useAutosave';
 import { useEssays } from './useEssays';
+import { VersionTabLink } from './VersionTabLink';
 
 export default function EssayEditorPage() {
   const { groupId, versionKey: slug } = useParams();
@@ -515,30 +516,24 @@ function VersionTabs({
         const count = isActive ? liveCount : wordCount(tabBody(input, groupId, t).body);
         const status = tabStatus(input, groupId, t);
         return (
-          <Link
+          <VersionTabLink
             key={t.key}
             to={essayPath(groupId, t.key)}
-            replace
             ref={isActive ? activeRef : undefined}
-            aria-current={isActive ? 'page' : undefined}
-            className={cn(
-              'flex shrink-0 flex-col items-start gap-1.5 px-4 py-2.5 text-14 whitespace-nowrap',
-              isActive
-                ? 'border-b-2 border-teal font-semibold text-teal'
-                : 'border-b border-border text-muted-strong hover:bg-paper hover:text-ink',
-            )}
-          >
-            {t.label}
-            {count === 0 ? (
-              <StatusChip>{t.limit ? `${t.limit} max` : 'Empty'}</StatusChip>
-            ) : status ? (
-              <WordLimitChip status={status} />
-            ) : (
-              <StatusChip>
-                {count} {count === 1 ? 'word' : 'words'}
-              </StatusChip>
-            )}
-          </Link>
+            active={isActive}
+            label={t.label}
+            chip={
+              count === 0 ? (
+                <StatusChip>{t.limit ? `${t.limit} max` : 'Empty'}</StatusChip>
+              ) : status ? (
+                <WordLimitChip status={status} />
+              ) : (
+                <StatusChip>
+                  {count} {count === 1 ? 'word' : 'words'}
+                </StatusChip>
+              )
+            }
+          />
         );
       })}
     </nav>

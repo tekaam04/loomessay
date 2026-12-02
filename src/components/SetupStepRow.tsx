@@ -49,7 +49,7 @@ export function SetupStepRow({
     </>
   );
   const classes = cn(
-    'flex h-12 items-center gap-3 rounded-lg px-3 text-14',
+    'relative flex h-12 items-center gap-3 rounded-lg px-3 text-14',
     highlighted ? 'bg-teal-tint font-semibold text-teal' : 'text-muted-strong',
   );
 

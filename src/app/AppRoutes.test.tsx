@@ -319,3 +319,15 @@ describe('Hello world', () => {
     expect(within(row).getByText('University of Pennsylvania')).toBeInTheDocument();
   });
 });
+
+describe('scrolling', () => {
+  it('keeps the sidebar sr-only text inside <main> and its own row, so the window never scrolls', async () => {
+    renderAt('/setup/prompt-groups', { ...done, setupDone: false, setupStep: 3 });
+    // Absolutely positioned sr-only spans need a positioned ancestor inside the
+    // scrolling area, or they escape and make the window scroll past the page.
+    expect(await screen.findByRole('main')).toHaveClass('relative', 'overflow-y-auto');
+    for (const text of screen.getAllByText(/^, (done|current step|not started)$/)) {
+      expect(text.parentElement).toHaveClass('relative');
+    }
+  });
+});

@@ -82,6 +82,16 @@ export function TagToggle({
   );
 }
 
+/** A school that writes its own essay instead of the main one: shown, not clickable. */
+export function OwnApplicationChip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-dashed border-border bg-paper px-3 text-muted">
+      <span className="text-14">{children}</span>
+      <span className="text-12">own application</span>
+    </span>
+  );
+}
+
 const limitTone: Record<WordLimitStatus['kind'], { tone: ChipTone; icon: IconComponent }> = {
   fits: { tone: 'green', icon: IconCheckCircle },
   room: { tone: 'marigold', icon: IconClock },
