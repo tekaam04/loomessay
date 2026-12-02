@@ -11,7 +11,7 @@
 // - Find my prompts works with or without a story.
 import { useId, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { IconChevronDown, Page, TagToggle, toast } from '@/components';
+import { IconChevronDown, OwnApplicationChip, Page, TagToggle, toast } from '@/components';
 import { StepBar, type StepMode } from '@/app/StepBar';
 import { listSchools, useStudentData, useStudentStore } from '@/app/studentStore';
 import {
@@ -106,13 +106,7 @@ export default function MainEssayPage({ mode }: { mode: StepMode }) {
                   </TagToggle>
                 ))}
                 {ownApp.map((s) => (
-                  <span
-                    key={s.id}
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-dashed border-border bg-paper px-3 text-muted"
-                  >
-                    <span className="text-14">{s.shortName}</span>
-                    <span className="text-12">own application</span>
-                  </span>
+                  <OwnApplicationChip key={s.id}>{s.shortName}</OwnApplicationChip>
                 ))}
               </div>
             )}

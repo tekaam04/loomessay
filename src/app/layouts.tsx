@@ -16,7 +16,7 @@ export function AppLayout() {
         Skip to content
       </a>
       <Sidebar />
-      <main id="main" className="ml-sidebar h-full overflow-y-auto">
+      <main id="main" className="relative ml-sidebar h-full overflow-y-auto">
         <Outlet />
       </main>
     </div>

@@ -4,7 +4,6 @@ import { useState, type ReactNode } from 'react';
 import {
   Button,
   Card,
-  Dialog,
   ExternalLink,
   GroupDot,
   IconButton,
@@ -18,9 +17,12 @@ import {
   TextLink,
   WordLimitChip,
   linkClasses,
+  OwnApplicationChip,
   toast,
 } from '@/components';
 import { icons } from '@/components/icons';
+import { VersionTabLink } from '@/features/essays/VersionTabLink';
+import { FinishSetupDialog } from '@/features/grid/FinishSetupDialog';
 import { cn } from '@/lib/cn';
 import { contrastRatio } from '@/lib/contrast';
 import {
@@ -78,6 +80,7 @@ function Swatch({ hex, name, sub }: { hex: string; name: string; sub?: string })
 
 export default function StylesPage() {
   const [tags, setTags] = useState<Record<string, boolean>>({ Curiosity: true });
+  const [mainEssay, setMainEssay] = useState<Record<string, boolean>>({ Penn: true, Rice: false });
   const [view, setView] = useState<'essay' | 'school'>('essay');
   const [dialog, setDialog] = useState(false);
   const [panel, setPanel] = useState(false);
@@ -126,6 +129,27 @@ export default function StylesPage() {
                 <p className="text-muted">Tint {storyColors[k].tint}</p>
                 <p className="text-muted">Glyph {storyColors[k].glyph}</p>
               </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-6 mb-3 text-13 text-muted">
+          Once all five pictures are used, new stories reuse a picture in another picture's tint.
+        </p>
+        <div className="flex flex-col gap-3">
+          {pictureKeys.map((k) => (
+            <div key={k} className="flex items-center gap-3">
+              <span className="w-44 text-13 font-semibold">{pictureName(k)}</span>
+              {pictureKeys
+                .filter((t) => t !== k)
+                .map((t) => (
+                  <StoryPicture
+                    key={t}
+                    pictureKey={k}
+                    tint={t}
+                    size={48}
+                    label={`${pictureName(k)} in ${storyColors[t].name} tint`}
+                  />
+                ))}
             </div>
           ))}
         </div>
@@ -316,14 +340,53 @@ export default function StylesPage() {
               ]}
             />
           </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-32 text-13 text-muted">Main essay schools</span>
+            {Object.keys(mainEssay).map((name) => (
+              <TagToggle
+                key={name}
+                pressed={!!mainEssay[name]}
+                onToggle={(on) => setMainEssay({ ...mainEssay, [name]: on })}
+              >
+                {name}
+              </TagToggle>
+            ))}
+            <OwnApplicationChip>MIT</OwnApplicationChip>
+          </div>
+        </Card>
+      </Section>
+
+      <Section title="Version tabs">
+        <Card>
+          <nav aria-label="Versions (example)" className="flex gap-2">
+            <VersionTabLink
+              to="/styles"
+              active
+              label="Penn 150"
+              chip={<WordLimitChip count={142} limit={150} />}
+            />
+            <VersionTabLink
+              to="/styles"
+              active={false}
+              label="Rice 250"
+              chip={<WordLimitChip count={268} limit={250} />}
+            />
+            <VersionTabLink
+              to="/styles"
+              active={false}
+              label="Duke 200"
+              chip={<WordLimitChip count={150} limit={200} />}
+            />
+          </nav>
         </Card>
       </Section>
 
       <Section title="Setup steps">
         <Card className="w-64">
           <SetupStepRow number={1} label="Schools" state="done" to="/styles" />
-          <SetupStepRow number={2} label="Prompt groups" state="current" />
-          <SetupStepRow number={3} label="Stories by school" state="upcoming" />
+          <SetupStepRow number={2} label="Main essay" state="done" to="/styles" />
+          <SetupStepRow number={3} label="Prompt groups" state="current" />
+          <SetupStepRow number={4} label="Stories by school" state="upcoming" />
         </Card>
       </Section>
 
@@ -331,9 +394,7 @@ export default function StylesPage() {
         <div className="flex gap-3">
           <Button
             variant="secondary"
-            onClick={() =>
-              toast('Penn prompt moved to Community.', { onUndo: () => toast('Move undone.') })
-            }
+            onClick={() => toast('Sorted 34 prompts', { onUndo: () => toast('Sort undone.') })}
           >
             Show a toast
           </Button>
@@ -346,25 +407,12 @@ export default function StylesPage() {
         </div>
       </Section>
 
-      <Dialog
+      <FinishSetupDialog
         open={dialog}
+        lines={['6 essays still need a story.']}
+        onFinish={() => setDialog(false)}
         onClose={() => setDialog(false)}
-        title="Paste a list instead"
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setDialog(false)}>
-              Cancel
-            </Button>
-            <Button onClick={() => setDialog(false)}>Add 3 schools</Button>
-          </>
-        }
-      >
-        <textarea
-          aria-label="Schools, one per line"
-          className="h-32 w-full rounded-lg border border-border p-3"
-          defaultValue={'Penn\nRice\nDuke'}
-        />
-      </Dialog>
+      />
       <SidePanel
         open={panel}
         onClose={() => setPanel(false)}
