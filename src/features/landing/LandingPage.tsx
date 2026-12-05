@@ -263,7 +263,7 @@ export default function LandingPage() {
             </li>
           ))}
         </ul>
-        <p className="text-13 text-muted">From our survey of 15 Ethiopian applicants, fall 2026.</p>
+        <p className="text-13 text-muted">From our survey of 15 applicants, fall 2026.</p>
       </section>
 
       <section className={cn('flex flex-col gap-7 pt-18 pb-10', PAD)}>
