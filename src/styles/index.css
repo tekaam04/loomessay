@@ -46,17 +46,12 @@
   --color-group-short-fill: #f2ebe1;
   --color-group-short-stroke: #a39586;
 
-  /* Story pictures: tint / glyph */
+  /* Story pictures: tint (glyph colors are in the static block below) */
   --color-story-water-tint: #dce6f2;
-  --color-story-water-glyph: #3f6ea5;
   --color-story-shop-tint: #d5ece8;
-  --color-story-shop-glyph: #0f766e;
   --color-story-teach-tint: #f6e3c7;
-  --color-story-teach-glyph: #a8701a;
   --color-story-pagume-tint: #f0dde9;
-  --color-story-pagume-glyph: #9c5b85;
   --color-story-radio-tint: #fae0e0;
-  --color-story-radio-glyph: #b33845;
 
   /* Type */
   --font-*: initial;
@@ -104,6 +99,18 @@
       transform: translateY(0);
     }
   }
+}
+
+/*
+ * Story glyph colors are read with var() inside StoryPicture's SVG, not by a
+ * utility class, so Tailwind would drop them. `static` always emits them.
+ */
+@theme static {
+  --color-story-water-glyph: #3f6ea5;
+  --color-story-shop-glyph: #0f766e;
+  --color-story-teach-glyph: #a8701a;
+  --color-story-pagume-glyph: #9c5b85;
+  --color-story-radio-glyph: #b33845;
 }
 
 @layer base {

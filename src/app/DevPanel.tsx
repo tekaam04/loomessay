@@ -3,6 +3,7 @@
 // to Supabase so reloads keep it). Not rendered in production builds.
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toast } from '@/components';
 import { cn } from '@/lib/cn';
 import type { SetupStepNumber } from '@/lib/types';
 import { useUserStore, type GuardState } from './userStore';
@@ -33,7 +34,11 @@ export function DevPanel() {
   /** Signing in or out goes through Supabase; the other fields are saved rows. */
   const apply = (patch: Partial<GuardState>) => {
     const { signedIn, ...rest } = patch;
-    if (signedIn === false) return void user.signOut().then(() => navigate('/sign-in'));
+    if (signedIn === false)
+      return void user.signOut().then(() => {
+        navigate('/');
+        toast("You're signed out.");
+      });
     if (signedIn === true && !user.signedIn) return navigate('/sign-in');
     if (user.signedIn) user.set(rest);
   };

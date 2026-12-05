@@ -12,6 +12,7 @@ import StylesPage from './pages/StylesPage';
 import AboutStepPage from '@/features/onboarding/AboutStepPage';
 import SignInPage from '@/features/onboarding/SignInPage';
 import WelcomePage from '@/features/onboarding/WelcomePage';
+import LandingPage from '@/features/landing/LandingPage';
 import AddSchoolsPage from '@/features/schools/AddSchoolsPage';
 import MainEssayPage from '@/features/mainEssay/MainEssayPage';
 import FindingPromptsPage from '@/features/schools/FindingPromptsPage';
@@ -27,13 +28,15 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<RouteGuard />}>
+        <Route element={<BareLayout wide />}>
+          {/* Signed out only: the guard sends signed-in users to their start page. */}
+          <Route path="/" element={<LandingPage />} />
+        </Route>
         <Route element={<BareLayout />}>
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/welcome/about/:step" element={<AboutStepPage />} />
         </Route>
         <Route element={<AppLayout />}>
-          {/* "/" always redirects in the guard; this only renders if it can't. */}
-          <Route path="/" element={<NotFoundPage />} />
           <Route path="/welcome" element={<WelcomePage />} />
 
           <Route path="/setup/schools" element={<AddSchoolsPage mode="setup" />} />
