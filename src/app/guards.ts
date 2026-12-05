@@ -47,7 +47,8 @@ export function startPath(user: GuardState): string {
  */
 export function resolveRedirect(pathname: string, search: string, user: GuardState): string | null {
   if (isPublicPath(pathname)) return null;
-  if (pathname === '/' || pathname === '') return startPath(user);
+  // Signed out, "/" is the landing page; signed in, it sends you to your start page.
+  if (pathname === '/' || pathname === '') return user.signedIn ? startPath(user) : null;
 
   if (pathname.startsWith('/sign-in')) {
     return user.signedIn ? startPath(user) : null;

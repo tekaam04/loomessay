@@ -23,8 +23,17 @@ export function AppLayout() {
   );
 }
 
-/** Centered single-column layout for sign in and the pre-setup questions (Figma "Sign in"). */
-export function BareLayout() {
+/**
+ * No sidebar. Centered single column for sign in and the pre-setup questions
+ * (Figma "Sign in"); `wide` lets the page use the full width (the landing page).
+ */
+export function BareLayout({ wide = false }: { wide?: boolean }) {
+  if (wide)
+    return (
+      <main id="main" className="min-h-full">
+        <Outlet />
+      </main>
+    );
   return (
     <main id="main" className="flex min-h-full flex-col items-center justify-center px-6 py-16">
       <div className="w-full max-w-[440px]">

@@ -39,6 +39,14 @@ describe('resolveRedirect', () => {
     }
   });
 
+  it('shows the landing page at / when signed out, and the start page when signed in', () => {
+    expect(go('/', signedOut)).toBeNull();
+    expect(go('/', newUser)).toBe('/welcome/about/1');
+    expect(go('/', step(1))).toBe('/welcome');
+    expect(go('/', step(2))).toBe('/setup/main-essay');
+    expect(go('/', done)).toBe('/home');
+  });
+
   it('sends signed-out users to sign in, and signed-in users away from it', () => {
     expect(go('/home', signedOut)).toBe('/sign-in');
     expect(go('/profile', signedOut)).toBe('/sign-in');

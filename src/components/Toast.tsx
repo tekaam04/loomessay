@@ -49,14 +49,17 @@ function Toast({ item }: { item: ToastItem }) {
   );
 }
 
-/** Renders the current toast above the bottom action bar. Mount once in the app. */
+/**
+ * Renders the current toast above the bottom action bar. Mount once in the app.
+ * Centered on the page area: right of the sidebar when there is one.
+ */
 export function ToastViewport() {
   const toasts = useToastStore((s) => s.toasts);
   return (
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed right-0 bottom-24 left-sidebar z-50 flex flex-col items-center gap-2"
+      className="pointer-events-none fixed right-0 bottom-24 left-0 z-50 flex flex-col items-center gap-2 [body:has(aside[aria-label=Sidebar])_&]:left-sidebar"
     >
       {toasts.map((t) => (
         <Toast key={t.id} item={t} />

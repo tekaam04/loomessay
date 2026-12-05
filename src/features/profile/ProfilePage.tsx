@@ -213,7 +213,8 @@ export default function ProfilePage() {
             variant="secondary"
             onClick={async () => {
               await signOut();
-              navigate('/sign-in');
+              navigate('/');
+              toast("You're signed out.");
             }}
           >
             Sign out
