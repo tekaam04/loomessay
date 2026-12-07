@@ -3,7 +3,7 @@
 // previews are static pictures of the app: nothing in them can be clicked.
 import { useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, StoryPicture, WordLimitChip, storyTintClass } from '@/components';
+import { Button, StoryPicture, TextLink, WordLimitChip, storyTintClass } from '@/components';
 import { cn } from '@/lib/cn';
 import type { PictureKey } from '@/styles/tokens';
 
@@ -318,7 +318,11 @@ export default function LandingPage() {
         )}
       >
         <p className="text-14 font-semibold">Loom</p>
-        <p className="text-13 text-muted">A CIS 4120 project at the University of Pennsylvania</p>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-13">
+          <TextLink to="/privacy">Privacy policy</TextLink>
+          <TextLink to="/terms">Terms of service</TextLink>
+          <p className="text-muted">A CIS 4120 project at the University of Pennsylvania</p>
+        </div>
       </footer>
     </div>
   );

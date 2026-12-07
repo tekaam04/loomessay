@@ -4,7 +4,7 @@
 // SMTP. After either one, Supabase sends the browser back to "/" and the route
 // guard takes the user to the right page.
 import { useEffect, useState, type FormEvent } from 'react';
-import { Button, fieldLabelClass, textFieldClass, useDocumentTitle } from '@/components';
+import { Button, TextLink, fieldLabelClass, textFieldClass, useDocumentTitle } from '@/components';
 import { supabase } from '@/lib/supabase';
 
 const RESEND_SECONDS = 60;
@@ -82,7 +82,11 @@ export default function SignInPage() {
           <Button variant="secondary" onClick={() => setStage('email')} disabled={busy}>
             Continue with email
           </Button>
-          <p className="mt-2 text-12 text-muted">We only use your account to sign you in.</p>
+          <p className="mt-2 text-12 text-muted">
+            We only use your account to sign you in. See the{' '}
+            <TextLink to="/privacy">Privacy policy</TextLink> and{' '}
+            <TextLink to="/terms">Terms of service</TextLink>.
+          </p>
         </div>
       )}
 

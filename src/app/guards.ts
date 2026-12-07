@@ -6,8 +6,8 @@ import type { GuardState } from './userStore';
 import { setupPath } from './routes';
 import { aboutPath, allowedAboutStep, clampAboutStep } from '@/lib/profileQuestions';
 
-/** Pages anyone can open (requirements 1 and 2). */
-const PUBLIC = [/^\/styles\/?$/, /^\/hello\/?$/];
+/** Pages anyone can open (requirements 1 and 2, and the legal pages). */
+const PUBLIC = [/^\/styles\/?$/, /^\/hello\/?$/, /^\/privacy\/?$/, /^\/terms\/?$/];
 
 export const isPublicPath = (pathname: string) => PUBLIC.some((re) => re.test(pathname));
 

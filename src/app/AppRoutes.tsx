@@ -13,6 +13,8 @@ import AboutStepPage from '@/features/onboarding/AboutStepPage';
 import SignInPage from '@/features/onboarding/SignInPage';
 import WelcomePage from '@/features/onboarding/WelcomePage';
 import LandingPage from '@/features/landing/LandingPage';
+import PrivacyPage from '@/features/legal/PrivacyPage';
+import TermsPage from '@/features/legal/TermsPage';
 import AddSchoolsPage from '@/features/schools/AddSchoolsPage';
 import MainEssayPage from '@/features/mainEssay/MainEssayPage';
 import FindingPromptsPage from '@/features/schools/FindingPromptsPage';
@@ -31,6 +33,9 @@ export function AppRoutes() {
         <Route element={<BareLayout wide />}>
           {/* Signed out only: the guard sends signed-in users to their start page. */}
           <Route path="/" element={<LandingPage />} />
+          {/* Public for everyone (Google's OAuth consent screen links to them). */}
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
         </Route>
         <Route element={<BareLayout />}>
           <Route path="/sign-in" element={<SignInPage />} />
